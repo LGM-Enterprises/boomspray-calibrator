@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Boom bar with three nozzles and spray droplets, inside the 66dp safe zone. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+    <path android:fillColor="#FFFFFF" android:pathData="M28,38h52v6h-52z" />
+    <path android:fillColor="#FFFFFF" android:pathData="M31,44h6v6h-6z M51,44h6v6h-6z M71,44h6v6h-6z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M34,54c0,0 -5,7 -5,10a5,5 0,0 0,10 0c0,-3 -5,-10 -5,-10z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M54,54c0,0 -5,7 -5,10a5,5 0,0 0,10 0c0,-3 -5,-10 -5,-10z" />
+    <path android:fillColor="#FFFFFF"
+        android:pathData="M74,54c0,0 -5,7 -5,10a5,5 0,0 0,10 0c0,-3 -5,-10 -5,-10z" />
+</vector>

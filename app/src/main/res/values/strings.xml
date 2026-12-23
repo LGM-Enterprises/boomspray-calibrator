@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Boomspray Calibrator</string>
+    <string name="privacy_policy_url" translatable="false">https://github.com/LGM-Enterprises/boomspray-calibrator/blob/main/PRIVACY.md</string>
+    <string name="source_code_url" translatable="false">https://github.com/LGM-Enterprises/boomspray-calibrator</string>
+</resources>

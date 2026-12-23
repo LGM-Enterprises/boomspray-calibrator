@@ -1,0 +1,59 @@
+package io.github.lgm_enterprises.boomspray.ui.nozzles
+
+import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.padding
+import androidx.compose.material3.Button
+import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.Surface
+import androidx.compose.material3.Text
+import androidx.compose.runtime.Composable
+import androidx.compose.ui.Alignment
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.unit.dp
+
+private val BUTTON_HEIGHT = 56.dp
+
+/** Collection timer pinned under the nozzle list. [nextNozzle] is 1-based, or null when all are entered. */
+@Composable
+fun TimerBar(timer: TimerState, nextNozzle: Int?, modifier: Modifier = Modifier) {
+    Surface(modifier.fillMaxWidth(), tonalElevation = 3.dp) {
+        Row(
+            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(16.dp),
+        ) {
+            Column(Modifier.weight(1f)) {
+                Text(clock(timer.remaining), style = MaterialTheme.typography.headlineMedium)
+                Text(
+                    caption(timer.running, nextNozzle),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+            TimerButton(timer)
+        }
+    }
+}
+
+@Composable
+private fun TimerButton(timer: TimerState) {
+    val size = Modifier.heightIn(min = BUTTON_HEIGHT)
+    when {
+        timer.running -> OutlinedButton(onClick = timer::stop, modifier = size) { Text("Stop") }
+        timer.remaining == 0 -> Button(onClick = timer::start, modifier = size) { Text("Restart") }
+        else -> Button(onClick = timer::start, modifier = size) { Text("Start 1 min") }
+    }
+}
+
+private fun caption(running: Boolean, nextNozzle: Int?): String = when {
+    nextNozzle == null -> "All nozzles entered"
+    running -> "Timing nozzle $nextNozzle"
+    else -> "Next: nozzle $nextNozzle"
+}
+
+private fun clock(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)

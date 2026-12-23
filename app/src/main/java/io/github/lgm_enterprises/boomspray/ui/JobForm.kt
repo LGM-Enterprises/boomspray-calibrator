@@ -1,0 +1,88 @@
+package io.github.lgm_enterprises.boomspray.ui
+
+import io.github.lgm_enterprises.boomspray.domain.model.Additive
+import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.Setup
+
+enum class SetupField { TANK, WIDTH, CHEM_RATE, AREA, SPEED }
+
+data class AdditiveForm(val name: String, val ml: String)
+
+/** What the user has typed, kept as text so partly typed numbers survive. */
+data class JobForm(
+    val id: Long,
+    val name: String,
+    val nozzleCount: Int,
+    val readings: List<String>,
+    val setup: Map<SetupField, String>,
+    val additives: List<AdditiveForm>,
+) {
+    fun reading(index: Int): String = readings.getOrElse(index) { "" }
+
+    fun setupText(field: SetupField): String = setup[field].orEmpty()
+
+    /** Index of the first nozzle in use with no valid reading, or null when all are filled. */
+    fun firstBlankReading(): Int? =
+        (0 until nozzleCount).firstOrNull { parseNonNegative(reading(it)) == null }
+
+    fun toJob(): Job = Job(
+        id = id,
+        name = name,
+        nozzleCount = nozzleCount,
+        readings = readings.map(::parseNonNegative),
+        setup = Setup(
+            tankL = parsePositive(setupText(SetupField.TANK)),
+            widthM = parsePositive(setupText(SetupField.WIDTH)),
+            chemRateLHa = parsePositive(setupText(SetupField.CHEM_RATE)),
+            areaHa = parsePositive(setupText(SetupField.AREA)),
+            speedKph = parsePositive(setupText(SetupField.SPEED)),
+        ),
+        additives = additives.map { Additive(it.name.trim(), parseNonNegative(it.ml)) },
+    )
+
+    fun withReading(index: Int, text: String): JobForm {
+        val list = readings.toMutableList()
+        while (list.size <= index) list.add("")
+        list[index] = text
+        return copy(readings = list)
+    }
+
+    companion object {
+        fun from(job: Job): JobForm {
+            val s = job.setup
+            return JobForm(
+                id = job.id,
+                name = job.name,
+                nozzleCount = job.nozzleCount,
+                readings = job.readings.map(::formatInput),
+                setup = mapOf(
+                    SetupField.TANK to formatInput(s.tankL),
+                    SetupField.WIDTH to formatInput(s.widthM),
+                    SetupField.CHEM_RATE to formatInput(s.chemRateLHa),
+                    SetupField.AREA to formatInput(s.areaHa),
+                    SetupField.SPEED to formatInput(s.speedKph),
+                ),
+                additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
+            )
+        }
+    }
+}
+
+/** A blank job with the two additives from the spreadsheet. */
+fun blankJob(name: String): Job = Job(
+    name = name,
+    additives = listOf(Additive("EnviroDye"), Additive("Spreadwet")),
+)
+
+fun parseNumber(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
+
+fun parseNonNegative(text: String): Double? = parseNumber(text)?.takeIf { it >= 0 }
+
+fun parsePositive(text: String): Double? = parseNumber(text)?.takeIf { it > 0 }
+
+/** Shows 500.0 as "500" and 12.5 as "12.5" in input boxes. */
+fun formatInput(value: Double?): String = when {
+    value == null -> ""
+    value % 1.0 == 0.0 && kotlin.math.abs(value) < 1e15 -> value.toLong().toString()
+    else -> value.toString()
+}

@@ -1,0 +1,55 @@
+package io.github.lgm_enterprises.boomspray.ui.progress
+
+import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
+import io.github.lgm_enterprises.boomspray.ui.JobForm
+import io.github.lgm_enterprises.boomspray.ui.SetupField
+import io.github.lgm_enterprises.boomspray.ui.parsePositive
+
+/** The three steps of a calibration, in order. */
+enum class Step { NOZZLES, SETUP, RESULTS }
+
+/** Indicator shown under a step's tab name. */
+enum class StepMark { NONE, DONE, WARNING }
+
+data class StepState(val step: Step, val mark: StepMark)
+
+/**
+ * Rules for which steps are shown and how they are marked.
+ * Setup appears once every nozzle has a reading; Results appears once Setup is complete too.
+ */
+object StepProgress {
+
+    fun nozzlesComplete(form: JobForm): Boolean = form.firstBlankReading() == null
+
+    fun missingSetupFields(form: JobForm): List<SetupField> =
+        SetupField.entries.filter { parsePositive(form.setupText(it)) == null }
+
+    fun setupComplete(form: JobForm): Boolean = missingSetupFields(form).isEmpty()
+
+    /** The steps to show as tabs, each with its indicator. Nozzles is always shown. */
+    fun visibleSteps(form: JobForm, result: CalcResult?): List<StepState> {
+        val nozzlesDone = nozzlesComplete(form)
+        val setupDone = setupComplete(form)
+        return buildList {
+            add(StepState(Step.NOZZLES, nozzlesMark(nozzlesDone, result)))
+            if (nozzlesDone) add(StepState(Step.SETUP, if (setupDone) StepMark.DONE else StepMark.NONE))
+            if (nozzlesDone && setupDone) add(StepState(Step.RESULTS, resultsMark(result)))
+        }
+    }
+
+    private fun nozzlesMark(complete: Boolean, result: CalcResult?): StepMark {
+        val outside = result?.nozzles?.nozzles.orEmpty()
+            .any { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
+        return when {
+            outside -> StepMark.WARNING
+            complete -> StepMark.DONE
+            else -> StepMark.NONE
+        }
+    }
+
+    private fun resultsMark(result: CalcResult?): StepMark {
+        val plan = result?.plan ?: return StepMark.NONE
+        return if (plan.ratesConflict) StepMark.WARNING else StepMark.DONE
+    }
+}
