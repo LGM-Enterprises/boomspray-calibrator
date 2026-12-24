@@ -3,6 +3,8 @@ package io.github.lgm_enterprises.boomspray
 import android.app.Application
 import io.github.lgm_enterprises.boomspray.data.JobRepository
 import io.github.lgm_enterprises.boomspray.data.RoomJobRepository
+import io.github.lgm_enterprises.boomspray.data.SharedTutorialPrefs
+import io.github.lgm_enterprises.boomspray.data.TutorialPrefs
 import io.github.lgm_enterprises.boomspray.data.db.AppDatabase
 import io.github.lgm_enterprises.boomspray.domain.Calculator
 import io.github.lgm_enterprises.boomspray.domain.SprayCalculator
@@ -13,4 +15,5 @@ class BoomsprayApp : Application() {
         RoomJobRepository(AppDatabase.create(this).jobDao())
     }
     val calculator: Calculator by lazy { SprayCalculator() }
+    val tutorialPrefs: TutorialPrefs by lazy { SharedTutorialPrefs(this) }
 }

@@ -1,0 +1,112 @@
+package io.github.lgm_enterprises.boomspray.ui.tutorial
+
+import io.github.lgm_enterprises.boomspray.ui.SetupField
+import io.github.lgm_enterprises.boomspray.ui.progress.Step
+import kotlinx.coroutines.delay
+
+/** The first-launch tour: ten bubbles that fill in an example job and explain each part. */
+object TutorialScript {
+    const val DEMO_NOZZLES = 6
+
+    /** Nozzle 6 is about 11% under the average, so it shows as too low. */
+    val READINGS = listOf("810", "795", "802", "788", "815", "700")
+
+    /** A 6-nozzle, 3 m boom at about 94 L/ha over 50 ha: one full tank and a part tank. */
+    val SETUP = listOf(
+        SetupField.TANK to "3000",
+        SetupField.WIDTH to "3",
+        SetupField.CHEM_RATE to "1.5",
+        SetupField.AREA to "50",
+        SetupField.SPEED to "10",
+    )
+
+    /** Doses for the example job's two additives (EnviroDye, Spreadwet), ml per 100 L. */
+    val ADDITIVE_ML = listOf("100", "50")
+
+    private const val TYPE_MS = 70L
+    private const val PAUSE_MS = 400L
+    private const val SWIPE_PAUSE_MS = 900L
+
+    val steps: List<TutorialStep> = listOf(
+        TutorialStep(
+            "Welcome to Boomspray Calibrator. This quick tour fills in an example job to show " +
+                "how it works. It takes about a minute.",
+            BubblePlacement.CENTER,
+        ) { beginDemo() },
+        TutorialStep(
+            "Set how many nozzles are on your boom. Type the number or use + and -.",
+            BubblePlacement.BELOW_TARGET,
+            TutorialTarget.NOZZLE_COUNT,
+        ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
+        TutorialStep(
+            "Hold a jug under a nozzle and tap Start. After 1 minute it beeps, vibrates and moves " +
+                "to the next nozzle. Type in what you caught.",
+            BubblePlacement.ABOVE_TARGET,
+            TutorialTarget.TIMER,
+        ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },
+        TutorialStep(
+            "Each reading is compared with the average. Green is within 10%. Red means clean or " +
+                "replace that nozzle.",
+            BubblePlacement.BOTTOM,
+        ) { animate -> fillReadings(animate) },
+        TutorialStep(
+            "Nozzle 6 is outside the 10% limit, so Nozzles shows a warning. With every nozzle " +
+                "filled in, the Setup tab appears.",
+            BubblePlacement.BELOW_TARGET,
+            TutorialTarget.TABS,
+        ),
+        TutorialStep(
+            "Fill in your sprayer and paddock details, plus any additives per 100 L.",
+            BubblePlacement.BOTTOM,
+        ) { animate -> showStep(Step.SETUP); fillSetup(animate) },
+        TutorialStep(
+            "Results shows the mix for each full tank first, then the final part tank and the " +
+                "paddock totals.",
+            BubblePlacement.BOTTOM,
+        ) { showStep(Step.RESULTS) },
+        TutorialStep(
+            "Swipe left or right to move between tabs. Try it now.",
+            BubblePlacement.BOTTOM,
+            TutorialTarget.PAGE,
+            allowSwipe = true,
+        ) { animate -> if (animate) swipeDemo() },
+        TutorialStep(
+            "Saved jobs keeps your jobs. Share sends the results. About has the privacy policy and " +
+                "replays this tour.",
+            BubblePlacement.BELOW_TARGET,
+            TutorialTarget.TOP_ACTIONS,
+        ),
+        TutorialStep("You're ready. Your first job is empty and waiting.", BubblePlacement.CENTER),
+    )
+
+    private suspend fun pause(animate: Boolean) {
+        if (animate) delay(PAUSE_MS)
+    }
+
+    /** Types [text] one character at a time, or sets it at once when not animating. */
+    private suspend fun type(animate: Boolean, text: String, set: (String) -> Unit) {
+        if (!animate) return set(text)
+        for (length in 1..text.length) {
+            set(text.take(length))
+            delay(TYPE_MS)
+        }
+    }
+
+    private suspend fun TutorialHost.fillReadings(animate: Boolean) {
+        READINGS.forEachIndexed { i, value ->
+            if (i > 0) type(animate, value) { setReading(i, it) }
+        }
+    }
+
+    private suspend fun TutorialHost.fillSetup(animate: Boolean) {
+        SETUP.forEach { (field, value) -> type(animate, value) { setSetup(field, it) } }
+        ADDITIVE_ML.forEachIndexed { i, value -> type(animate, value) { setAdditiveMl(i, it) } }
+    }
+
+    private suspend fun TutorialHost.swipeDemo() {
+        delay(SWIPE_PAUSE_MS)
+        showStep(Step.SETUP)
+        delay(SWIPE_PAUSE_MS)
+        showStep(Step.RESULTS)
+    }
+}

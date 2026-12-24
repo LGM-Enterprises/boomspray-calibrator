@@ -15,30 +15,43 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalView
 import kotlinx.coroutines.delay
 
-/** State of the one-minute collection timer. */
+/** State of the one-minute collection timer. [fast] runs it in about 3 seconds (tutorial demo). */
 @Stable
-class TimerState(remaining: Int = SECONDS, running: Boolean = false) {
+class TimerState(remaining: Int = SECONDS, running: Boolean = false, fast: Boolean = false) {
     var remaining by mutableIntStateOf(remaining)
         internal set
     var running by mutableStateOf(running)
         internal set
+    var fast by mutableStateOf(fast)
+        internal set
 
     fun start() {
         remaining = SECONDS
+        fast = false
+        running = true
+    }
+
+    /** Runs the full countdown quickly, for the tutorial. */
+    fun startFast() {
+        remaining = SECONDS
+        fast = true
         running = true
     }
 
     fun stop() {
         running = false
+        fast = false
         remaining = SECONDS
     }
 
     companion object {
         const val SECONDS = 60
+        const val TICK_MS = 1000L
+        const val FAST_TICK_MS = 50L
 
         val Saver = listSaver<TimerState, Any>(
-            save = { listOf(it.remaining, it.running) },
-            restore = { TimerState(it[0] as Int, it[1] as Boolean) },
+            save = { listOf(it.remaining, it.running, it.fast) },
+            restore = { TimerState(it[0] as Int, it[1] as Boolean, it[2] as Boolean) },
         )
     }
 }
@@ -56,10 +69,11 @@ fun rememberTimerState(onFinished: () -> Unit): TimerState {
     LaunchedEffect(state.running) {
         if (!state.running) return@LaunchedEffect
         while (state.remaining > 0) {
-            delay(1000)
+            delay(if (state.fast) TimerState.FAST_TICK_MS else TimerState.TICK_MS)
             state.remaining--
         }
         state.running = false
+        state.fast = false
         TimerAlerts.finished(context)
         finished()
     }

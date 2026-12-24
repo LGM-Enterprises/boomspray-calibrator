@@ -1,37 +1,26 @@
 package io.github.lgm_enterprises.boomspray.ui
 
-import android.content.Context
-import android.content.Intent
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.padding
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Share
-import androidx.compose.material.icons.outlined.Info
 import androidx.compose.material3.CircularProgressIndicator
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Text
-import androidx.compose.material3.TopAppBar
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableLongStateOf
 import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
-import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.style.TextOverflow
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
-import io.github.lgm_enterprises.boomspray.R
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
@@ -45,48 +34,80 @@ import io.github.lgm_enterprises.boomspray.ui.progress.StepProgress
 import io.github.lgm_enterprises.boomspray.ui.results.ResultsTab
 import io.github.lgm_enterprises.boomspray.ui.setup.AdditiveActions
 import io.github.lgm_enterprises.boomspray.ui.setup.SetupTab
-import io.github.lgm_enterprises.boomspray.ui.share.ShareFormatter
+import io.github.lgm_enterprises.boomspray.ui.tutorial.LocalTutorialTargets
+import io.github.lgm_enterprises.boomspray.ui.tutorial.ScreenTutorialHost
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialLayer
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialScript
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTargets
+import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
-/** Main screen: top bar, step tabs (shown as each step is completed) and the saved jobs sheet. */
+/** Main screen with the tutorial drawn on top while it runs. */
 @Composable
 fun CalibratorScreen(vm: CalibratorViewModel) {
     val form by vm.form.collectAsStateWithLifecycle()
     val result by vm.result.collectAsStateWithLifecycle()
-    val jobs by vm.jobs.collectAsStateWithLifecycle()
+    val tutorialStep by vm.tutorialStep.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Step.NOZZLES) }
-    var showJobs by rememberSaveable { mutableStateOf(false) }
-    var showAbout by rememberSaveable { mutableStateOf(false) }
     var focusNext by rememberSaveable { mutableStateOf(false) }
-    val timer = rememberTimerState { focusNext = true }
-    val context = LocalContext.current
+    // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
+    val timer = rememberTimerState { if (vm.tutorialStep.value == null) focusNext = true }
+    val targets = remember { TutorialTargets() }
 
     val current = form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-    val steps = StepProgress.visibleSteps(current, result)
-    // If the open tab has just been hidden, fall back to the last tab still shown.
-    val shown = steps.firstOrNull { it.step == tab }?.step ?: steps.last().step
-    LaunchedEffect(shown) { tab = shown }
     ResetTimerOnJobChange(timer, current.id)
+    val host = remember(vm, timer) { ScreenTutorialHost(vm, timer) { tab = it } }
+    val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
+    val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setReading) { focusNext = false }
+    val screen = ScreenState(current, result, tab, swipeEnabled)
+
+    CompositionLocalProvider(LocalTutorialTargets provides targets) {
+        Box(Modifier.fillMaxSize()) {
+            MainScaffold(vm, screen, { tab = it }, TimerBinding(timer, focusNext, nozzleActions))
+            tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
+        }
+    }
+}
+
+/** What the main scaffold shows: the open job, its results, the chosen tab and whether swiping works. */
+private data class ScreenState(val form: JobForm, val result: CalcResult?, val tab: Step, val swipeEnabled: Boolean)
+
+/** Top bar, step names, swipeable pages, and the saved jobs sheet and About dialog. */
+@Composable
+private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (Step) -> Unit, timer: TimerBinding) {
+    var showJobs by rememberSaveable { mutableStateOf(false) }
+    var showAbout by rememberSaveable { mutableStateOf(false) }
+    val steps = StepProgress.visibleSteps(screen.form, screen.result)
+    val visible = steps.map { it.step }
+    // If the open tab has just been hidden, fall back to the last tab still shown.
+    val shown = screen.tab.takeIf { it in visible } ?: visible.last()
+    LaunchedEffect(shown) { onTab(shown) }
+    val pager = rememberStepPagerState(visible, shown, onTab)
 
     Scaffold(
-        topBar = {
-            val canShare = result?.nozzles?.averageMlMin != null
-            val actions = TopBarActions({ showJobs = true }, { shareResults(context, current.name, result) }) {
-                showAbout = true
-            }
-            TopBar(current.name, canShare, actions)
-        },
+        topBar = { ScreenTopBar(screen, onJobs = { showJobs = true }, onAbout = { showAbout = true }) },
     ) { inner ->
         Column(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) {
-            StepTabBar(steps, shown) { tab = it }
-            val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setReading) { focusNext = false }
-            TabContent(shown, current, result, vm, TimerBinding(timer, focusNext, nozzleActions))
+            val position = { pager.currentPage + pager.currentPageOffsetFraction }
+            StepTabBar(steps, position, Modifier.tutorialTarget(TutorialTarget.TABS))
+            StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
+                TabContent(it, screen.form, screen.result, vm, timer)
+            }
         }
     }
     if (showJobs) {
         val actions = JobActions(vm::openJob, vm::newJob, vm::renameJob, vm::deleteJob)
-        JobsSheet(jobs, current.id, actions) { showJobs = false }
+        JobsSheet(vm.jobs.collectAsStateWithLifecycle().value, screen.form.id, actions) { showJobs = false }
     }
-    if (showAbout) AboutDialog { showAbout = false }
+    if (showAbout) AboutDialog(onShowTutorial = vm::startTutorial) { showAbout = false }
+}
+
+@Composable
+private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () -> Unit) {
+    val context = LocalContext.current
+    val canShare = screen.result?.nozzles?.averageMlMin != null
+    val onShare = { shareResults(context, screen.form.name, screen.result) }
+    TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }
 
 /** Resets the timer when a different job is opened (not on rotation, when the id is unchanged). */
@@ -104,23 +125,6 @@ private fun ResetTimerOnJobChange(timer: TimerState, jobId: Long) {
 /** What the Nozzles tab needs from the screen: the shared timer and the "jump to next nozzle" request. */
 private data class TimerBinding(val timer: TimerState, val focusNext: Boolean, val actions: NozzleActions)
 
-private data class TopBarActions(val onJobs: () -> Unit, val onShare: () -> Unit, val onAbout: () -> Unit)
-
-@OptIn(ExperimentalMaterial3Api::class)
-@Composable
-private fun TopBar(title: String, canShare: Boolean, actions: TopBarActions) {
-    TopAppBar(
-        title = { Text(title, maxLines = 1, overflow = TextOverflow.Ellipsis) },
-        navigationIcon = {
-            IconButton(onClick = actions.onJobs) { Icon(painterResource(R.drawable.ic_folder), "Saved jobs") }
-        },
-        actions = {
-            IconButton(onClick = actions.onShare, enabled = canShare) { Icon(Icons.Filled.Share, "Share results") }
-            IconButton(onClick = actions.onAbout) { Icon(Icons.Outlined.Info, "About") }
-        },
-    )
-}
-
 @Composable
 private fun TabContent(step: Step, form: JobForm, result: CalcResult?, vm: CalibratorViewModel, timer: TimerBinding) {
     when (step) {
@@ -132,13 +136,4 @@ private fun TabContent(step: Step, form: JobForm, result: CalcResult?, vm: Calib
         )
         Step.RESULTS -> ResultsTab(result)
     }
-}
-
-private fun shareResults(context: Context, name: String, result: CalcResult?) {
-    val send = Intent(Intent.ACTION_SEND).apply {
-        type = "text/plain"
-        putExtra(Intent.EXTRA_SUBJECT, "Boomspray calibration: $name")
-        putExtra(Intent.EXTRA_TEXT, ShareFormatter.format(name, result))
-    }
-    context.startActivity(Intent.createChooser(send, "Share results"))
 }

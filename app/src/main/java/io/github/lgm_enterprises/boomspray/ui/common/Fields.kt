@@ -29,11 +29,13 @@ fun NumberField(
     unit: String? = null,
     help: String? = null,
     error: String? = null,
+    enabled: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
         modifier = modifier,
+        enabled = enabled,
         label = { Text(label) },
         suffix = unit?.let { { Text(it) } },
         supportingText = (error ?: help)?.let { { Text(it) } },

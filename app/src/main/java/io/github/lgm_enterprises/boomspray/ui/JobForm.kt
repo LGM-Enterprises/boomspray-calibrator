@@ -25,6 +25,13 @@ data class JobForm(
     fun firstBlankReading(): Int? =
         (0 until nozzleCount).firstOrNull { parseNonNegative(reading(it)) == null }
 
+    /**
+     * A nozzle box can be typed in when it is the first, already has text,
+     * or the box before it has text. Clearing a box only locks later boxes that are empty.
+     */
+    fun isReadingUnlocked(index: Int): Boolean =
+        index == 0 || reading(index).isNotBlank() || reading(index - 1).isNotBlank()
+
     fun toJob(): Job = Job(
         id = id,
         name = name,

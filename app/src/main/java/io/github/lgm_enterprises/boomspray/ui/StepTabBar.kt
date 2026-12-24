@@ -1,34 +1,44 @@
 package io.github.lgm_enterprises.boomspray.ui
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
+import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Warning
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.PrimaryTabRow
-import androidx.compose.material3.Tab
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import io.github.lgm_enterprises.boomspray.ui.progress.StepMark
 import io.github.lgm_enterprises.boomspray.ui.progress.StepState
 import io.github.lgm_enterprises.boomspray.ui.theme.DoneGreen
+import kotlin.math.roundToInt
 
 private val TAB_HEIGHT = 64.dp
+private val UNDERLINE_WIDTH = 32.dp
 
 private fun title(step: Step): String = when (step) {
     Step.NOZZLES -> "Nozzles"
@@ -37,39 +47,62 @@ private fun title(step: Step): String = when (step) {
 }
 
 /**
- * Tab row with a fixed slot per step, so each name stays in its final place
- * (Nozzles left, Setup centre, Results right). Hidden steps leave their slot empty.
+ * Step names with a fixed slot each (Nozzles left, Setup centre, Results right).
+ * Names are labels only: the user swipes the pages to change step.
+ * [position] is the pager position (page plus swipe fraction); the underline follows it live.
  */
 @Composable
-fun StepTabBar(steps: List<StepState>, selected: Step, onSelect: (Step) -> Unit) {
-    PrimaryTabRow(selectedTabIndex = selected.ordinal) {
-        Step.entries.forEach { step ->
-            val state = steps.firstOrNull { it.step == step }
-            if (state == null) {
-                Box(Modifier.fillMaxWidth().heightIn(min = TAB_HEIGHT))
-            } else {
-                StepTab(state, step == selected) { onSelect(step) }
+fun StepTabBar(steps: List<StepState>, position: () -> Float, modifier: Modifier = Modifier) {
+    val selected = position().roundToInt()
+    Column(modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth()) {
+            Step.entries.forEach { step ->
+                val state = steps.firstOrNull { it.step == step }
+                StepLabel(state, step.ordinal == selected, Modifier.weight(1f))
             }
         }
+        Underline(position)
+        HorizontalDivider()
     }
 }
 
 @Composable
-private fun StepTab(state: StepState, selected: Boolean, onClick: () -> Unit) {
-    Tab(
-        selected = selected,
-        onClick = onClick,
-        modifier = Modifier.heightIn(min = TAB_HEIGHT),
-        selectedContentColor = MaterialTheme.colorScheme.primary,
-        unselectedContentColor = MaterialTheme.colorScheme.onSurfaceVariant,
+private fun StepLabel(state: StepState?, selected: Boolean, modifier: Modifier) {
+    Column(
+        modifier = modifier.heightIn(min = TAB_HEIGHT).semantics { this.selected = selected },
+        horizontalAlignment = Alignment.CenterHorizontally,
+        verticalArrangement = Arrangement.Center,
     ) {
-        Text(title(state.step), style = MaterialTheme.typography.titleSmall)
+        if (state == null) return@Column
+        val colors = MaterialTheme.colorScheme
+        Text(
+            title(state.step),
+            style = MaterialTheme.typography.titleSmall,
+            color = if (selected) colors.primary else colors.onSurfaceVariant,
+        )
         Spacer(Modifier.height(4.dp))
         StepIndicator(state.mark)
     }
 }
 
-/** Fixed-size slot so every tab name sits at the same height, with or without an indicator. */
+/** Short bar under the current step; reads [position] at layout time so swiping doesn't recompose. */
+@Composable
+private fun Underline(position: () -> Float) {
+    val color = MaterialTheme.colorScheme.primary
+    BoxWithConstraints(Modifier.fillMaxWidth().height(3.dp)) {
+        val slot = constraints.maxWidth / Step.entries.size
+        val bar = UNDERLINE_WIDTH
+        Box(
+            Modifier
+                .offset { IntOffset((slot * position() + (slot - bar.roundToPx()) / 2f).roundToInt(), 0) }
+                .width(bar)
+                .height(3.dp)
+                .background(color, RoundedCornerShape(topStart = 3.dp, topEnd = 3.dp)),
+        )
+    }
+}
+
+/** Fixed-size slot so every step name sits at the same height, with or without an indicator. */
 @Composable
 private fun StepIndicator(mark: StepMark) {
     Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {

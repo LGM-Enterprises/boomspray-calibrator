@@ -33,6 +33,8 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
+import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
 /** Callbacks for the Nozzles tab. [onFocusHandled] clears a "jump to next nozzle" request. */
 data class NozzleActions(
@@ -73,21 +75,25 @@ fun NozzlesTab(
                     number = i + 1,
                     text = form.reading(i),
                     result = summary?.nozzles?.getOrNull(i),
-                    isNext = i == next,
+                    enabled = form.isReadingUnlocked(i),
                     modifier = Modifier.focusRequester(requesters[i]),
                     onChange = { actions.onReadingChange(i, it) },
                 )
             }
             SummaryCard(summary)
         }
-        TimerBar(timer, next?.plus(1))
+        TimerBar(timer, next?.plus(1), Modifier.tutorialTarget(TutorialTarget.TIMER))
     }
 }
 
 @Composable
 private fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
     var text by remember(count) { mutableStateOf(count.toString()) }
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+    Row(
+        modifier = Modifier.tutorialTarget(TutorialTarget.NOZZLE_COUNT),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+    ) {
         OutlinedTextField(
             value = text,
             onValueChange = { new ->
@@ -111,7 +117,7 @@ private fun NozzleRow(
     number: Int,
     text: String,
     result: NozzleResult?,
-    isNext: Boolean,
+    enabled: Boolean,
     modifier: Modifier,
     onChange: (String) -> Unit,
 ) {
@@ -120,10 +126,11 @@ private fun NozzleRow(
         NumberField(
             value = text,
             onValueChange = onChange,
-            label = if (isNext) "Nozzle $number (next)" else "Nozzle $number",
+            label = "Nozzle $number",
             modifier = modifier.weight(1f),
             unit = "ml",
             error = if (invalid) "Enter a number of ml" else null,
+            enabled = enabled,
         )
         StatusChip(result)
     }

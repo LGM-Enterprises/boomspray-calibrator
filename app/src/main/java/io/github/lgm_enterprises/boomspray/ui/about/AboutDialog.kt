@@ -15,9 +15,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.R
 
-/** App name, version, licence, and links to the privacy policy and source code. */
+/** App name, version, licence, links to the privacy policy and source code, and a tutorial replay. */
 @Composable
-fun AboutDialog(onDismiss: () -> Unit) {
+fun AboutDialog(onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionName(context) }
     val uriHandler = LocalUriHandler.current
@@ -36,6 +36,10 @@ fun AboutDialog(onDismiss: () -> Unit) {
                 )
                 LinkButton("Privacy policy") { uriHandler.openUri(privacyUrl) }
                 LinkButton("Source code") { uriHandler.openUri(sourceUrl) }
+                LinkButton("Show tutorial") {
+                    onDismiss()
+                    onShowTutorial()
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
