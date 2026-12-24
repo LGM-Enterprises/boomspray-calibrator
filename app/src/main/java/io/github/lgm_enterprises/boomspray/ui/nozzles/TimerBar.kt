@@ -14,6 +14,7 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
 
 private val BUTTON_HEIGHT = 56.dp
@@ -43,10 +44,16 @@ fun TimerBar(timer: TimerState, nextNozzle: Int?, modifier: Modifier = Modifier)
 @Composable
 private fun TimerButton(timer: TimerState) {
     val size = Modifier.heightIn(min = BUTTON_HEIGHT)
+    val focus = LocalFocusManager.current
+    // Starting the timer closes the number pad: the next minute is spent holding the jug.
+    val start = {
+        focus.clearFocus()
+        timer.start()
+    }
     when {
         timer.running -> OutlinedButton(onClick = timer::stop, modifier = size) { Text("Stop") }
-        timer.remaining == 0 -> Button(onClick = timer::start, modifier = size) { Text("Restart") }
-        else -> Button(onClick = timer::start, modifier = size) { Text("Start 1 min") }
+        timer.remaining == 0 -> Button(onClick = start, modifier = size) { Text("Restart") }
+        else -> Button(onClick = start, modifier = size) { Text("Start 1 min") }
     }
 }
 

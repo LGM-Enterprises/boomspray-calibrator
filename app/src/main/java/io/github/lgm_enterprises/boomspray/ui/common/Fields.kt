@@ -18,8 +18,13 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.keypad.LocalKeypad
+import io.github.lgm_enterprises.boomspray.ui.keypad.rememberKeypadLink
 
-/** Text box for numbers, with an optional unit and help line. */
+/**
+ * Text box for numbers, with an optional unit and help line.
+ * Typed into with the app's number pad when the screen has one, otherwise with the phone keyboard.
+ */
 @Composable
 fun NumberField(
     value: String,
@@ -30,12 +35,15 @@ fun NumberField(
     help: String? = null,
     error: String? = null,
     enabled: Boolean = true,
+    allowDecimal: Boolean = true,
 ) {
     OutlinedTextField(
         value = value,
         onValueChange = onValueChange,
-        modifier = modifier,
+        modifier = modifier.then(rememberKeypadLink(value, allowDecimal, onValueChange).modifier),
         enabled = enabled,
+        // Read-only stops the phone keyboard opening; the number pad edits the text instead.
+        readOnly = LocalKeypad.current != null,
         label = { Text(label) },
         suffix = unit?.let { { Text(it) } },
         supportingText = (error ?: help)?.let { { Text(it) } },

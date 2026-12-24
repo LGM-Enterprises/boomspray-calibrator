@@ -6,14 +6,11 @@ import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.FilledTonalIconButton
 import androidx.compose.material3.Icon
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
@@ -25,7 +22,6 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.res.painterResource
-import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.R
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
@@ -94,16 +90,15 @@ private fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(8.dp),
     ) {
-        OutlinedTextField(
+        NumberField(
             value = text,
             onValueChange = { new ->
                 text = new
                 new.toIntOrNull()?.let(onCountChange)
             },
+            label = "Number of nozzles on the boom",
             modifier = Modifier.weight(1f),
-            label = { Text("Number of nozzles on the boom") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Number),
+            allowDecimal = false,
         )
         FilledTonalIconButton(onClick = { onCountChange(count - 1) }) {
             Icon(painterResource(R.drawable.ic_remove), "Remove a nozzle")

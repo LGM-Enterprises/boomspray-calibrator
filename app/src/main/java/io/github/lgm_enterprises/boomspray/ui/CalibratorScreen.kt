@@ -20,11 +20,15 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobsSheet
+import io.github.lgm_enterprises.boomspray.ui.keypad.KeypadController
+import io.github.lgm_enterprises.boomspray.ui.keypad.KeypadDock
+import io.github.lgm_enterprises.boomspray.ui.keypad.LocalKeypad
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleActions
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzlesTab
 import io.github.lgm_enterprises.boomspray.ui.nozzles.TimerState
@@ -53,6 +57,10 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
     val timer = rememberTimerState { if (vm.tutorialStep.value == null) focusNext = true }
     val targets = remember { TutorialTargets() }
+    val keypad = remember { KeypadController() }
+    val focus = LocalFocusManager.current
+    // Close the number pad when the tutorial starts, so it doesn't cover the bubbles.
+    LaunchedEffect(tutorialStep != null) { if (tutorialStep != null) focus.clearFocus() }
 
     val current = form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
     ResetTimerOnJobChange(timer, current.id)
@@ -61,7 +69,7 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setReading) { focusNext = false }
     val screen = ScreenState(current, result, tab, swipeEnabled)
 
-    CompositionLocalProvider(LocalTutorialTargets provides targets) {
+    CompositionLocalProvider(LocalTutorialTargets provides targets, LocalKeypad provides keypad) {
         Box(Modifier.fillMaxSize()) {
             MainScaffold(vm, screen, { tab = it }, TimerBinding(timer, focusNext, nozzleActions))
             tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
@@ -93,6 +101,7 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
             StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
                 TabContent(it, screen.form, screen.result, vm, timer)
             }
+            KeypadDock()
         }
     }
     if (showJobs) {
