@@ -16,6 +16,7 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -84,7 +85,7 @@ fun NozzlesTab(
 
 @Composable
 private fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
-    var text by remember(count) { mutableStateOf(count.toString()) }
+    var text by rememberSaveable(count) { mutableStateOf(count.toString()) }
     Row(
         modifier = Modifier.tutorialTarget(TutorialTarget.NOZZLE_COUNT),
         verticalAlignment = Alignment.CenterVertically,

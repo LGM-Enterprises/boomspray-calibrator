@@ -25,7 +25,7 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -45,8 +45,9 @@ data class JobActions(
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
 fun JobsSheet(jobs: List<JobSummary>, currentId: Long, actions: JobActions, onDismiss: () -> Unit) {
-    var renaming by remember { mutableStateOf<JobSummary?>(null) }
-    var deleting by remember { mutableStateOf<JobSummary?>(null) }
+    // Saved as ids so an open dialog survives rotating or folding the phone.
+    var renamingId by rememberSaveable { mutableStateOf<Long?>(null) }
+    var deletingId by rememberSaveable { mutableStateOf<Long?>(null) }
     ModalBottomSheet(onDismissRequest = onDismiss) {
         Row(Modifier.fillMaxWidth().padding(horizontal = 16.dp), verticalAlignment = Alignment.CenterVertically) {
             Text("Saved jobs", style = MaterialTheme.typography.titleLarge, modifier = Modifier.weight(1f))
@@ -57,15 +58,15 @@ fun JobsSheet(jobs: List<JobSummary>, currentId: Long, actions: JobActions, onDi
         }
         LazyColumn(Modifier.padding(bottom = 24.dp)) {
             items(jobs, key = { it.id }) { job ->
-                JobRow(job, job.id == currentId, { actions.onOpen(job.id); onDismiss() }, { renaming = job }, { deleting = job })
+                JobRow(job, job.id == currentId, { actions.onOpen(job.id); onDismiss() }, { renamingId = job.id }, { deletingId = job.id })
             }
         }
     }
-    renaming?.let { job ->
-        RenameDialog(job.name, { actions.onRename(job.id, it); renaming = null }, { renaming = null })
+    jobs.find { it.id == renamingId }?.let { job ->
+        RenameDialog(job.name, { actions.onRename(job.id, it); renamingId = null }, { renamingId = null })
     }
-    deleting?.let { job ->
-        DeleteDialog(job.name, { actions.onDelete(job.id); deleting = null }, { deleting = null })
+    jobs.find { it.id == deletingId }?.let { job ->
+        DeleteDialog(job.name, { actions.onDelete(job.id); deletingId = null }, { deletingId = null })
     }
 }
 
@@ -88,7 +89,7 @@ private fun JobRow(job: JobSummary, current: Boolean, onOpen: () -> Unit, onRena
 
 @Composable
 private fun RenameDialog(current: String, onConfirm: (String) -> Unit, onDismiss: () -> Unit) {
-    var text by remember { mutableStateOf(current) }
+    var text by rememberSaveable { mutableStateOf(current) }
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Rename job") },

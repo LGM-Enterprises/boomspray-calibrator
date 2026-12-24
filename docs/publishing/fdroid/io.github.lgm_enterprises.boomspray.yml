@@ -1,0 +1,22 @@
+Categories:
+  - Calculator
+License: GPL-3.0-only
+AuthorName: LGM Enterprises
+SourceCode: https://github.com/LGM-Enterprises/boomspray-calibrator
+IssueTracker: https://github.com/LGM-Enterprises/boomspray-calibrator/issues
+
+RepoType: git
+Repo: https://github.com/LGM-Enterprises/boomspray-calibrator.git
+
+Builds:
+  - versionName: '1.0'
+    versionCode: 1
+    commit: 0000000000000000000000000000000000000000
+    subdir: app
+    gradle:
+      - yes
+
+AutoUpdateMode: Version
+UpdateCheckMode: Tags
+CurrentVersion: '1.0'
+CurrentVersionCode: 1

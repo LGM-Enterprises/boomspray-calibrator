@@ -52,6 +52,11 @@ android {
         }
     }
 
+    dependenciesInfo {
+        // F-Droid rejects this block in APKs because only Google can read it. Play bundles keep it.
+        includeInApk = false
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
