@@ -35,6 +35,7 @@ fun ResultsTab(result: CalcResult?, modifier: Modifier = Modifier) {
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        item { LabelReminder() }
         if (plan.ratesConflict) item { ConflictWarning() }
         if (plan.fullTanks > 0) {
             item { MixCard("Mix for each full tank (x${plan.fullTanks})", fullTankMix(plan, additives), primary = true) }
@@ -62,6 +63,15 @@ private fun NoResults(modifier: Modifier) {
             style = MaterialTheme.typography.bodyLarge,
         )
     }
+}
+
+/** Shown above every tank mix, so it is seen before the amounts are used. */
+@Composable
+private fun LabelReminder() {
+    Text(
+        "Always check these amounts against the product label before spraying.",
+        style = MaterialTheme.typography.titleMedium,
+    )
 }
 
 @Composable
