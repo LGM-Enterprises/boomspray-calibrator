@@ -4,10 +4,16 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 
-/** Nozzle evenness check. Mirrors rows 3 to 12 of the v1.2 spreadsheet. */
+/**
+ * Nozzle evenness check. Mirrors rows 3 to 12 of the v1.2 spreadsheet, except the limit:
+ * the spreadsheet allows 10% either side of the average, the GRDC manual (section 8.4) allows 5%.
+ */
 object NozzleCheck {
-    private const val LOW_RATIO = 0.9
-    private const val HIGH_RATIO = 1.1
+    /** How far a nozzle may be from the average, in percent. */
+    const val LIMIT_PERCENT = 5
+
+    private const val LOW_RATIO = (100 - LIMIT_PERCENT) / 100.0
+    private const val HIGH_RATIO = (100 + LIMIT_PERCENT) / 100.0
 
     fun summarize(readings: List<Double?>): NozzleSummary {
         val present = readings.filterNotNull()
@@ -17,8 +23,8 @@ object NozzleCheck {
             tested = present.size,
             totalMlMin = total,
             averageMlMin = average,
-            upperLimit = average?.let { it + it / 10 },
-            lowerLimit = average?.let { it - it / 10 },
+            upperLimit = average?.let { it * HIGH_RATIO },
+            lowerLimit = average?.let { it * LOW_RATIO },
             nozzles = readings.mapIndexed { i, r -> nozzleResult(i + 1, r, average) },
         )
     }

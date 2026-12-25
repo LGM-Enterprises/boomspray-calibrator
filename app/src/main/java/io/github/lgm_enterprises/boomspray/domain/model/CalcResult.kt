@@ -1,6 +1,6 @@
 package io.github.lgm_enterprises.boomspray.domain.model
 
-/** How a nozzle's output compares with the average (limits are +/-10%). */
+/** How a nozzle's output compares with the average (limits are +/-5%). */
 enum class NozzleStatus { BLANK, LOW, OK, HIGH }
 
 data class NozzleResult(

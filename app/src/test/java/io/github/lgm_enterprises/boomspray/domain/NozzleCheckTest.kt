@@ -9,12 +9,22 @@ import org.junit.Test
 class NozzleCheckTest {
 
     @Test
-    fun statusLimitsMatchSpreadsheet() {
+    fun statusLimitsMatchGrdcManual() {
         assertEquals(NozzleStatus.BLANK, NozzleCheck.status(null))
-        assertEquals(NozzleStatus.LOW, NozzleCheck.status(0.8999))
-        assertEquals(NozzleStatus.OK, NozzleCheck.status(0.9))
-        assertEquals(NozzleStatus.OK, NozzleCheck.status(1.1))
-        assertEquals(NozzleStatus.HIGH, NozzleCheck.status(1.1001))
+        assertEquals(NozzleStatus.LOW, NozzleCheck.status(0.9499))
+        assertEquals(NozzleStatus.OK, NozzleCheck.status(0.95))
+        assertEquals(NozzleStatus.OK, NozzleCheck.status(1.05))
+        assertEquals(NozzleStatus.HIGH, NozzleCheck.status(1.0501))
+    }
+
+    @Test
+    fun limitsAreFivePercentEitherSideOfTheAverage() {
+        val s = NozzleCheck.summarize(listOf(665.0, 735.0, 700.0, 660.0, 740.0))
+        assertEquals(700.0, s.averageMlMin!!, 1e-9)
+        assertEquals(735.0, s.upperLimit!!, 1e-9)
+        assertEquals(665.0, s.lowerLimit!!, 1e-9)
+        val expected = listOf(NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.LOW, NozzleStatus.HIGH)
+        assertEquals(expected, s.nozzles.map { it.status })
     }
 
     @Test

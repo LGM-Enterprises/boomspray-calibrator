@@ -21,7 +21,7 @@ val DarkColors = darkColorScheme(
 /** Fill behind the white tick on a completed step tab. */
 val DoneGreen = Color(0xFF2E7D32)
 
-/** Background and text colours for a nozzle's +/-10% status. */
+/** Background and text colours for a nozzle's +/-5% status. */
 @Composable
 fun statusColors(status: NozzleStatus): Pair<Color, Color> {
     val dark = isSystemInDarkTheme()

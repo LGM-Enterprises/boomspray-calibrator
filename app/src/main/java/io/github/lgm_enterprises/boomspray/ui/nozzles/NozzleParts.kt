@@ -13,6 +13,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
@@ -24,7 +25,7 @@ import io.github.lgm_enterprises.boomspray.ui.theme.statusColors
 /** Average, limits and verdict for the nozzles entered so far. */
 @Composable
 fun SummaryCard(summary: NozzleSummary?) {
-    SectionCard("Nozzle check (limits ±10%)") {
+    SectionCard("Nozzle check (limits ±${NozzleCheck.LIMIT_PERCENT}%)") {
         val s = summary
         if (s == null || s.averageMlMin == null) {
             Text("Collect each nozzle's output for one minute and enter it in ml above.")
@@ -32,8 +33,8 @@ fun SummaryCard(summary: NozzleSummary?) {
         }
         ValueRow("Nozzles tested", s.tested.toString())
         ValueRow("Average per nozzle", Format.num(s.averageMlMin, 1), "ml/min")
-        ValueRow("Upper limit (+10%)", Format.num(s.upperLimit, 1), "ml/min")
-        ValueRow("Lower limit (-10%)", Format.num(s.lowerLimit, 1), "ml/min")
+        ValueRow("Upper limit (+${NozzleCheck.LIMIT_PERCENT}%)", Format.num(s.upperLimit, 1), "ml/min")
+        ValueRow("Lower limit (-${NozzleCheck.LIMIT_PERCENT}%)", Format.num(s.lowerLimit, 1), "ml/min")
         ValueRow("Total of all nozzles", Format.num(s.totalMlMin, 0), "ml/min")
         val bad = s.nozzles.count { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
         Text(if (bad == 0) "All tested nozzles are within limits." else "$bad nozzle(s) outside limits: clean or replace them.")

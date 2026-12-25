@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
+import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import kotlinx.coroutines.delay
@@ -45,13 +46,13 @@ object TutorialScript {
             TutorialTarget.TIMER,
         ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },
         TutorialStep(
-            "Each reading is compared with the average. Green is within 10%. Red means clean or " +
-                "replace that nozzle.",
+            "Each reading is compared with the average. Green is within ${NozzleCheck.LIMIT_PERCENT}%. " +
+                "Red means clean or replace that nozzle.",
             BubblePlacement.BOTTOM,
         ) { animate -> fillReadings(animate) },
         TutorialStep(
-            "Nozzle 6 is outside the 10% limit, so Nozzles shows a warning. With every nozzle " +
-                "filled in, the Setup tab appears.",
+            "Nozzle 6 is outside the ${NozzleCheck.LIMIT_PERCENT}% limit, so Nozzles shows a warning. " +
+                "With every nozzle filled in, the Setup tab appears.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.TABS,
         ),

@@ -35,6 +35,18 @@ class SprayCalculatorTest {
         if (failures.isNotEmpty()) fail(failures.joinToString("\n"))
     }
 
+    /** Worked example from section 3.5.1 of the WA Declared Plant Control Handbook (2002). */
+    @Test
+    fun matchesPublishedSprayRateExample() {
+        val job = Job(
+            name = "WA handbook",
+            nozzleCount = 30,
+            readings = List(30) { 425.0 },
+            setup = Setup(tankL = 1000.0, widthM = 15.0, chemRateLHa = 2.0, areaHa = 50.0, speedKph = 10.0),
+        )
+        assertEquals(51.0, calculator.calculate(job).plan!!.sprayRateLHa, 1e-9)
+    }
+
     @Test
     fun excelRoundRoundsHalvesAwayFromZero() {
         assertEquals(889.063, SprayCalculator.excelRound(889.0625, 3), 0.0)
@@ -74,14 +86,16 @@ class SprayCalculatorTest {
         )
     }
 
-    /** Maps app results to the spreadsheet cells they replace. */
+    /**
+     * Maps app results to the spreadsheet cells they replace. B10 and B11 (nozzle limits) are left out
+     * on purpose: the app uses 5%, the spreadsheet 10%. NozzleCheckTest covers them.
+     */
     private fun actualCells(r: CalcResult): Map<String, Double?> {
         val n = r.nozzles
         val p = r.plan
         return mapOf(
             "B8" to n.tested.takeIf { it > 0 }?.toDouble(),
-            "B9" to n.averageMlMin, "B10" to n.upperLimit, "B11" to n.lowerLimit,
-            "B12" to n.totalMlMin,
+            "B9" to n.averageMlMin, "B12" to n.totalMlMin,
             "B18" to p?.sprayRateLHa, "B19" to p?.fullTanks?.toDouble(),
             "B20" to p?.totalWaterL, "B21" to p?.totalHerbicideL,
             "B22" to p?.herbicidePerTankL,

@@ -1,7 +1,7 @@
 Boomspray Calibrator helps you calibrate a boom sprayer in the paddock and mix each tank correctly.
 
 <b>1. Check your nozzles</b>
-Catch each nozzle's output for one minute using the built-in timer. The app flags any nozzle more than 10% above or below the average, so you know which ones to clean or replace. When the timer ends it beeps, vibrates and moves you to the next nozzle.
+Catch each nozzle's output for one minute using the built-in timer. The app flags any nozzle more than 5% above or below the average, so you know which ones to clean or replace. When the timer ends it beeps, vibrates and moves you to the next nozzle.
 
 <b>2. Enter your setup</b>
 Tank capacity, effective spray width, chemical rate, paddock size and travel speed, plus any additives.

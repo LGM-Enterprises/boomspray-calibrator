@@ -6,7 +6,7 @@ An Android app for calibrating a boom sprayer in the paddock and working out the
 
 ## What it does
 
-1. **Nozzles**: time each nozzle for one minute and flag any more than 10% above or below the average.
+1. **Nozzles**: time each nozzle for one minute and flag any more than 5% above or below the average.
 2. **Setup**: enter tank size, spray width, chemical rate, paddock size, speed and additives.
 3. **Results**: see the water, herbicide and additives for each full tank and the final part tank.
 

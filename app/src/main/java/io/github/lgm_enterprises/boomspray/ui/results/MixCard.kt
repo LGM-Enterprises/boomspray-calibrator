@@ -13,7 +13,7 @@ import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
 
-/** What goes into one tank. Amounts in litres, additives in ml. */
+/** What goes into one tank. Amounts are held in litres, additives in ml. */
 data class TankMix(
     val waterL: Double?,
     val herbicideL: Double?,
@@ -30,7 +30,7 @@ fun MixCard(title: String, mix: TankMix, primary: Boolean) {
     SectionCard(title) {
         Row(horizontalArrangement = Arrangement.spacedBy(24.dp)) {
             BigAmount("Water", Format.num(mix.waterL, 1) + " L", style)
-            BigAmount("Herbicide", Format.num(mix.herbicideL, 2) + " L", style)
+            BigAmount("Herbicide", Format.herbicide(mix.herbicideL), style)
         }
         mix.additivesMl.forEach { (name, ml) -> ValueRow(name, Format.num(ml, 0), "ml") }
     }

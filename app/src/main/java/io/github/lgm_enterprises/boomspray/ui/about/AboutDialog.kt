@@ -3,21 +3,39 @@ package io.github.lgm_enterprises.boomspray.ui.about
 import android.content.Context
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.saveable.rememberSaveable
+import androidx.compose.runtime.setValue
+import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.R
 
-/** App name, version, licence, links to the privacy policy and source code, and a tutorial replay. */
+/** The About box. Its "Formulas and sources" button swaps it for the formulas list, and closing that returns here. */
 @Composable
 fun AboutDialog(onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
+    var showFormulas by rememberSaveable { mutableStateOf(false) }
+    if (showFormulas) {
+        FormulasDialog { showFormulas = false }
+    } else {
+        AppInfoDialog(onShowFormulas = { showFormulas = true }, onShowTutorial, onDismiss)
+    }
+}
+
+/** App name, version, licence, links to the GRDC manual, privacy policy and source code, and a tutorial replay. */
+@Composable
+private fun AppInfoDialog(onShowFormulas: () -> Unit, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionName(context) }
     val uriHandler = LocalUriHandler.current
@@ -27,13 +45,19 @@ fun AboutDialog(onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text(stringResource(R.string.app_name)) },
         text = {
-            Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                 Text("Version $version", style = MaterialTheme.typography.bodyMedium)
                 Text("Free and open source under the GPL-3.0 licence.", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "No data leaves your phone unless you share it.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                Text(
+                    "Calibration method checked against the GRDC Spray Application Manual.",
+                    style = MaterialTheme.typography.bodyMedium,
+                )
+                LinkButton("GRDC manual") { uriHandler.openUri(GRDC_MANUAL_URL) }
+                LinkButton("Formulas and sources", onShowFormulas)
                 LinkButton("Privacy policy") { uriHandler.openUri(privacyUrl) }
                 LinkButton("Source code") { uriHandler.openUri(sourceUrl) }
                 LinkButton("Show tutorial") {

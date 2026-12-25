@@ -86,7 +86,7 @@ private fun TotalsCard(plan: TankPlan) {
     SectionCard("Spray rate and paddock totals") {
         ValueRow("Spray application rate", Format.num(plan.sprayRateLHa, 1), "L/ha")
         ValueRow("Total water", Format.num(plan.totalWaterL, 1), "L")
-        ValueRow("Total herbicide", Format.num(plan.totalHerbicideL, 2), "L")
+        ValueRow("Total herbicide", Format.herbicide(plan.totalHerbicideL))
         ValueRow("Full tanks", plan.fullTanks.toString())
     }
 }

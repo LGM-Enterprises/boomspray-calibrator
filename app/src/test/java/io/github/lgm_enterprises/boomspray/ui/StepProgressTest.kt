@@ -23,7 +23,7 @@ class StepProgressTest {
 
     private fun result(statuses: List<NozzleStatus>, plan: TankPlan? = null) = CalcResult(
         nozzles = NozzleSummary(
-            tested = statuses.size, totalMlMin = 1.0, averageMlMin = 1.0, upperLimit = 1.1, lowerLimit = 0.9,
+            tested = statuses.size, totalMlMin = 1.0, averageMlMin = 1.0, upperLimit = 1.05, lowerLimit = 0.95,
             nozzles = statuses.mapIndexed { i, s -> NozzleResult(i + 1, 1.0, 1.0, s) },
         ),
         plan = plan,
