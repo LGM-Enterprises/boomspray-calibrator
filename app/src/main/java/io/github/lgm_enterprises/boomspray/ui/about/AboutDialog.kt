@@ -49,7 +49,7 @@ private fun AppInfoDialog(onShowFormulas: () -> Unit, onShowTutorial: () -> Unit
                 Text("Version $version", style = MaterialTheme.typography.bodyMedium)
                 Text("Free and open source under the GPL-3.0 licence.", style = MaterialTheme.typography.bodyMedium)
                 Text(
-                    "No data leaves your phone unless you share it.",
+                    "Your data stays on your phone unless you share it or Android backs it up.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
                 Text(
