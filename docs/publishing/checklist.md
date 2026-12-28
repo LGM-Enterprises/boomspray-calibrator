@@ -34,14 +34,17 @@ New-Item -ItemType Directory -Force "$HOME\keys"; & "C:\Program Files\Android\An
 - [ ] In the main project folder, run:
 
 ```powershell
-.\gradlew.bat bundleRelease
+$env:JAVA_HOME = "C:\Program Files\Android\Android Studio\jbr"; .\gradlew.bat bundleRelease
 ```
+
+The first part tells Gradle to use the Java that comes with Android Studio.
 
 The file to upload is `app/build/outputs/bundle/release/app-release.aab`.
 
 ### 4. Create the app in Play Console
 
 - [ ] Click **Create app** and use the answers in [play-console-answers.md](play-console-answers.md).
+- [ ] Check the package name carefully. It can't be changed later.
 - [ ] Keep the default Google-generated app signing key.
 - [ ] Fill in the store listing from `fastlane/metadata/android/en-US/`: title, descriptions, icon,
   feature graphic and phone screenshots. Foldable screenshots are in `docs/publishing/foldable-screenshots/`.
@@ -49,8 +52,9 @@ The file to upload is `app/build/outputs/bundle/release/app-release.aab`.
 
 ### 5. Test, then release
 
-- [ ] Upload the `.aab` to **Internal testing** and install it on your own phone from Play.
-- [ ] Personal account only: run a **Closed test**. Invite more than 12 people in case some leave.
+- [ ] Upload the `.aab` under **Test and release > Testing > Internal testing**. Add your own email on the
+  **Testers** tab, open the opt-in link on your phone and install from Play. You can do this before step 4 is finished.
+- [ ] Personal account only: run a **Closed test** (needs step 4 finished). Invite more than 12 people in case some leave.
   At least 12 must stay opted in for 14 days in a row. Keep notes on their feedback, because Google asks about it.
 - [ ] Personal account only: on the Dashboard, click **Apply for production**. Review usually takes 7 days or less.
 - [ ] Release to **Production**.
