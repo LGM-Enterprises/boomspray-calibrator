@@ -10,7 +10,7 @@ Repo: https://github.com/LGM-Enterprises/boomspray-calibrator.git
 
 Builds:
   - versionName: '1.0'
-    versionCode: 1
+    versionCode: 2
     commit: 0000000000000000000000000000000000000000
     subdir: app
     gradle:
@@ -19,4 +19,4 @@ Builds:
 AutoUpdateMode: Version
 UpdateCheckMode: Tags
 CurrentVersion: '1.0'
-CurrentVersionCode: 1
+CurrentVersionCode: 2

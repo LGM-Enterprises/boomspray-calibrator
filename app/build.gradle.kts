@@ -25,7 +25,7 @@ android {
         applicationId = "io.github.lgm_enterprises.boomspray"
         minSdk = 29
         targetSdk = 37
-        versionCode = 1
+        versionCode = 2
         versionName = "1.0"
     }
 
