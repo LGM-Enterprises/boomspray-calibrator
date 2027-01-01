@@ -33,6 +33,12 @@ class FormatTest {
     }
 
     @Test
+    fun averageFlowIsInTheUnitsOfAReading() {
+        assertEquals("800 ml/min", Format.averageFlow(800.2, UnitSystem.METRIC).toString())
+        assertEquals("27.1 fl oz/min", Format.averageFlow(800.2, UnitSystem.US).toString())
+    }
+
+    @Test
     fun waterHasUpToTwoDecimals() {
         assertEquals("2,952.99 L", Format.water(2952.99))
         assertEquals("3,000 L", Format.water(2999.999))

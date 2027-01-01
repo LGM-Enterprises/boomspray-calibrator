@@ -2,6 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.NozzleChart
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
@@ -17,6 +18,7 @@ data class NozzleSpecForm(
     /** The unrounded pressure behind a converted number, so changing units never alters it. Null once typed. */
     private val exactBar: Double? = null,
     val type: NozzleType? = null,
+    val model: NozzleModel? = null,
 ) {
     private val pressureBar: Double?
         get() = (exactBar ?: parseNumber(pressure)?.let(unit::toBar))?.takeIf(NozzleChart::isUsablePressure)
@@ -32,7 +34,7 @@ data class NozzleSpecForm(
         else -> from(toSpec(), new)
     }
 
-    fun toSpec(): NozzleSpec = NozzleSpec(size, pressureBar, limit, type)
+    fun toSpec(): NozzleSpec = NozzleSpec(size, pressureBar, limit, type, model)
 
     companion object {
         fun from(spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): NozzleSpecForm =
@@ -43,6 +45,7 @@ data class NozzleSpecForm(
                 unit = unit,
                 exactBar = spec.pressureBar,
                 type = spec.type,
+                model = spec.model,
             )
     }
 }

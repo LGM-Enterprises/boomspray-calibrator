@@ -27,20 +27,26 @@ data class DropletSpec(
     val nozzle: DropletSize? = null,
     /** Smallest category the product label allows. */
     val labelMinimum: DropletSize? = null,
-    /** Nozzle size, pressure and type when [nozzle] was chosen. The category only holds for those. */
+    /** Nozzle size, pressure, type and model when [nozzle] was chosen. The category only holds for those. */
     val chosenSize: NozzleSize? = null,
     val chosenPressureBar: Double? = null,
     val chosenType: NozzleType? = null,
+    val chosenModel: NozzleModel? = null,
 ) {
-    fun withNozzle(size: DropletSize, spec: NozzleSpec): DropletSpec =
-        copy(nozzle = size, chosenSize = spec.size, chosenPressureBar = spec.pressureBar, chosenType = spec.type)
+    fun withNozzle(size: DropletSize, spec: NozzleSpec): DropletSpec = copy(
+        nozzle = size,
+        chosenSize = spec.size,
+        chosenPressureBar = spec.pressureBar,
+        chosenType = spec.type,
+        chosenModel = spec.model,
+    )
 
-    /** Notes the first nozzle [type] picked after the droplet size, so that a later change of type is noticed. */
-    fun withFirstType(type: NozzleType?): DropletSpec =
-        if (nozzle != null && chosenType == null) copy(chosenType = type) else this
+    /** Notes a type or model first picked after the droplet size, so that a later change to it is noticed. */
+    fun noting(type: NozzleType?, model: NozzleModel?): DropletSpec =
+        if (nozzle == null) this else copy(chosenType = chosenType ?: type, chosenModel = chosenModel ?: model)
 }
 
-/** INCOMPLETE: a category is missing. RECHECK: the nozzle size, pressure or type has changed since it was chosen. */
+/** INCOMPLETE: a category is missing. RECHECK: the nozzle size, pressure, type or model has changed since it was chosen. */
 enum class DropletStatus { INCOMPLETE, RECHECK, TOO_FINE, MEETS_LABEL }
 
 data class DropletResult(val spec: DropletSpec, val status: DropletStatus)

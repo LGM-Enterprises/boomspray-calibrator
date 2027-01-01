@@ -39,4 +39,8 @@ data class NozzleSpec(
     val limit: NozzleLimit = NozzleLimit.DEFAULT,
     /** Only used for the recommended pressure. */
     val type: NozzleType? = null,
-)
+    /** A make and model of that [type], if it was chosen from the list. */
+    val model: NozzleModel? = null,
+) {
+    val pressureRange: PressureRange? get() = model?.range ?: type?.range
+}

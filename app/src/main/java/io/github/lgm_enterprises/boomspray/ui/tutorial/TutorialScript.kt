@@ -2,8 +2,8 @@ package io.github.lgm_enterprises.boomspray.ui.tutorial
 
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
-import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
@@ -14,7 +14,12 @@ object TutorialScript {
     const val DEMO_NOZZLES = 6
 
     /** Size 02 at 3 bar is rated at 790 ml/min. */
-    val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3", type = NozzleType.LOW_PRESSURE_AI)
+    val SPEC = NozzleSpecForm(
+        size = NozzleSize.SIZE_02,
+        pressure = "3",
+        type = NozzleModel.TEEJET_AIXR.type,
+        model = NozzleModel.TEEJET_AIXR,
+    )
 
     /** Nozzle 2 is about 11% under the rated flow. It is near the top so no bubble covers its red chip. */
     val READINGS = listOf("810", "700", "802", "788", "815", "795")

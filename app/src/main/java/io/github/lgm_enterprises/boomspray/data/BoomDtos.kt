@@ -4,6 +4,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSize
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 import kotlinx.serialization.Serializable
@@ -23,6 +24,7 @@ data class DropletSpecDto(
     val chosenSizeCode: String? = null,
     val chosenPressureBar: Double? = null,
     val chosenType: String? = null,
+    val chosenModel: String? = null,
 ) {
     fun toSpec() = DropletSpec(
         enabled = enabled,
@@ -31,6 +33,7 @@ data class DropletSpecDto(
         chosenSize = NozzleSize.fromCode(chosenSizeCode),
         chosenPressureBar = chosenPressureBar,
         chosenType = NozzleType.fromName(chosenType),
+        chosenModel = NozzleModel.fromName(chosenModel),
     )
 
     companion object {
@@ -41,6 +44,7 @@ data class DropletSpecDto(
             chosenSizeCode = spec.chosenSize?.code,
             chosenPressureBar = spec.chosenPressureBar,
             chosenType = spec.chosenType?.name,
+            chosenModel = spec.chosenModel?.name,
         )
     }
 }

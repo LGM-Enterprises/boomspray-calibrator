@@ -28,6 +28,12 @@ class NozzleCheckTest {
     }
 
     @Test
+    fun averageLeavesOutNozzlesNotTestedYet() {
+        assertEquals(800.0, NozzleCheck.summarize(listOf(790.0, null, 810.0), spec).averageMlMin!!, 1e-9)
+        assertNull(NozzleCheck.summarize(listOf(null), spec).averageMlMin)
+    }
+
+    @Test
     fun tenPercentLimitWidensBothSides() {
         val ten = spec.copy(limit = NozzleLimit.TEN)
         val expected = listOf(NozzleStatus.LOW, NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.HIGH)

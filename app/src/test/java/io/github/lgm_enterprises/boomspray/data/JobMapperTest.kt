@@ -7,6 +7,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
@@ -32,14 +33,14 @@ class JobMapperTest {
 
     @Test
     fun nozzleSpecIsSavedAndLoaded() {
-        val spec = NozzleSpec(NozzleSize.SIZE_025, 2.5, NozzleLimit.TEN, NozzleType.TURBO_INDUCTION)
+        val spec = NozzleSpec(NozzleSize.SIZE_025, 2.5, NozzleLimit.TEN, NozzleType.TURBO_INDUCTION, NozzleModel.TEEJET_TTI)
         val job = Job(id = 4, name = "New", nozzleCount = 1, readings = listOf(900.0), nozzleSpec = spec)
         assertEquals(job, JobMapper.toJob(JobMapper.toEntity(job, now = 1L)))
     }
 
     @Test
     fun boomAndDropletChoicesAreSavedAndLoaded() {
-        val spec = NozzleSpec(NozzleSize.SIZE_03, 3.0, type = NozzleType.TWIN_JET)
+        val spec = NozzleSpec(NozzleSize.SIZE_03, 3.0, type = NozzleType.TWIN_JET, model = NozzleModel.LECHLER_IDKT)
         val droplets = DropletSpec(enabled = true, labelMinimum = DropletSize.VERY_COARSE)
             .withNozzle(DropletSize.COARSE, spec)
         val job = Job(name = "Boom", nozzleSpec = spec, boom = BoomSpec(FanAngle.DEG_80, pwm = true), droplets = droplets)

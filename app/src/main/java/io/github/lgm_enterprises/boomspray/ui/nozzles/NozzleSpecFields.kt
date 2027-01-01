@@ -52,7 +52,7 @@ fun NozzleSpecFields(spec: NozzleSpecForm, actions: NozzleActions, modifier: Mod
                 onUnitClick = actions.onPressureUnit,
             )
         }
-        NozzleTypePicker(spec.type) { onChange(spec.copy(type = it)) }
+        NozzleTypePicker(spec.type, spec.model) { type, model -> onChange(spec.copy(type = type, model = model)) }
         val tip = pressureTip(spec.toSpec(), spec.unit)
         HelpText(tip.text, warning = tip.warning)
         LimitRow(spec.limit, onPick = { onChange(spec.copy(limit = it)) }, onShowChart = { showChart = true })

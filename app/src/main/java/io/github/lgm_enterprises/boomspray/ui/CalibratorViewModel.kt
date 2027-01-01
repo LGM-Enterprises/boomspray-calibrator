@@ -105,7 +105,7 @@ class CalibratorViewModel(
 
     /** Shown in the user's own unit, whichever one [spec] came in. */
     fun setNozzleSpec(spec: NozzleSpecForm) = update {
-        it.copy(nozzleSpec = spec.inUnit(unitPrefs.pressure), droplets = it.droplets.withFirstType(spec.type))
+        it.copy(nozzleSpec = spec.inUnit(unitPrefs.pressure), droplets = it.droplets.noting(spec.type, spec.model))
     }
 
     /** Opening the nozzle details again keeps every reading. */

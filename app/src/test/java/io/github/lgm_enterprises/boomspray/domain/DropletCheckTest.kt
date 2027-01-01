@@ -3,6 +3,7 @@ package io.github.lgm_enterprises.boomspray.domain
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSize
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
@@ -51,9 +52,19 @@ class DropletCheckTest {
     @Test
     fun changingATypePickedAfterTheDropletSizeAsksForARecheck() {
         val typed = nozzles.copy(type = NozzleType.PRE_ORIFICE)
-        val chosen = label.withNozzle(DropletSize.VERY_COARSE, nozzles).withFirstType(typed.type)
+        val chosen = label.withNozzle(DropletSize.VERY_COARSE, nozzles).noting(typed.type, null)
         assertEquals(DropletStatus.MEETS_LABEL, DropletCheck.check(chosen, typed)?.status)
         val other = typed.copy(type = NozzleType.FLAT_FAN)
-        assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen.withFirstType(other.type), other)?.status)
+        assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen.noting(other.type, null), other)?.status)
+    }
+
+    @Test
+    fun changingTheModelAsksForARecheckButNamingItDoesNot() {
+        val typed = nozzles.copy(type = NozzleType.FLAT_FAN)
+        val xr = typed.copy(model = NozzleModel.TEEJET_XR)
+        val chosen = label.withNozzle(DropletSize.VERY_COARSE, typed).noting(xr.type, xr.model)
+        assertEquals(DropletStatus.MEETS_LABEL, DropletCheck.check(chosen, xr)?.status)
+        val other = typed.copy(model = NozzleModel.HARDI_F)
+        assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen.noting(other.type, other.model), other)?.status)
     }
 }

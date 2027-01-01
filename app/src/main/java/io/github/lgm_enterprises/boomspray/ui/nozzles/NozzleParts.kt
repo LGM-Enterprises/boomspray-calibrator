@@ -87,12 +87,14 @@ fun ProgressLine(form: JobForm, summary: NozzleSummary) {
     }
 }
 
-/** The total flow, for anyone checking the sums. */
+/** The total and average flow, for anyone checking the sums. */
 @Composable
 fun FlowCard(summary: NozzleSummary) {
     if (summary.tested == 0) return
     SectionCard("Flow") {
-        ValueRow("Total of all nozzles", Format.boomFlow(summary.totalMlMin, LocalUnitSystem.current).toString())
+        val system = LocalUnitSystem.current
+        ValueRow("Total of all nozzles", Format.boomFlow(summary.totalMlMin, system).toString())
+        ValueRow("Average across all nozzles", Format.averageFlow(summary.averageMlMin, system).toString())
     }
 }
 

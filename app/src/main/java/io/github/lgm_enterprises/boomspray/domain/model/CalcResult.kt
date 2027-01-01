@@ -21,6 +21,9 @@ data class NozzleSummary(
     val lowerLimit: Double?,
     val nozzles: List<NozzleResult>,
 ) {
+    /** Average of the nozzles tested so far. */
+    val averageMlMin: Double? get() = totalMlMin?.div(tested)
+
     /** How many tested nozzles are too low or too high. */
     val outsideCount: Int get() = outside.size
 
