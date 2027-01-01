@@ -149,9 +149,7 @@ class CalibratorViewModel(
 
     fun setAdditiveMl(index: Int, ml: String) = updateAdditive(index) { it.copy(ml = ml) }
 
-    fun removeAdditive(index: Int) = update {
-        it.copy(additives = it.additives.filterIndexed { i, _ -> i != index })
-    }
+    fun removeAdditive(index: Int) = update { it.withoutAdditive(index) }
 
     fun newJob() {
         viewModelScope.launch { open(createJob()) }

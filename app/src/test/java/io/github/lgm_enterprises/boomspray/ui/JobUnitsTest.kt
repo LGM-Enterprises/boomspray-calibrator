@@ -78,6 +78,13 @@ class JobUnitsTest {
     }
 
     @Test
+    fun removingAnAdditiveKeepsTheOthersExact() {
+        val three = job.copy(additives = listOf(Additive("Dye", 50.0), Additive("Wetter", 100.0), Additive("Oil", 330.0)))
+        val form = JobForm.from(three).inSystem(UnitSystem.US).withoutAdditive(0)
+        assertEquals(three.additives.drop(1), form.toJob().additives)
+    }
+
+    @Test
     fun editingOneBoxKeepsTheOthersExact() {
         val form = JobForm.from(job).inSystem(UnitSystem.US).withReading(0, "27")
         assertEquals(798.4853, form.toJob().readings[0]!!, 1e-4)

@@ -36,6 +36,12 @@ fun Measure.metricValue(text: String, exact: Double?, system: UnitSystem): Doubl
     return if (exact != null && boxNumber(exact, system) == text) exact else toMetric(typed, system)
 }
 
+/** Also takes it out of [JobForm.base], so the doses after it still match their unrounded numbers. */
+fun JobForm.withoutAdditive(index: Int): JobForm = copy(
+    additives = additives.filterIndexed { i, _ -> i != index },
+    base = base?.let { job -> job.copy(additives = job.additives.filterIndexed { i, _ -> i != index }) },
+)
+
 /** The same job in other units. A box without a usable number is left as typed. */
 fun JobForm.inSystem(new: UnitSystem): JobForm {
     if (new == system) return this

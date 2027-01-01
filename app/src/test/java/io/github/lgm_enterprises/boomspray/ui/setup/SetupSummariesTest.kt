@@ -8,6 +8,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.AdditiveForm
 import io.github.lgm_enterprises.boomspray.ui.common.FoldSummary
 import org.junit.Assert.assertEquals
@@ -15,15 +16,17 @@ import org.junit.Test
 
 class SetupSummariesTest {
 
+    private fun summary(additives: List<AdditiveForm>) = SetupSummaries.additives(additives, UnitSystem.METRIC).text
+
     @Test
     fun onlyAdditivesWithADoseAreListed() {
-        assertEquals("None", SetupSummaries.additives(listOf(AdditiveForm("EnviroDye", ""))).text)
+        assertEquals("None", summary(listOf(AdditiveForm("EnviroDye", ""))))
         val additives = listOf(AdditiveForm("EnviroDye", "100"), AdditiveForm("Wetter", ""), AdditiveForm("", "50"))
-        assertEquals("EnviroDye 100 ml, Additive 3 50 ml per 100 L", SetupSummaries.additives(additives).text)
+        assertEquals("EnviroDye 100 ml, Additive 3 50 ml per 100 L", summary(additives))
     }
 
     private fun boom(spec: BoomSpec, widthM: Double?) =
-        SetupSummaries.boomHeight(spec, BoomHeight.calculate(widthM, nozzleCount = 24, spec)).text
+        SetupSummaries.boomHeight(spec, BoomHeight.calculate(widthM, nozzleCount = 24, spec), UnitSystem.METRIC).text
 
     @Test
     fun boomHeightSaysWhichKindOfHeightItIs() {
