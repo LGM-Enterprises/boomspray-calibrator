@@ -30,7 +30,7 @@ fun TabContent(step: Step, form: JobForm, result: CalcResult, state: StepPageSta
         Step.SETUP -> SetupTab(
             form = form,
             result = result,
-            actions = SetupActions(vm::setSetup, vm::setBoom, vm::setDroplets) { state.onOpen(Step.RESULTS) },
+            actions = SetupActions(vm::setSetup, vm::nextAreaUnit, vm::setBoom, vm::setDroplets) { state.onOpen(Step.RESULTS) },
             additives = AdditiveActions(vm::addAdditive, vm::setAdditiveName, vm::setAdditiveMl, vm::removeAdditive),
         )
         Step.RESULTS -> ResultsTab(result, state.onOpen)

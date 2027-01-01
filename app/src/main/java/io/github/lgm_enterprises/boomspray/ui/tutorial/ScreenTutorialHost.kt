@@ -28,7 +28,8 @@ class ScreenTutorialHost(
 
     override fun setReading(index: Int, text: String) = vm.setReading(index, text)
 
-    override fun setSetup(field: SetupField, text: String) = vm.setSetup(field, text)
+    override fun setSetup(field: SetupField, text: String) =
+        if (field == SetupField.AREA) vm.setPaddockHa(text) else vm.setSetup(field, text)
 
     override fun setBoom(boom: BoomSpec) = vm.setBoom(boom)
 
