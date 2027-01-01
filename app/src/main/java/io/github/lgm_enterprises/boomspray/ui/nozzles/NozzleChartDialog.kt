@@ -20,6 +20,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
+import io.github.lgm_enterprises.boomspray.ui.pressureNumber
 import io.github.lgm_enterprises.boomspray.ui.pressureText
 
 /** Rated flow for every size at the pressures in GRDC's guide, with the job's own nozzle highlighted. */
@@ -37,7 +38,7 @@ fun NozzleChartDialog(spec: NozzleSpec, unit: PressureUnit, onDismiss: () -> Uni
                 val sideways = rememberChartScroll(columns, spec.pressureBar)
                 ChartHeader(columns, unit, sideways)
                 NozzleSize.entries.forEach { ChartRow(it, columns, spec, sideways) }
-                Text(CHART_SOURCE, Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
+                Text(chartSource(unit), Modifier.padding(top = 12.dp), style = MaterialTheme.typography.bodySmall)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
@@ -60,5 +61,9 @@ private fun chartIntro(spec: NozzleSpec, unit: PressureUnit, system: UnitSystem)
     return "Your size ${spec.size?.code} nozzles at $pressure: ${Format.nozzleFlow(rated, system)}.\n\n$note"
 }
 
-private const val CHART_SOURCE = "Sizes and flows match GRDC's Standard Nozzle Selection Guide (Oct 2024), which covers " +
-    "1.5 to 8 bar. Other pressures are worked out the same way."
+private fun chartSource(unit: PressureUnit): String {
+    val pressures = NozzleChart.PRESSURES_BAR
+    val range = "${pressureNumber(pressures.first(), unit)} to ${pressureText(pressures.last(), unit)}"
+    return "Sizes and flows match GRDC's Standard Nozzle Selection Guide (Oct 2024), which covers $range. " +
+        "Other pressures are worked out the same way."
+}

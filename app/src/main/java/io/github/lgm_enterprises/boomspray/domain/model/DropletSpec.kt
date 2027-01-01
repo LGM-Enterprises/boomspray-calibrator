@@ -27,15 +27,16 @@ data class DropletSpec(
     val nozzle: DropletSize? = null,
     /** Smallest category the product label allows. */
     val labelMinimum: DropletSize? = null,
-    /** Nozzle size and pressure when [nozzle] was chosen. The category only holds for those. */
+    /** Nozzle size, pressure and type when [nozzle] was chosen. The category only holds for those. */
     val chosenSize: NozzleSize? = null,
     val chosenPressureBar: Double? = null,
+    val chosenType: NozzleType? = null,
 ) {
     fun withNozzle(size: DropletSize, spec: NozzleSpec): DropletSpec =
-        copy(nozzle = size, chosenSize = spec.size, chosenPressureBar = spec.pressureBar)
+        copy(nozzle = size, chosenSize = spec.size, chosenPressureBar = spec.pressureBar, chosenType = spec.type)
 }
 
-/** INCOMPLETE: a category is missing. RECHECK: the nozzle size or pressure has changed since it was chosen. */
+/** INCOMPLETE: a category is missing. RECHECK: the nozzle size, pressure or type has changed since it was chosen. */
 enum class DropletStatus { INCOMPLETE, RECHECK, TOO_FINE, MEETS_LABEL }
 
 data class DropletResult(val spec: DropletSpec, val status: DropletStatus)

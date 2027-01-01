@@ -20,6 +20,7 @@ import androidx.compose.ui.text.input.OffsetMapping
 import androidx.compose.ui.text.input.TransformedText
 import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.theme.tapColor
 
 /**
  * Text box for numbers, with an optional unit. Opens the phone's number keyboard. See [rememberNumberText].
@@ -74,7 +75,7 @@ private fun UnitButton(unit: String, onChange: () -> Unit) {
         onClick = onChange,
         modifier = Modifier.semantics { onClick("change the unit", null) },
         contentPadding = PaddingValues(horizontal = 8.dp),
-    ) { Text(unit, fontWeight = FontWeight.Bold) }
+    ) { Text(unit, color = tapColor(), fontWeight = FontWeight.Bold) }
 }
 
 fun numberKeyboard(allowDecimal: Boolean, imeAction: ImeAction): KeyboardOptions = KeyboardOptions(

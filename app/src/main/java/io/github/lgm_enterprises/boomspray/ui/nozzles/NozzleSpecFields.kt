@@ -28,14 +28,13 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
-import io.github.lgm_enterprises.boomspray.ui.common.CHANGE_UNIT_TIP
 import io.github.lgm_enterprises.boomspray.ui.common.HelpText
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 
 /** Narrower than the default, so the longest colour name fits. */
 private val PADDING = PaddingValues(horizontal = 12.dp)
 
-/** Nozzle size, pressure and limit, which set the rated flow the readings are checked against. */
+/** Nozzle size, pressure and limit, which set the rated flow. The type only gives the recommended pressure. */
 @Composable
 fun NozzleSpecFields(spec: NozzleSpecForm, actions: NozzleActions, modifier: Modifier = Modifier) {
     val onChange = actions.onSpecChange
@@ -53,7 +52,9 @@ fun NozzleSpecFields(spec: NozzleSpecForm, actions: NozzleActions, modifier: Mod
                 onUnitClick = actions.onPressureUnit,
             )
         }
-        HelpText(CHANGE_UNIT_TIP)
+        NozzleTypePicker(spec.type) { onChange(spec.copy(type = it)) }
+        val tip = pressureTip(spec.toSpec(), spec.unit)
+        HelpText(tip.text, warning = tip.warning)
         LimitRow(spec.limit, onPick = { onChange(spec.copy(limit = it)) }, onShowChart = { showChart = true })
     }
     if (showChart) NozzleChartDialog(spec.toSpec(), spec.unit) { showChart = false }

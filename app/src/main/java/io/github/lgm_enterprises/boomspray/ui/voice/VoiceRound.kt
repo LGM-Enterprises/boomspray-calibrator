@@ -7,6 +7,9 @@ interface RoundJob {
     /** What one minute at the rated flow gives, or null when it isn't known. */
     val expected: Double?
 
+    /** How many of the units on screen are in a litre, in case a reading is said in litres. */
+    val perLitre: Double
+
     fun save(nozzle: Int, amount: Double)
 
     /** The first nozzle with no reading, or null when all are entered. */
@@ -97,7 +100,7 @@ class VoiceRound(
             glitches = if (heard == Heard.Glitch) glitches + 1 else 0
             when (heard) {
                 is Heard.Words -> {
-                    bestGuess(heard.guesses, job.expected, accepted)?.let { return it }
+                    bestGuess(heard.guesses, job.expected, job.perLitre, accepted)?.let { return it }
                     // A noisy pump can sound like speech, so don't keep asking.
                     if (++unclear <= MAX_SORRY) speaker.sayAndWait(NozzlePrompts.SORRY)
                 }

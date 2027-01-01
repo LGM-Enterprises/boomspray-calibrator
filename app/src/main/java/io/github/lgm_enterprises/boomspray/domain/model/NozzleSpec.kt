@@ -37,4 +37,6 @@ data class NozzleSpec(
     val size: NozzleSize? = null,
     val pressureBar: Double? = null,
     val limit: NozzleLimit = NozzleLimit.DEFAULT,
+    /** Only used for the recommended pressure. */
+    val type: NozzleType? = null,
 )

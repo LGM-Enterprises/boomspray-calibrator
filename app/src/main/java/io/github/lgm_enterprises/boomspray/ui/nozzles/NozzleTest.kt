@@ -6,6 +6,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
 import io.github.lgm_enterprises.boomspray.domain.model.Measure
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
 import io.github.lgm_enterprises.boomspray.ui.formatInput
 import io.github.lgm_enterprises.boomspray.ui.voice.Ear
@@ -115,6 +116,8 @@ class NozzleTest(
     }
 }
 
+private const val ML_PER_LITRE = 1000.0
+
 /** Reads and saves the open job's readings, in the units on screen. */
 private class FormRoundJob(private val vm: CalibratorViewModel) : RoundJob {
     override val expected: Double?
@@ -122,6 +125,9 @@ private class FormRoundJob(private val vm: CalibratorViewModel) : RoundJob {
             val system = vm.form?.system ?: return null
             return vm.result?.nozzles?.ratedMlMin?.let { Measure.READING.fromMetric(it, system) }
         }
+
+    override val perLitre: Double
+        get() = Measure.READING.fromMetric(ML_PER_LITRE, vm.form?.system ?: UnitSystem.METRIC)
 
     override fun save(nozzle: Int, amount: Double) = vm.setReading(nozzle, formatInput(amount))
 

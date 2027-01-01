@@ -14,7 +14,6 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
-import io.github.lgm_enterprises.boomspray.ui.common.CHANGE_UNIT_TIP
 import io.github.lgm_enterprises.boomspray.ui.common.HelpText
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
@@ -53,7 +52,6 @@ fun SetupFields(form: JobForm, onChange: (SetupField, String) -> Unit, onAreaUni
     }
     SectionCard("Paddock and chemical") {
         FieldGroup(listOf(area, CHEM_RATE), form, onChange)
-        HelpText(CHANGE_UNIT_TIP)
     }
 }
 

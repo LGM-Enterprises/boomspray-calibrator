@@ -3,6 +3,7 @@ package io.github.lgm_enterprises.boomspray.ui.tutorial
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
@@ -13,7 +14,7 @@ object TutorialScript {
     const val DEMO_NOZZLES = 6
 
     /** Size 02 at 3 bar is rated at 790 ml/min. */
-    val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3")
+    val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3", type = NozzleType.LOW_PRESSURE_AI)
 
     /** Nozzle 2 is about 11% under the rated flow. It is near the top so no bubble covers its red chip. */
     val READINGS = listOf("810", "700", "802", "788", "815", "795")
@@ -49,8 +50,8 @@ object TutorialScript {
             TutorialTarget.NOZZLE_COUNT,
         ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
         TutorialStep(
-            "Choose your nozzle size and type the pressure. Tap its unit to switch between bar, kPa and psi. " +
-                "Flow chart shows the rated flow for every size. Done shows the nozzle tests.",
+            "Choose your nozzle size, enter the pressure and pick the nozzle type to see if the pressure suits it. " +
+                "Tap the blue unit to change it. Flow chart shows the rated flow for every size. Done shows the nozzle tests.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.NOZZLE_SPEC,
         ) { animate ->

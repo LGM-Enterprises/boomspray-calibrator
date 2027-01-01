@@ -31,7 +31,8 @@ object BoomText {
     fun dropletVerdict(result: DropletResult): String = when (result.status) {
         DropletStatus.INCOMPLETE -> "Choose both droplet sizes to check them."
         DropletStatus.RECHECK ->
-            "The nozzle size or pressure has changed. Check the nozzle maker's chart and choose the droplet size again."
+            "The nozzle size, pressure or type has changed. " +
+                "Check the nozzle maker's chart and choose the droplet size again."
         DropletStatus.TOO_FINE -> "Too fine for the product label. Use a coarser nozzle, or a lower pressure within the maker's range."
         DropletStatus.MEETS_LABEL -> "Meets the product label's droplet size."
     }

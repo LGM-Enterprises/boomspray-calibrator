@@ -15,7 +15,10 @@ object DropletCheck {
     private fun status(droplets: DropletSpec, nozzles: NozzleSpec): DropletStatus {
         val nozzle = droplets.nozzle ?: return DropletStatus.INCOMPLETE
         val minimum = droplets.labelMinimum ?: return DropletStatus.INCOMPLETE
-        val changed = droplets.chosenSize != nozzles.size || droplets.chosenPressureBar != nozzles.pressureBar
+        // Filling in a type that was blank doesn't change the nozzle.
+        val typeChanged = droplets.chosenType != null && droplets.chosenType != nozzles.type
+        val changed = typeChanged || droplets.chosenSize != nozzles.size ||
+            droplets.chosenPressureBar != nozzles.pressureBar
         return when {
             changed -> DropletStatus.RECHECK
             nozzle < minimum -> DropletStatus.TOO_FINE

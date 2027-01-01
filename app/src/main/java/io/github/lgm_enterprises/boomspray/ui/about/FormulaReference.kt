@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.about
 
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 
 /** Home page of the Grains Research and Development Corporation (GRDC) spray manual. */
 const val GRDC_MANUAL_URL =
@@ -70,8 +71,8 @@ private val GRDC_PWM = FormulaSource(
     "$GRDC_MANUAL_URL/selecting-a-spraying-system/module-17-pulse-width-modulation-systems/17.3-operational-considerations",
 )
 
-private val GRDC_DROPLETS = FormulaSource(
-    "GRDC, Nozzle selection: the back pocket guide (spray quality categories)",
+private val GRDC_POCKET_GUIDE = FormulaSource(
+    "GRDC, Nozzle selection: the back pocket guide (nozzle types, pressures and spray quality)",
     "https://grdc.com.au/__data/assets/pdf_file/0034/618847/nozzle-selection-back-pocket-guide-grdc-20250307.pdf",
 )
 
@@ -108,10 +109,17 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
         sources = listOf(GRDC_HEIGHT, GRDC_PWM),
     ),
     FormulaReference(
+        title = "Recommended pressure",
+        formula = NozzleType.entries.joinToString("\n") { "${it.label}: ${it.lowestBar} to ${it.highestBar} bar" },
+        note = "The range depends on the nozzle type and is the same for every size. Each type has a narrower range " +
+            "that it works best in. Your nozzle maker's chart comes first.",
+        sources = listOf(GRDC_POCKET_GUIDE),
+    ),
+    FormulaReference(
         title = "Droplet size",
         formula = "Meets the label when the nozzle's category is the same as or coarser than the label's",
         note = "From finest to coarsest: XF, VF, F, M, C, VC, XC, UC. You look up both categories.",
-        sources = listOf(GRDC_DROPLETS),
+        sources = listOf(GRDC_POCKET_GUIDE),
     ),
     FormulaReference(
         title = "Spray application rate",

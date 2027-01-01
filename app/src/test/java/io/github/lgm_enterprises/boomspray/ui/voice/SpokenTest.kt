@@ -38,10 +38,15 @@ class SpokenTest {
 
     @Test
     fun aBelievableGuessBeatsAnOddOne() {
-        val any = { _: Spoken -> true }
-        assertEquals(Spoken.Reading(790.0), bestGuess(listOf("79", "790"), 800.0, any))
-        assertEquals(Spoken.Reading(79.0), bestGuess(listOf("79", "790"), null, any))
-        assertEquals(Spoken.Reading(79.0), bestGuess(listOf("79", "78"), 800.0, any))
-        assertEquals(Spoken.Next, bestGuess(listOf("text", "next"), 800.0, any))
+        assertEquals(Spoken.Reading(790.0), bestGuess(listOf("79", "790"), 800.0) { true })
+        assertEquals(Spoken.Reading(79.0), bestGuess(listOf("79", "790"), null) { true })
+        assertEquals(Spoken.Reading(79.0), bestGuess(listOf("79", "78"), 800.0) { true })
+        assertEquals(Spoken.Next, bestGuess(listOf("text", "next"), 800.0) { true })
+    }
+
+    @Test
+    fun litresAreConvertedToTheUnitOnScreen() {
+        assertEquals(Spoken.Reading(35.5), understand("1.05 litres", perLitre = 33.814))
+        assertEquals(Spoken.Reading(26.7), understand("26.7 fluid ounces", perLitre = 33.814))
     }
 }

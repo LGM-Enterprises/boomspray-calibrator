@@ -1,7 +1,12 @@
 package io.github.lgm_enterprises.boomspray.ui.voice
 
+import kotlin.math.roundToLong
+
 private const val HUNDRED = 100.0
 private const val THOUSAND = 1000.0
+
+/** Litres are rounded to this fraction of the unit on screen. */
+private const val TENTHS = 10.0
 
 private val WORDS: Map<String, Double> = (
     "zero one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen " +
@@ -16,9 +21,10 @@ private val TOKEN = Regex("""\d+(\.\d+)?|[a-z]+""")
 
 /**
  * The number in something said aloud, or null if there is no clear number.
- * Understands "1050", "1,050 ml", "10:50", "ten fifty", "one thousand and fifty", "eight oh five" and "1.05 litres", which is 1050 ml.
+ * Understands "1050", "1,050 ml", "10:50", "ten fifty", "one thousand and fifty", "eight oh five" and "1.05 litres".
+ * [perLitre] is how many of the units on screen are in a litre.
  */
-fun spokenNumber(text: String): Double? {
+fun spokenNumber(text: String, perLitre: Double = THOUSAND): Double? {
     val plain = text.lowercase()
         .replace(Regex("""(?<=\d)[,:](?=\d{2})"""), "")
         .replace('-', ' ')
@@ -27,7 +33,7 @@ fun spokenNumber(text: String): Double? {
     val digits = fraction?.let { digitsIn(it) ?: return null }
     val number = if (digits == null) value else "${value.toLong()}.$digits".toDouble()
     val inLitres = LITRES.containsMatchIn(plain) && "milli" !in plain
-    return if (inLitres) number * THOUSAND else number
+    return if (inLitres) (number * perLitre * TENTHS).roundToLong() / TENTHS else number
 }
 
 /** "zero five" or "05" after "point" is "05". */

@@ -7,6 +7,8 @@ import org.junit.Test
 class VoiceRoundTest {
 
     private class FakeJob(val readings: MutableList<Double?>, override val expected: Double? = 800.0) : RoundJob {
+        override val perLitre = 1000.0
+
         override fun save(nozzle: Int, amount: Double) {
             readings[nozzle] = amount
         }

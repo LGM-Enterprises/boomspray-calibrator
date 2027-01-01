@@ -5,7 +5,9 @@ import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNotEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
 
@@ -39,6 +41,10 @@ class DropletCheckTest {
     fun changingPressureOrNozzleSizeAsksForARecheck() {
         val chosen = label.withNozzle(DropletSize.VERY_COARSE, nozzles)
         assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen, nozzles.copy(pressureBar = 4.0))?.status)
+        val typed = nozzles.copy(type = NozzleType.PRE_ORIFICE)
+        assertNotEquals(DropletStatus.RECHECK, DropletCheck.check(chosen, typed)?.status)
+        val withType = chosen.withNozzle(chosen.nozzle!!, typed)
+        assertEquals(DropletStatus.RECHECK, DropletCheck.check(withType, typed.copy(type = NozzleType.FLAT_FAN))?.status)
         assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen, nozzles.copy(size = NozzleSize.SIZE_02))?.status)
     }
 }
