@@ -15,8 +15,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
-import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
-import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
+import io.github.lgm_enterprises.boomspray.ui.common.TitledCard
 import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 
 /** Callbacks for the Setup tab, apart from the additives list. */
@@ -43,8 +42,7 @@ fun SetupTab(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             SetupFields(form, actions.onFieldChange, actions.onAreaUnit)
-            SectionTitle("Optional", Modifier.padding(top = 8.dp))
-            PlainCard {
+            TitledCard("Optional") {
                 AdditivesEditor(form.additives, additives)
                 HorizontalDivider()
                 BoomHeightSection(form.boom, result.boomHeight, actions.onBoomChange)

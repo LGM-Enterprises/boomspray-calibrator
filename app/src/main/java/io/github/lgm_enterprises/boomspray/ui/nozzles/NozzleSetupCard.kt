@@ -26,7 +26,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.MainButton
 import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
-import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
+import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
@@ -39,10 +39,8 @@ fun NozzleSetupCard(form: JobForm, summary: NozzleSummary, state: NozzleTabState
         focus.clearFocus()
         actions.onSetupOpen(open)
     }
-    PlainCard {
-        if (state.setupOpen) NozzleSetupFields(form, actions) { setOpen(false) }
-        else NozzleSetupLine(form, summary) { setOpen(true) }
-    }
+    if (state.setupOpen) NozzleSetupFields(form, actions) { setOpen(false) }
+    else PlainCard { NozzleSetupLine(form, summary) { setOpen(true) } }
 }
 
 /** The whole summary opens the nozzle details when tapped. */
@@ -82,10 +80,11 @@ private fun SetupTitle(title: String, size: NozzleSize?) {
 
 @Composable
 private fun NozzleSetupFields(form: JobForm, actions: NozzleActions, onDone: () -> Unit) {
-    Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(12.dp)) {
-        SectionTitle("Your nozzles")
-        NozzleCountRow(form.nozzleCount, actions.onCountChange)
-        NozzleSpecFields(form.nozzleSpec, actions, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
-        MainButton("Done", onDone, Modifier.fillMaxWidth())
+    SectionCard("Your nozzles") {
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            NozzleCountRow(form.nozzleCount, actions.onCountChange)
+            NozzleSpecFields(form.nozzleSpec, actions, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
+            MainButton("Done", onDone, Modifier.fillMaxWidth())
+        }
     }
 }

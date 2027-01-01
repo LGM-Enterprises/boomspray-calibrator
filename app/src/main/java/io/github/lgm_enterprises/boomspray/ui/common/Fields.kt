@@ -1,8 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.common
 
 import androidx.compose.foundation.BorderStroke
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
@@ -17,7 +15,6 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
@@ -32,31 +29,6 @@ fun PlainCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.()
         colors = CardDefaults.cardColors(containerColor = cardColor(), contentColor = scheme.onSurface),
         border = BorderStroke(1.dp, scheme.outlineVariant),
         content = content,
-    )
-}
-
-/** Titled card used to group fields or results. */
-@Composable
-fun SectionCard(
-    title: String,
-    modifier: Modifier = Modifier,
-    content: @Composable ColumnScope.() -> Unit,
-) {
-    PlainCard(modifier) {
-        Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            SectionTitle(title)
-            content()
-        }
-    }
-}
-
-@Composable
-fun SectionTitle(title: String, modifier: Modifier = Modifier) {
-    Text(
-        title,
-        modifier = modifier.semantics { heading() },
-        style = MaterialTheme.typography.titleMedium,
-        fontWeight = FontWeight.Bold,
     )
 }
 

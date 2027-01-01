@@ -18,8 +18,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Amount
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
-import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
-import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
+import io.github.lgm_enterprises.boomspray.ui.common.TitledCard
 
 /** What goes into one tank, in the order it is listed. Water and herbicide come first. */
 data class TankMix(val title: String, val note: String, val lines: List<MixLine>)
@@ -35,12 +34,9 @@ fun MixCard(mix: TankMix, primary: Boolean) {
     val type = MaterialTheme.typography
     val large = if (primary) type.headlineLarge else type.headlineSmall
     val small = if (primary) type.headlineSmall else type.titleLarge
-    PlainCard {
-        Column(Modifier.padding(horizontal = 16.dp, vertical = 12.dp)) {
-            Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
-                SectionTitle(mix.title, Modifier.weight(1f).alignByBaseline())
-                Text(mix.note, Modifier.alignByBaseline(), color = MaterialTheme.colorScheme.onSurfaceVariant)
-            }
+    TitledCard(mix.title) {
+        Column(Modifier.padding(start = 16.dp, end = 16.dp, top = 4.dp, bottom = 12.dp)) {
+            Text(mix.note, color = MaterialTheme.colorScheme.onSurfaceVariant)
             mix.lines.forEachIndexed { i, line ->
                 if (i > 0) HorizontalDivider()
                 MixRow(line, if (line.main) large else small)

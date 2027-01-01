@@ -10,6 +10,7 @@ import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
+import androidx.compose.material3.AlertDialogDefaults
 import androidx.compose.material3.FilterChip
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -28,7 +29,8 @@ import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.CheckboxRow
-import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
+import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.SectionColors
 import io.github.lgm_enterprises.boomspray.ui.voice.NamedVoice
 import io.github.lgm_enterprises.boomspray.ui.voice.NozzlePrompts
 import io.github.lgm_enterprises.boomspray.ui.voice.VoiceCatalogue
@@ -70,13 +72,15 @@ fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
         onDismissRequest = onDismiss,
         title = { Text("Options") },
         text = {
-            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-                UnitOption(options.onUnits)
-                HorizontalDivider()
-                CheckboxRow("Spoken prompts", voice.on, onChange = voice.onChange)
-                if (voice.on) VoicePicker(voices, voice.voiceName, choose)
-                HorizontalDivider()
-                VoiceInputOption(voice.inputOn, promptsOn = voice.on, voice.onInputChange)
+            val colors = SectionColors(AlertDialogDefaults.containerColor, AlertDialogDefaults.containerColor)
+            Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
+                SectionCard("Units", colors = colors) { UnitOption(options.onUnits) }
+                SectionCard("Voice", colors = colors) {
+                    CheckboxRow("Spoken prompts", voice.on, onChange = voice.onChange)
+                    if (voice.on) VoicePicker(voices, voice.voiceName, choose)
+                    HorizontalDivider()
+                    VoiceInputOption(voice.inputOn, promptsOn = voice.on, voice.onInputChange)
+                }
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },
@@ -87,7 +91,6 @@ fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
 private fun VoicePicker(voices: List<NamedVoice>, chosen: String?, onChoose: (String?) -> Unit) {
     var showAll by rememberSaveable { mutableStateOf(false) }
     val current = voices.firstOrNull { it.option.name == chosen }
-    SectionTitle("Voice")
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
         FilterChip(selected = current == null, onClick = { onChoose(null) }, label = { Text("Phone's own") })
         VoiceGender.entries.forEach { gender ->
