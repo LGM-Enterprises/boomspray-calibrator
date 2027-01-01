@@ -61,6 +61,8 @@ private fun BubbleButtons(content: BubbleContent, buttons: TutorialMoves) {
             "${content.number} of ${content.total}",
             modifier = Modifier.weight(1f),
             textAlign = TextAlign.Center,
+            // At the largest text sizes there is little room left, and wrapping would stretch the bubble.
+            maxLines = 1,
             style = MaterialTheme.typography.labelMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
         )

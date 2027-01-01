@@ -24,6 +24,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.JobSummary
 import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.tutorial.DemoJobs
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialScript
+import kotlinx.coroutines.NonCancellable
 import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
@@ -32,6 +33,7 @@ import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
+import kotlinx.coroutines.withContext
 
 /** Holds the open job, recalculates on every change and saves it automatically. */
 class CalibratorViewModel(
@@ -199,9 +201,9 @@ class CalibratorViewModel(
         }
     }
 
-    /** Opens the tutorial's example job, unless it is already open. */
-    suspend fun beginDemo() {
-        if (demo.isDemo(form?.id)) return
+    /** Opens the tutorial's example job, unless it is already open. A quick tap can't stop it halfway and leave the job behind. */
+    suspend fun beginDemo() = withContext(NonCancellable) {
+        if (demo.isDemo(form?.id)) return@withContext
         val job = saveLock.withLock { demo.begin(form?.id) }
         open(job)
         // Skipped while the example job was being created: clean it up straight away.
