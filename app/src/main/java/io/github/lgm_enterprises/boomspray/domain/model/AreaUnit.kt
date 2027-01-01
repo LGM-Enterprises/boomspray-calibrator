@@ -1,9 +1,9 @@
 package io.github.lgm_enterprises.boomspray.domain.model
 
 /** Units a paddock can be typed and shown in. Jobs always store hectares. */
-enum class AreaUnit(val label: String, val plural: String, private val hectares: Double) {
-    HECTARES("ha", "hectares", 1.0),
-    ACRES("ac", "acres", 0.40468564224),
+enum class AreaUnit(val label: String, private val hectares: Double) {
+    HECTARES("ha", 1.0),
+    ACRES("ac", 0.40468564224),
     ;
 
     fun fromHa(ha: Double): Double = ha / hectares
