@@ -84,19 +84,26 @@ class StepProgressTest {
     }
 
     @Test
-    fun warnings_forNozzleOutsideLimits_andRateConflict() {
-        val r = result(listOf(NozzleStatus.OK, NozzleStatus.LOW), plan(-5.0))
+    fun nozzleOutsideLimits_warnsOnNozzlesAndResults() {
+        val r = result(listOf(NozzleStatus.OK, NozzleStatus.LOW), plan(100.0))
         val steps = StepProgress.visibleSteps(form(listOf("500", "400"), fullSetup), r)
-        assertEquals(StepMark.WARNING, steps[0].mark)
-        assertEquals(StepMark.WARNING, steps[2].mark)
+        assertEquals(listOf(StepMark.WARNING, StepMark.DONE, StepMark.WARNING), steps.map { it.mark })
     }
 
     @Test
-    fun setupWarns_whenDropletsAreTooFine() {
+    fun rateConflict_warnsOnResultsOnly() {
+        val r = result(listOf(NozzleStatus.OK, NozzleStatus.OK), plan(-5.0))
+        val steps = StepProgress.visibleSteps(form(listOf("500", "510"), fullSetup), r)
+        assertEquals(listOf(StepMark.DONE, StepMark.DONE, StepMark.WARNING), steps.map { it.mark })
+    }
+
+    @Test
+    fun setupAndResultsWarn_whenDropletsAreTooFine() {
         val droplets = DropletResult(DropletSpec(enabled = true), DropletStatus.TOO_FINE)
         val r = result(List(2) { NozzleStatus.OK }, plan(100.0)).copy(droplets = droplets)
         val steps = StepProgress.visibleSteps(form(listOf("500", "510"), fullSetup), r)
         assertEquals(StepMark.WARNING, steps[1].mark)
+        assertEquals(StepMark.WARNING, steps[2].mark)
     }
 
     @Test

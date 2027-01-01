@@ -18,7 +18,7 @@ class TutorialScriptTest {
         var spec: NozzleSpecForm? = null
         val readings = mutableMapOf<Int, String>()
         val setup = mutableMapOf<SetupField, String>()
-        var boom: BoomSpec? = null
+        var boomSpec: BoomSpec? = null
         val additives = mutableMapOf<Int, String>()
         val shown = mutableListOf<Step>()
         var timerRuns = 0
@@ -28,7 +28,7 @@ class TutorialScriptTest {
         override fun setNozzleSpec(spec: NozzleSpecForm) { this.spec = spec }
         override fun setReading(index: Int, text: String) { readings[index] = text }
         override fun setSetup(field: SetupField, text: String) { setup[field] = text }
-        override fun setBoom(boom: BoomSpec) { this.boom = boom }
+        override fun setBoom(boom: BoomSpec) { boomSpec = boom }
         override fun setAdditiveMl(index: Int, text: String) { additives[index] = text }
         override suspend fun showStep(step: Step) { shown += step }
         override suspend fun runTimer(animate: Boolean) { timerRuns++ }
@@ -65,7 +65,7 @@ class TutorialScriptTest {
         assertEquals(TutorialScript.SPEC, host.spec)
         assertEquals(TutorialScript.READINGS, (0 until TutorialScript.DEMO_NOZZLES).map { host.readings[it] })
         assertEquals(TutorialScript.SETUP.toMap(), host.setup)
-        assertEquals(TutorialScript.BOOM, host.boom)
+        assertEquals(TutorialScript.BOOM, host.boomSpec)
         assertEquals(mapOf(0 to "100", 1 to "50"), host.additives)
         assertEquals(1, host.timerRuns)
         assertEquals(listOf(Step.SETUP, Step.RESULTS), host.shown)
