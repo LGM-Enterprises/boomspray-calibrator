@@ -1,6 +1,5 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
@@ -49,11 +48,10 @@ fun NozzlesTab(
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().then(hidden)) {
             Column(
-                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
-                verticalArrangement = Arrangement.spacedBy(12.dp),
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
             ) {
                 NozzleSetupCard(form, summary, state, actions)
-                if (!state.setupOpen) {
+                TestsFade(!state.setupOpen) {
                     val typedBox = remember { BringIntoViewRequester() }
                     Problems(summary, typing, typedBox, actions.onStartTimer, hidden = state.touring)
                     ReadingList(form, summary, typing ?: next, ReadingFocus(requesters, typedBox, onCursor), actions)
@@ -61,7 +59,7 @@ fun NozzlesTab(
                     FlowCard(summary)
                 }
             }
-            if (!state.setupOpen) NozzleBar(typing, next, actions)
+            BarRise(!state.setupOpen) { NozzleBar(typing, next, actions) }
         }
         if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
         else state.listening?.let { ListeningPanel(it, form.nozzleCount, actions.onStopListening) }
