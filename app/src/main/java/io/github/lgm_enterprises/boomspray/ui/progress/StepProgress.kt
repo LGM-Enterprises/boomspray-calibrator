@@ -1,7 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.progress
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
-import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.parsePositive
@@ -17,6 +16,7 @@ data class StepState(val step: Step, val mark: StepMark)
 /**
  * Rules for which steps are shown and how they are marked.
  * Nozzles is only ticked once the readings have been checked against a nozzle size and pressure.
+ * A nozzle outside its limit puts a warning on both Nozzles and Results.
  * Setup appears once every nozzle has a reading; Results appears once Setup is complete too.
  */
 object StepProgress {
@@ -40,10 +40,8 @@ object StepProgress {
     }
 
     private fun nozzlesMark(complete: Boolean, result: CalcResult?): StepMark {
-        val outside = result?.nozzles?.nozzles.orEmpty()
-            .any { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
         return when {
-            outside -> StepMark.WARNING
+            nozzlesOutside(result) -> StepMark.WARNING
             complete && result?.nozzles?.ratedMlMin != null -> StepMark.DONE
             else -> StepMark.NONE
         }
@@ -51,6 +49,8 @@ object StepProgress {
 
     private fun resultsMark(result: CalcResult?): StepMark {
         val plan = result?.plan ?: return StepMark.NONE
-        return if (plan.ratesConflict) StepMark.WARNING else StepMark.DONE
+        return if (plan.ratesConflict || nozzlesOutside(result)) StepMark.WARNING else StepMark.DONE
     }
+
+    private fun nozzlesOutside(result: CalcResult?): Boolean = (result?.nozzles?.outsideCount ?: 0) > 0
 }
