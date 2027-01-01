@@ -60,6 +60,17 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** A short tip below the fields it is about. */
+@Composable
+fun HelpText(text: String) {
+    Text(
+        text,
+        modifier = Modifier.padding(horizontal = 4.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
+}
+
 /** True when the phone's text size is too large for things to sit side by side. */
 @Composable
 fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_FONT_SCALE
