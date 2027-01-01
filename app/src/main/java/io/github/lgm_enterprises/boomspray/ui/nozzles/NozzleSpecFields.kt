@@ -28,6 +28,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
+import io.github.lgm_enterprises.boomspray.ui.common.CHANGE_UNIT_TIP
 import io.github.lgm_enterprises.boomspray.ui.common.HelpText
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 
@@ -52,8 +53,7 @@ fun NozzleSpecFields(spec: NozzleSpecForm, actions: NozzleActions, modifier: Mod
                 onUnitClick = actions.onPressureUnit,
             )
         }
-        val others = PressureUnit.entries.filter { it != spec.unit }.joinToString(" or ") { it.label }
-        HelpText("Tap ${spec.unit.label} to change the pressure to $others.")
+        HelpText(CHANGE_UNIT_TIP)
         LimitRow(spec.limit, onPick = { onChange(spec.copy(limit = it)) }, onShowChart = { showChart = true })
     }
     if (showChart) NozzleChartDialog(spec.toSpec(), spec.unit) { showChart = false }

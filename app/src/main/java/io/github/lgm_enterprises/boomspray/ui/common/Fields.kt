@@ -60,6 +60,9 @@ fun SectionTitle(title: String, modifier: Modifier = Modifier) {
     )
 }
 
+/** Goes below a box whose unit is a button. UoM is short for unit of measure. */
+const val CHANGE_UNIT_TIP = "Tap UoM to change"
+
 /** A short tip below the fields it is about. */
 @Composable
 fun HelpText(text: String) {
