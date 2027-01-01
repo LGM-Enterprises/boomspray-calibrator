@@ -47,4 +47,13 @@ class DropletCheckTest {
         assertEquals(DropletStatus.RECHECK, DropletCheck.check(withType, typed.copy(type = NozzleType.FLAT_FAN))?.status)
         assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen, nozzles.copy(size = NozzleSize.SIZE_02))?.status)
     }
+
+    @Test
+    fun changingATypePickedAfterTheDropletSizeAsksForARecheck() {
+        val typed = nozzles.copy(type = NozzleType.PRE_ORIFICE)
+        val chosen = label.withNozzle(DropletSize.VERY_COARSE, nozzles).withFirstType(typed.type)
+        assertEquals(DropletStatus.MEETS_LABEL, DropletCheck.check(chosen, typed)?.status)
+        val other = typed.copy(type = NozzleType.FLAT_FAN)
+        assertEquals(DropletStatus.RECHECK, DropletCheck.check(chosen.withFirstType(other.type), other)?.status)
+    }
 }

@@ -34,6 +34,10 @@ data class DropletSpec(
 ) {
     fun withNozzle(size: DropletSize, spec: NozzleSpec): DropletSpec =
         copy(nozzle = size, chosenSize = spec.size, chosenPressureBar = spec.pressureBar, chosenType = spec.type)
+
+    /** Notes the first nozzle [type] picked after the droplet size, so that a later change of type is noticed. */
+    fun withFirstType(type: NozzleType?): DropletSpec =
+        if (nozzle != null && chosenType == null) copy(chosenType = type) else this
 }
 
 /** INCOMPLETE: a category is missing. RECHECK: the nozzle size, pressure or type has changed since it was chosen. */
