@@ -28,9 +28,11 @@ import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.common.leaveOnDone
@@ -166,5 +168,5 @@ private fun ReadingValue(row: ReadingRowState, modifier: Modifier, box: @Composa
         }
         box()
     }
-    if (row.current || row.text.isNotEmpty()) Text("ml", color = muted)
+    if (row.current || row.text.isNotEmpty()) Text(Measure.READING.unit(LocalUnitSystem.current).label, color = muted)
 }

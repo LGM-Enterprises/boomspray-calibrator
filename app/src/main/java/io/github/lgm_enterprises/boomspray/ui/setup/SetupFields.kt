@@ -16,6 +16,7 @@ import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.common.CHANGE_UNIT_TIP
 import io.github.lgm_enterprises.boomspray.ui.common.HelpText
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
@@ -24,22 +25,23 @@ import io.github.lgm_enterprises.boomspray.ui.parsePositive
 private data class FieldInfo(
     val field: SetupField,
     val label: String,
-    val unit: String,
     val help: String,
+    /** Null to use the unit for what the field measures. */
+    val unit: String? = null,
     /** Makes the unit a button. */
     val onUnitClick: (() -> Unit)? = null,
 )
 
-private val TANK = FieldInfo(SetupField.TANK, "Tank capacity", "L", "From the tank manufacturer's specifications.")
+private val TANK = FieldInfo(SetupField.TANK, "Tank capacity", "From the tank manufacturer's specifications.")
 private val WIDTH = FieldInfo(
-    SetupField.WIDTH, "Spray width", "m",
+    SetupField.WIDTH, "Spray width",
     "Spray width: the distance between the outside nozzles plus the distance between two adjacent nozzles.",
 )
 private val SPEED =
-    FieldInfo(SetupField.SPEED, "Speed of travel", "km/h", "Usually 5 to 10 km/h. Check with a GPS speedometer app.")
-private val AREA = FieldInfo(SetupField.AREA, "Paddock size", "ha", "Measure with the Google Earth 'measure' tool.")
+    FieldInfo(SetupField.SPEED, "Speed of travel", "Usually 5 to 10 km/h (3 to 6 mph). Check with a GPS speedometer app.")
+private val AREA = FieldInfo(SetupField.AREA, "Paddock size", "Measure with the Google Earth 'measure' tool.")
 private val CHEM_RATE =
-    FieldInfo(SetupField.CHEM_RATE, "Chemical rate", "L/ha", "From the chemical manufacturer's guidelines.")
+    FieldInfo(SetupField.CHEM_RATE, "Chemical rate", "From the chemical manufacturer's guidelines.")
 
 /** The five values every job needs. */
 @Composable
@@ -85,7 +87,7 @@ private fun SetupInput(info: FieldInfo, text: String, modifier: Modifier, onChan
         onValueChange = { onChange(info.field, it) },
         label = info.label,
         modifier = modifier,
-        unit = info.unit,
+        unit = info.unit ?: info.field.measure?.unit(LocalUnitSystem.current)?.label,
         error = if (invalid) "Must be more than 0" else null,
         onUnitClick = info.onUnitClick,
     )

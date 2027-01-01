@@ -5,14 +5,37 @@ import io.github.lgm_enterprises.boomspray.domain.model.AreaUnit
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 
-enum class SetupField { TANK, WIDTH, CHEM_RATE, AREA, SPEED }
+/** [measure] gives the box its units, except for the paddock, which has [PaddockArea]. */
+enum class SetupField(val measure: Measure?) {
+    TANK(Measure.TANK),
+    WIDTH(Measure.WIDTH),
+    CHEM_RATE(Measure.CHEM_RATE),
+    AREA(null),
+    SPEED(Measure.SPEED),
+    ;
 
+    /** This field's metric value in a saved job. */
+    fun valueIn(setup: Setup): Double? = when (this) {
+        TANK -> setup.tankL
+        WIDTH -> setup.widthM
+        CHEM_RATE -> setup.chemRateLHa
+        AREA -> setup.areaHa
+        SPEED -> setup.speedKph
+    }
+}
+
+/** [ml] is the dose in the form's own units. */
 data class AdditiveForm(val name: String, val ml: String)
 
-/** What the user has typed, kept as text so partly typed numbers survive. */
+/**
+ * What the user has typed, kept as text so partly typed numbers survive. Numbers are in the units of [system].
+ * [base] is the job the boxes were filled from, with its unrounded numbers.
+ */
 data class JobForm(
     val id: Long,
     val name: String,
@@ -24,6 +47,8 @@ data class JobForm(
     val boom: BoomSpec = BoomSpec(),
     val droplets: DropletSpec = DropletSpec(),
     val area: PaddockArea = PaddockArea(),
+    val system: UnitSystem = UnitSystem.METRIC,
+    val base: Job? = null,
 ) {
     fun reading(index: Int): String = readings.getOrElse(index) { "" }
 
@@ -51,19 +76,24 @@ data class JobForm(
         id = id,
         name = name,
         nozzleCount = nozzleCount,
-        readings = readings.map(::parseNonNegative),
+        readings = readings.mapIndexed { i, text -> Measure.READING.metricValue(text, base?.readings?.getOrNull(i), system) },
         setup = Setup(
-            tankL = parsePositive(setupText(SetupField.TANK)),
-            widthM = parsePositive(setupText(SetupField.WIDTH)),
-            chemRateLHa = parsePositive(setupText(SetupField.CHEM_RATE)),
+            tankL = metricSetup(SetupField.TANK),
+            widthM = metricSetup(SetupField.WIDTH),
+            chemRateLHa = metricSetup(SetupField.CHEM_RATE),
             areaHa = area.hectares(setupText(SetupField.AREA)),
-            speedKph = parsePositive(setupText(SetupField.SPEED)),
+            speedKph = metricSetup(SetupField.SPEED),
         ),
-        additives = additives.map { Additive(it.name.trim(), parseNonNegative(it.ml)) },
+        additives = additives.mapIndexed { i, a ->
+            Additive(a.name.trim(), Measure.DOSE.metricValue(a.ml, base?.additives?.getOrNull(i)?.mlPer100L, system))
+        },
         nozzleSpec = nozzleSpec.toSpec(),
         boom = boom,
         droplets = droplets,
     )
+
+    private fun metricSetup(field: SetupField): Double? =
+        field.measure?.metricValue(setupText(field), base?.setup?.let(field::valueIn), system)?.takeIf { it > 0 }
 
     fun withSetup(field: SetupField, text: String): JobForm =
         copy(setup = setup + (field to text), area = if (field == SetupField.AREA) PaddockArea(area.unit) else area)
@@ -80,25 +110,24 @@ data class JobForm(
             job: Job,
             unit: PressureUnit = PressureUnit.BAR,
             areaUnit: AreaUnit = AreaUnit.HECTARES,
+            system: UnitSystem = UnitSystem.METRIC,
         ): JobForm {
             val s = job.setup
             return JobForm(
                 id = job.id,
                 name = job.name,
                 nozzleCount = job.nozzleCount,
-                readings = job.readings.map(::formatInput),
-                setup = mapOf(
-                    SetupField.TANK to formatInput(s.tankL),
-                    SetupField.WIDTH to formatInput(s.widthM),
-                    SetupField.CHEM_RATE to formatInput(s.chemRateLHa),
-                    SetupField.AREA to areaNumber(s.areaHa, areaUnit),
-                    SetupField.SPEED to formatInput(s.speedKph),
-                ),
-                additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
+                readings = job.readings.map { Measure.READING.boxNumber(it, system) },
+                setup = SetupField.entries.associateWith {
+                    it.measure?.boxNumber(it.valueIn(s), system) ?: areaNumber(s.areaHa, areaUnit)
+                },
+                additives = job.additives.map { AdditiveForm(it.name, Measure.DOSE.boxNumber(it.mlPer100L, system)) },
                 nozzleSpec = NozzleSpecForm.from(job.nozzleSpec, unit),
                 boom = job.boom,
                 droplets = job.droplets,
                 area = PaddockArea(areaUnit, s.areaHa),
+                system = system,
+                base = job,
             )
         }
     }

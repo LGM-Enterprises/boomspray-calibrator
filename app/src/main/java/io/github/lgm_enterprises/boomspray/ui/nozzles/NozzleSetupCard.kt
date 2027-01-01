@@ -53,7 +53,7 @@ private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () ->
         Column(Modifier.weight(1f)) {
             SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
             Text(
-                nozzleRangeText(summary),
+                nozzleRangeText(summary, form.system),
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
             )

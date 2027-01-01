@@ -15,10 +15,10 @@ private val LITRES = Regex("""\b(l|litres?|liters?)\b""")
 private val TOKEN = Regex("""\d+(\.\d+)?|[a-z]+""")
 
 /**
- * The millilitres in something said aloud, or null if there is no clear number.
- * Understands "1050", "1,050 ml", "10:50", "ten fifty", "one thousand and fifty", "eight oh five" and "1.05 litres".
+ * The number in something said aloud, or null if there is no clear number.
+ * Understands "1050", "1,050 ml", "10:50", "ten fifty", "one thousand and fifty", "eight oh five" and "1.05 litres", which is 1050 ml.
  */
-fun spokenMl(text: String): Double? {
+fun spokenNumber(text: String): Double? {
     val plain = text.lowercase()
         .replace(Regex("""(?<=\d)[,:](?=\d{2})"""), "")
         .replace('-', ' ')

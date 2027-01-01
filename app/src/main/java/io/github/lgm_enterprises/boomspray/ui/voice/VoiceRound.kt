@@ -2,12 +2,12 @@ package io.github.lgm_enterprises.boomspray.ui.voice
 
 import kotlinx.coroutines.delay
 
-/** The job's readings, as the voice round needs them. Nozzles are numbered from 0. */
+/** The job's readings in the units on screen. Nozzles are numbered from 0. */
 interface RoundJob {
-    /** Rated flow in ml, or null when it isn't known. */
-    val expectedMl: Double?
+    /** What one minute at the rated flow gives, or null when it isn't known. */
+    val expected: Double?
 
-    fun save(nozzle: Int, ml: Double)
+    fun save(nozzle: Int, amount: Double)
 
     /** The first nozzle with no reading, or null when all are entered. */
     fun nextBlank(): Int?
@@ -16,7 +16,7 @@ interface RoundJob {
 /** What the app is waiting to hear. */
 enum class RoundQuestion { READING, CONFIRM, NEXT }
 
-/** What to show while listening. [heard] is the reading in ml, and [next] the nozzle that comes after. */
+/** What to show while listening. [heard] is the reading, and [next] the nozzle that comes after. */
 data class RoundView(val nozzle: Int, val question: RoundQuestion, val heard: Double? = null, val next: Int? = null)
 
 /** What to do after a round. */
@@ -44,7 +44,7 @@ class VoiceRound(
     suspend fun run(nozzle: Int): RoundEnd = try {
         show(RoundView(nozzle, RoundQuestion.READING))
         when (val said = waitFor { it is Spoken.Reading || it == Spoken.Again || it == Spoken.Stop }) {
-            is Spoken.Reading -> accept(nozzle, said.ml)
+            is Spoken.Reading -> accept(nozzle, said.amount)
             Spoken.Again -> RoundEnd.TimeNozzle(nozzle)
             else -> RoundEnd.TypeReading(nozzle)
         }
@@ -54,16 +54,16 @@ class VoiceRound(
 
     /** Saves the reading, says it back and waits for "next". Saying another number corrects the reading. */
     private suspend fun accept(nozzle: Int, first: Double): RoundEnd {
-        var ml = confirmed(nozzle, first) ?: return RoundEnd.TypeReading(nozzle)
+        var amount = confirmed(nozzle, first) ?: return RoundEnd.TypeReading(nozzle)
         while (true) {
-            job.save(nozzle, ml)
+            job.save(nozzle, amount)
             saved = true
             val next = job.nextBlank()
-            show(RoundView(nozzle, RoundQuestion.NEXT, ml, next))
-            speaker.sayAndWait(NozzlePrompts.saved(ml, next))
+            show(RoundView(nozzle, RoundQuestion.NEXT, amount, next))
+            speaker.sayAndWait(NozzlePrompts.saved(amount, next))
             if (next == null) return RoundEnd.Finished
             when (val said = waitFor { it != Spoken.Yes }) {
-                is Spoken.Reading -> ml = confirmed(nozzle, said.ml) ?: return RoundEnd.Finished
+                is Spoken.Reading -> amount = confirmed(nozzle, said.amount) ?: return RoundEnd.Finished
                 Spoken.Next -> return RoundEnd.TimeNozzle(next)
                 Spoken.Again -> return RoundEnd.TimeNozzle(nozzle)
                 else -> return RoundEnd.Finished
@@ -73,18 +73,18 @@ class VoiceRound(
 
     /** Asks about a reading far from the rated flow. Saying the same number again also confirms it. */
     private suspend fun confirmed(nozzle: Int, heard: Double): Double? {
-        var ml = heard
-        while (!isBelievable(ml, job.expectedMl)) {
-            show(RoundView(nozzle, RoundQuestion.CONFIRM, ml))
-            speaker.sayAndWait(NozzlePrompts.didYouSay(ml))
+        var amount = heard
+        while (!isBelievable(amount, job.expected)) {
+            show(RoundView(nozzle, RoundQuestion.CONFIRM, amount))
+            speaker.sayAndWait(NozzlePrompts.didYouSay(amount))
             val said = waitFor { it is Spoken.Reading || it == Spoken.Yes || it == Spoken.Stop }
             when {
-                said == Spoken.Yes || said == Spoken.Reading(ml) -> return ml
-                said is Spoken.Reading -> ml = said.ml
+                said == Spoken.Yes || said == Spoken.Reading(amount) -> return amount
+                said is Spoken.Reading -> amount = said.amount
                 else -> return null
             }
         }
-        return ml
+        return amount
     }
 
     /** Listens until something [accepted] is said, or returns null when nothing is for a few minutes. */
@@ -97,7 +97,7 @@ class VoiceRound(
             glitches = if (heard == Heard.Glitch) glitches + 1 else 0
             when (heard) {
                 is Heard.Words -> {
-                    bestGuess(heard.guesses, job.expectedMl, accepted)?.let { return it }
+                    bestGuess(heard.guesses, job.expected, accepted)?.let { return it }
                     // A noisy pump can sound like speech, so don't keep asking.
                     if (++unclear <= MAX_SORRY) speaker.sayAndWait(NozzlePrompts.SORRY)
                 }

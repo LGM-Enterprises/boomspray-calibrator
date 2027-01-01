@@ -5,6 +5,7 @@ import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
 import io.github.lgm_enterprises.boomspray.ui.formatInput
 import io.github.lgm_enterprises.boomspray.ui.voice.Ear
@@ -107,11 +108,15 @@ class NozzleTest(
     }
 }
 
-/** Reads and saves the open job's readings. */
+/** Reads and saves the open job's readings, in the units on screen. */
 private class FormRoundJob(private val vm: CalibratorViewModel) : RoundJob {
-    override val expectedMl: Double? get() = vm.result?.nozzles?.ratedMlMin
+    override val expected: Double?
+        get() {
+            val system = vm.form?.system ?: return null
+            return vm.result?.nozzles?.ratedMlMin?.let { Measure.READING.fromMetric(it, system) }
+        }
 
-    override fun save(nozzle: Int, ml: Double) = vm.setReading(nozzle, formatInput(ml))
+    override fun save(nozzle: Int, amount: Double) = vm.setReading(nozzle, formatInput(amount))
 
     override fun nextBlank(): Int? = vm.form?.firstBlankReading()
 }

@@ -30,6 +30,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.JobForm
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
 import io.github.lgm_enterprises.boomspray.ui.common.WarningCard
@@ -91,8 +92,9 @@ fun ProgressLine(form: JobForm, summary: NozzleSummary) {
 fun FlowCard(summary: NozzleSummary) {
     if (summary.tested == 0) return
     SectionCard("Flow") {
-        ValueRow("Total of all nozzles", Format.litresPerMin(summary.totalMlMin, 1), "L/min")
-        summary.ratedMlMin?.let { ValueRow("Rated flow per nozzle", Format.litresPerMin(it, 2), "L/min") }
+        val system = LocalUnitSystem.current
+        ValueRow("Total of all nozzles", Format.boomFlow(summary.totalMlMin, system).toString())
+        summary.ratedMlMin?.let { ValueRow("Rated flow per nozzle", Format.nozzleFlow(it, system).toString()) }
     }
 }
 

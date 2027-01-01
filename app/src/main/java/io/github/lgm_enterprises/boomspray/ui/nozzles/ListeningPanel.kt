@@ -11,6 +11,9 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.formatInput
 import io.github.lgm_enterprises.boomspray.ui.voice.RoundQuestion
 import io.github.lgm_enterprises.boomspray.ui.voice.RoundView
@@ -18,6 +21,7 @@ import io.github.lgm_enterprises.boomspray.ui.voice.RoundView
 /** Covers the tab while the app listens for a reading, with what it heard and what can be said. */
 @Composable
 fun ListeningPanel(view: RoundView, nozzleCount: Int, onStop: () -> Unit) {
+    val system = LocalUnitSystem.current
     val button = PanelButton(if (view.question == RoundQuestion.NEXT) "Stop" else "Type it instead", onStop)
     TestPanel("Nozzle ${view.nozzle + 1} of $nozzleCount", button) {
         Column(
@@ -26,19 +30,22 @@ fun ListeningPanel(view: RoundView, nozzleCount: Int, onStop: () -> Unit) {
             horizontalAlignment = Alignment.CenterHorizontally,
         ) {
             Text(
-                view.heard?.let { "${formatInput(it)} ml" } ?: "Listening",
+                view.heard?.let { "${formatInput(it)} ${Measure.READING.unit(system).label}" } ?: "Listening",
                 style = MaterialTheme.typography.displayMedium,
                 fontWeight = FontWeight.Bold,
                 textAlign = TextAlign.Center,
             )
-            Text(whatToSay(view), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
+            Text(whatToSay(view, system), style = MaterialTheme.typography.titleLarge, textAlign = TextAlign.Center)
         }
     }
 }
 
 /** The words the app understands at this point. */
-internal fun whatToSay(view: RoundView): String = when (view.question) {
-    RoundQuestion.READING -> "Say the reading in ml, such as \"790\". Say \"again\" to time this nozzle again."
+fun whatToSay(view: RoundView, system: UnitSystem): String = when (view.question) {
+    RoundQuestion.READING -> {
+        val example = if (system == UnitSystem.US) "fluid ounces, such as \"26.7\"" else "ml, such as \"790\""
+        "Say the reading in $example. Say \"again\" to time this nozzle again."
+    }
     RoundQuestion.CONFIRM -> "That is a long way from the rated flow. Say \"yes\" if it's right, or say the number again."
     RoundQuestion.NEXT ->
         if (view.next == null) "All nozzles entered."

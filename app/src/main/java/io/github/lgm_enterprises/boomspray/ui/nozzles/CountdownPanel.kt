@@ -18,6 +18,8 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.theme.CountdownTrack
 
 /** Full-tab countdown, to read at arm's length while holding the jug. */
@@ -56,13 +58,16 @@ private fun Countdown(timer: TimerState, clockHeight: Dp) {
             textAlign = TextAlign.Center,
         )
         Text(
-            "For the best accuracy, weigh the jug instead of reading its scale. 1 gram of water is 1 ml. " +
-                "Take off the weight of the empty jug.",
+            "For the best accuracy, weigh the jug instead of reading its scale. " +
+                "${waterWeight(LocalUnitSystem.current)} Take off the weight of the empty jug.",
             style = MaterialTheme.typography.bodyLarge,
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
     }
 }
+
+private fun waterWeight(system: UnitSystem): String =
+    if (system == UnitSystem.US) "Divide the water's weight in ounces by 1.043 to get fl oz." else "1 gram of water is 1 ml."
 
 private fun clock(seconds: Int): String = "%d:%02d".format(seconds / 60, seconds % 60)

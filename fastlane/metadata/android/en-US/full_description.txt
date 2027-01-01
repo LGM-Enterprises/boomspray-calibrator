@@ -11,6 +11,7 @@ See the water, herbicide and additives for each full tank and for the final part
 
 <b>Also</b>
 - Nozzle flow chart by size and pressure, based on GRDC's nozzle selection guide
+- Metric or US units
 - Save jobs and come back to them later
 - Share results by email or message
 - Works offline: no internet access, no accounts, no ads, no tracking

@@ -24,7 +24,9 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
+import io.github.lgm_enterprises.boomspray.ui.about.AppOptions
 import io.github.lgm_enterprises.boomspray.ui.about.VoiceSettings
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobsSheet
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleTest
@@ -32,6 +34,7 @@ import io.github.lgm_enterprises.boomspray.ui.nozzles.rememberNozzleTest
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import io.github.lgm_enterprises.boomspray.ui.progress.StepProgress
 import io.github.lgm_enterprises.boomspray.ui.progress.lockedText
+import io.github.lgm_enterprises.boomspray.ui.share.ShareUnits
 import io.github.lgm_enterprises.boomspray.ui.tutorial.LocalTutorialTargets
 import io.github.lgm_enterprises.boomspray.ui.tutorial.ScreenTutorialHost
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialLayer
@@ -64,7 +67,7 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
     val screen = ScreenState(current, vm.result ?: return, tab, swipeEnabled)
 
-    CompositionLocalProvider(LocalTutorialTargets provides targets) {
+    CompositionLocalProvider(LocalTutorialTargets provides targets, LocalUnitSystem provides current.system) {
         Box(Modifier.fillMaxSize()) {
             MainScaffold(vm, screen, { tab = it }, test)
             tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
@@ -91,8 +94,8 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
         JobsSheet(vm.jobs.collectAsStateWithLifecycle().value, screen.form.id, actions) { showJobs = false }
     }
     if (showAbout) {
-        val voice = voiceSettings(vm)
-        AboutDialog(voice, onShowTutorial = vm::startTutorial) { showAbout = false }
+        val options = AppOptions(voiceSettings(vm), vm::chooseUnits)
+        AboutDialog(options, onShowTutorial = vm::startTutorial) { showAbout = false }
     }
 }
 
@@ -134,7 +137,8 @@ private fun StepArea(
 private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () -> Unit) {
     val context = LocalContext.current
     val canShare = screen.result.nozzles.totalMlMin != null
-    val onShare = { shareResults(context, screen.form.name, screen.result, screen.form.nozzleSpec.unit) }
+    val units = ShareUnits(screen.form.system, screen.form.nozzleSpec.unit)
+    val onShare = { shareResults(context, screen.form.name, screen.result, units) }
     TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }
 

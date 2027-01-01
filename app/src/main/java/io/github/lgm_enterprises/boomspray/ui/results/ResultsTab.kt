@@ -18,9 +18,11 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.FixButton
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.WarningCard
 import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 import io.github.lgm_enterprises.boomspray.ui.nozzles.nozzleProblemTitle
@@ -30,6 +32,7 @@ import io.github.lgm_enterprises.boomspray.ui.progress.Step
 @Composable
 fun ResultsTab(result: CalcResult, onFix: (Step) -> Unit, modifier: Modifier = Modifier) {
     val plan = result.plan ?: return NoResults(modifier)
+    val system = LocalUnitSystem.current
     LazyColumn(
         modifier = modifier.fillMaxHeight().readableWidth(),
         contentPadding = PaddingValues(16.dp),
@@ -47,8 +50,8 @@ fun ResultsTab(result: CalcResult, onFix: (Step) -> Unit, modifier: Modifier = M
         BoomText.dropletWarning(result.droplets)?.let {
             item { WarningCard(it, trailing = { FixButton { onFix(Step.SETUP) } }) }
         }
-        fullTankMix(plan, result)?.let { item { MixCard(it, primary = true) } }
-        partTankMix(plan, result)?.let { item { MixCard(it, primary = plan.fullTanks == 0) } }
+        fullTankMix(plan, result, system)?.let { item { MixCard(it, primary = true) } }
+        partTankMix(plan, result, system)?.let { item { MixCard(it, primary = plan.fullTanks == 0) } }
         item { TotalsCard(plan, result) }
     }
 }
@@ -78,9 +81,10 @@ private fun LabelReminder() {
 
 @Composable
 private fun ConflictWarning(sprayRateLHa: Double, onFix: () -> Unit) {
+    val rate = Format.amount(Measure.SPRAY_RATE, sprayRateLHa, LocalUnitSystem.current)
     WarningCard("This mix isn't possible", trailing = { FixButton(onFix) }) {
         Text(
-            "The chemical rate is higher than the spray rate of ${Format.num(sprayRateLHa, 1)} L/ha. " +
+            "The chemical rate is higher than the spray rate of $rate. " +
                 "Check the chemical rate, speed, spray width and nozzle readings.",
         )
     }

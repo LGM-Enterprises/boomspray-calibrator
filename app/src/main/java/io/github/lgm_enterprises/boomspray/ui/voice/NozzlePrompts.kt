@@ -15,9 +15,9 @@ object NozzlePrompts {
     fun measuring(nozzle: Int, total: Int): String = "Measuring nozzle $nozzle of $total."
 
     /** Reads a spoken number back, because it may have been misheard. [next] is numbered from 0. */
-    fun saved(ml: Double, next: Int?): String =
-        if (next == null) "${formatInput(ml)}. All nozzles entered."
-        else "${formatInput(ml)}. Say next for nozzle ${next + 1}."
+    fun saved(amount: Double, next: Int?): String =
+        if (next == null) "${formatInput(amount)}. All nozzles entered."
+        else "${formatInput(amount)}. Say next for nozzle ${next + 1}."
 
-    fun didYouSay(ml: Double): String = "Did you say ${formatInput(ml)}? Say yes, or say the number again."
+    fun didYouSay(amount: Double): String = "Did you say ${formatInput(amount)}? Say yes, or say the number again."
 }

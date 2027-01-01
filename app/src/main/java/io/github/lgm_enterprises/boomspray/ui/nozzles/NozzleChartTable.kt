@@ -22,10 +22,12 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.NozzleChart
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.ui.Format
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.pressureNumber
 
 internal val CHART_COLUMN_WIDTH = 56.dp
@@ -59,13 +61,14 @@ private fun headerNumber(bar: Double, unit: PressureUnit): String =
 internal fun ChartRow(size: NozzleSize, columns: List<Double>, spec: NozzleSpec, sideways: ScrollState) {
     val pressure = spec.pressureBar
     val own = size == spec.size
+    val system = LocalUnitSystem.current
     val line = if (own && pressure == null) Modifier.background(MaterialTheme.colorScheme.secondaryContainer) else Modifier
     Row(Modifier.fillMaxWidth().then(line), verticalAlignment = Alignment.CenterVertically) {
         SizeCell(size)
         Row(Modifier.weight(1f).horizontalScroll(sideways)) {
             columns.forEach { bar ->
                 FlowCell(
-                    flow = Format.num(NozzleChart.flowLMin(size, bar), 2),
+                    flow = Format.amount(Measure.FLOW, NozzleChart.flowLMin(size, bar), system).value,
                     highlighted = own && pressure != null && NozzleChart.isSameColumn(bar, pressure),
                 )
             }

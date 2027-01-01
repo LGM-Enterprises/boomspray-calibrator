@@ -6,9 +6,9 @@ import org.junit.Test
 
 class VoiceRoundTest {
 
-    private class FakeJob(val readings: MutableList<Double?>, override val expectedMl: Double? = 800.0) : RoundJob {
-        override fun save(nozzle: Int, ml: Double) {
-            readings[nozzle] = ml
+    private class FakeJob(val readings: MutableList<Double?>, override val expected: Double? = 800.0) : RoundJob {
+        override fun save(nozzle: Int, amount: Double) {
+            readings[nozzle] = amount
         }
 
         override fun nextBlank(): Int? = readings.indexOfFirst { it == null }.takeIf { it >= 0 }

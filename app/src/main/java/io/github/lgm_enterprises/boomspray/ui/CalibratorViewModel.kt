@@ -21,6 +21,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.JobSummary
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.tutorial.DemoJobs
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialScript
 import kotlinx.coroutines.flow.MutableStateFlow
@@ -130,6 +131,14 @@ class CalibratorViewModel(
         update { it.inAreaUnit(unitPrefs.area) }
     }
 
+    /** Changes every unit at once, and remembers them for every job. */
+    fun chooseUnits(system: UnitSystem) {
+        unitPrefs.system = system
+        unitPrefs.pressure = system.pressure
+        unitPrefs.area = system.area
+        update { it.inSystem(system).inAreaUnit(system.area).copy(nozzleSpec = it.nozzleSpec.inUnit(system.pressure)) }
+    }
+
     fun setBoom(boom: BoomSpec) = update { it.copy(boom = boom) }
 
     fun setDroplets(droplets: DropletSpec) = update { it.copy(droplets = droplets) }
@@ -207,7 +216,7 @@ class CalibratorViewModel(
     }
 
     private fun open(job: Job) {
-        val opened = JobForm.from(job, unitPrefs.pressure, unitPrefs.area)
+        val opened = JobForm.from(job, unitPrefs.pressure, unitPrefs.area, unitPrefs.system)
         form = opened
         nozzleSetupOpen = !opened.nozzleTestsStarted
     }

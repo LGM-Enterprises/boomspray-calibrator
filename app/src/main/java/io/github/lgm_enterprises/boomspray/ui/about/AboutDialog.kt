@@ -26,11 +26,11 @@ private enum class AboutPage { INFO, OPTIONS, FORMULAS }
 
 /** The About box. Its Options and "Formulas and sources" buttons swap it for another box, and closing that returns here. */
 @Composable
-fun AboutDialog(voice: VoiceSettings, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
+fun AboutDialog(options: AppOptions, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(AboutPage.INFO) }
     when (page) {
         AboutPage.INFO -> AppInfoDialog(onOpen = { page = it }, onShowTutorial, onDismiss)
-        AboutPage.OPTIONS -> OptionsDialog(voice) { page = AboutPage.INFO }
+        AboutPage.OPTIONS -> OptionsDialog(options) { page = AboutPage.INFO }
         AboutPage.FORMULAS -> FormulasDialog { page = AboutPage.INFO }
     }
 }

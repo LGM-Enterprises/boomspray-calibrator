@@ -15,7 +15,9 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Amount
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
 import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
 
@@ -49,13 +51,14 @@ fun MixCard(mix: TankMix, primary: Boolean) {
 
 @Composable
 private fun MixRow(line: MixLine, style: TextStyle) {
+    val unitWidth = if (LocalUnitSystem.current == UnitSystem.US) 40.dp else 24.dp
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 8.dp).semantics(mergeDescendants = true) {},
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         Text(line.name, Modifier.weight(1f).alignByBaseline(), style = MaterialTheme.typography.bodyLarge)
         Text(line.amount.value, Modifier.alignByBaseline(), style = style, fontWeight = FontWeight.Bold)
-        // A fixed width, so the numbers line up whether they are in L or ml.
-        Text(line.amount.unit, Modifier.alignByBaseline().widthIn(min = 24.dp))
+        // A fixed width, so the numbers line up whichever unit each is in.
+        Text(line.amount.unit, Modifier.alignByBaseline().widthIn(min = unitWidth))
     }
 }

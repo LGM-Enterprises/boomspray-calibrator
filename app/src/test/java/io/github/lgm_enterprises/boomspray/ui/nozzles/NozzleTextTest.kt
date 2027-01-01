@@ -4,6 +4,7 @@ import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
 import org.junit.Test
@@ -26,10 +27,11 @@ class NozzleTextTest {
 
     @Test
     fun rangeIsShownOnceSizeAndPressureAreKnown() {
-        assertEquals("Tolerances (±5%): 750 to 829 ml", nozzleRangeText(summary(null)))
+        assertEquals("Tolerances (±5%): 750 to 829 ml", nozzleRangeText(summary(null), UnitSystem.METRIC))
+        assertEquals("Tolerances (±5%): 25.4 to 28.0 fl oz", nozzleRangeText(summary(null), UnitSystem.US))
         assertEquals(
             "Add the nozzle size and pressure to check readings",
-            nozzleRangeText(summary(800.0, spec = NozzleSpec())),
+            nozzleRangeText(summary(800.0, spec = NozzleSpec()), UnitSystem.METRIC),
         )
     }
 

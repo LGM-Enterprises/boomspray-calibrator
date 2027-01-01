@@ -26,6 +26,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.CheckboxRow
 import io.github.lgm_enterprises.boomspray.ui.common.SectionTitle
 import io.github.lgm_enterprises.boomspray.ui.voice.NamedVoice
@@ -46,11 +47,15 @@ data class VoiceSettings(
     val onInputChange: (Boolean) -> Unit,
 )
 
+/** Everything that can be changed in the Options box. */
+data class AppOptions(val voice: VoiceSettings, val onUnits: (UnitSystem) -> Unit)
+
 private const val SAMPLE_TOTAL = 12
 
 /** Options for the whole app. Choosing a voice plays it. */
 @Composable
-fun OptionsDialog(voice: VoiceSettings, onDismiss: () -> Unit) {
+fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
+    val voice = options.voice
     val speaker = rememberPhoneSpeaker(voice.voiceName)
     val voices = remember(speaker.voices) {
         VoiceCatalogue.named(speaker.voices, englishLocale().country, ::countryName)
@@ -66,6 +71,8 @@ fun OptionsDialog(voice: VoiceSettings, onDismiss: () -> Unit) {
         title = { Text("Options") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
+                UnitOption(options.onUnits)
+                HorizontalDivider()
                 CheckboxRow("Spoken prompts", voice.on, onChange = voice.onChange)
                 if (voice.on) VoicePicker(voices, voice.voiceName, choose)
                 HorizontalDivider()

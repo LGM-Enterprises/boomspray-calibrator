@@ -3,13 +3,17 @@ package io.github.lgm_enterprises.boomspray.ui
 import io.github.lgm_enterprises.boomspray.domain.model.BoomHeightResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 
 private const val CM_PER_M = 100
 
 /** Wording for boom height and droplet size, shared by the Setup tab, the Results tab and the shared summary. */
 object BoomText {
 
-    fun cm(metres: Double): String = Format.num(metres * CM_PER_M, 0) + " cm"
+    /** A height in cm or inches. */
+    fun height(metres: Double, system: UnitSystem): String =
+        Format.amount(Measure.HEIGHT, metres * CM_PER_M, system).toString()
 
     /** The published height is "at least" for PWM booms and a usual setting for others. */
     fun publishedLabel(result: BoomHeightResult): String =

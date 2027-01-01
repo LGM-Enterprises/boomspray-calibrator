@@ -17,19 +17,22 @@ import io.github.lgm_enterprises.boomspray.domain.NozzleChart
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Format
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.pressureText
 
 /** Rated flow for every size at the pressures in GRDC's guide, with the job's own nozzle highlighted. */
 @Composable
 fun NozzleChartDialog(spec: NozzleSpec, unit: PressureUnit, onDismiss: () -> Unit) {
+    val system = LocalUnitSystem.current
     val columns = NozzleChart.columnsFor(spec.pressureBar)
     AlertDialog(
         onDismissRequest = onDismiss,
         title = { Text("Nozzle flow chart") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
-                Text(chartIntro(spec, unit), Modifier.padding(bottom = 12.dp))
+                Text(chartIntro(spec, unit, system), Modifier.padding(bottom = 12.dp))
                 // Shared, so the headings and every size move sideways together.
                 val sideways = rememberChartScroll(columns, spec.pressureBar)
                 ChartHeader(columns, unit, sideways)
@@ -49,12 +52,12 @@ private fun rememberChartScroll(columns: List<Double>, pressureBar: Double?): Sc
     return rememberScrollState(initial = (own - 1).coerceAtLeast(0) * width)
 }
 
-private fun chartIntro(spec: NozzleSpec, unit: PressureUnit): String {
-    val note = "Swipe the chart sideways for more pressures."
-    val rated = NozzleChart.ratedMlMin(spec) ?: return "Rated flow in litres per minute. $note"
+private fun chartIntro(spec: NozzleSpec, unit: PressureUnit, system: UnitSystem): String {
+    val note = "Rated flow in ${if (system == UnitSystem.US) "US gallons" else "litres"} per minute. " +
+        "Swipe the chart sideways for more pressures."
+    val rated = NozzleChart.ratedMlMin(spec) ?: return note
     val pressure = pressureText(spec.pressureBar ?: 0.0, unit)
-    return "Your size ${spec.size?.code} nozzles at $pressure: ${Format.litresPerMin(rated, 2)} L/min.\n\n" +
-        "Rated flow in litres per minute. $note"
+    return "Your size ${spec.size?.code} nozzles at $pressure: ${Format.nozzleFlow(rated, system)}.\n\n$note"
 }
 
 private const val CHART_SOURCE = "Sizes and flows match GRDC's Standard Nozzle Selection Guide (Oct 2024), which covers " +

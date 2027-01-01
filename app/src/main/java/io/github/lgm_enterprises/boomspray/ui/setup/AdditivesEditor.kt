@@ -19,8 +19,10 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.ui.AdditiveForm
 import io.github.lgm_enterprises.boomspray.ui.common.FoldSection
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
@@ -35,8 +37,9 @@ data class AdditiveActions(
 
 @Composable
 fun AdditivesEditor(additives: List<AdditiveForm>, actions: AdditiveActions) {
-    FoldSection("Additives", SetupSummaries.additives(additives)) {
-        Text("Dose per 100 L of spray")
+    val system = LocalUnitSystem.current
+    FoldSection("Additives", SetupSummaries.additives(additives, system)) {
+        Text("Dose per ${SetupSummaries.doseVolume(system)} of spray")
         if (additives.isEmpty()) Text("No additives. Tap Add additive to include a dye or wetting agent.")
         additives.forEachIndexed { i, additive -> AdditiveRow(i, additive, actions) }
         TextButton(onClick = actions.onAdd) {
@@ -78,5 +81,6 @@ private fun NameField(name: String, modifier: Modifier, onChange: (String) -> Un
 @Composable
 private fun DoseField(ml: String, modifier: Modifier, onChange: (String) -> Unit) {
     val invalid = ml.isNotBlank() && parseNonNegative(ml) == null
-    NumberField(ml, onChange, "Dose", modifier, unit = "ml", error = if (invalid) "Number" else null)
+    val unit = Measure.DOSE.unit(LocalUnitSystem.current).label
+    NumberField(ml, onChange, "Dose", modifier, unit = unit, error = if (invalid) "Number" else null)
 }

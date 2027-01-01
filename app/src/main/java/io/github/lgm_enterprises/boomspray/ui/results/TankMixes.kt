@@ -1,34 +1,35 @@
 package io.github.lgm_enterprises.boomspray.ui.results
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
-import io.github.lgm_enterprises.boomspray.ui.Amount
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Format
 
 /** The mix for each full tank, or null when the job doesn't fill one. */
-fun fullTankMix(plan: TankPlan, result: CalcResult): TankMix? {
+fun fullTankMix(plan: TankPlan, result: CalcResult, system: UnitSystem): TankMix? {
     if (plan.fullTanks == 0) return null
-    val additives = result.dosedAdditives.map { it.name to it.perFullTankMl }
+    val additives = result.dosedAdditives.map { MixLine(it.name, Format.amount(Measure.READING, it.perFullTankMl, system)) }
     return TankMix(
         title = "Full tank",
         note = "Mix ${plan.fullTanks} of these",
-        lines = mixLines(plan.waterPerTankL, plan.herbicidePerTankL, additives),
+        lines = mixLines(plan.waterPerTankL, plan.herbicidePerTankL, system) + additives,
     )
 }
 
 /** The mix for what is left after the full tanks, or null when nothing is. */
-fun partTankMix(plan: TankPlan, result: CalcResult): TankMix? {
+fun partTankMix(plan: TankPlan, result: CalcResult, system: UnitSystem): TankMix? {
     if (plan.finalTankL <= 0) return null
-    val additives = result.dosedAdditives.map { it.name to it.finalTankMl }
+    val additives = result.dosedAdditives.map { MixLine(it.name, Format.amount(Measure.READING, it.finalTankMl, system)) }
     return TankMix(
         title = if (plan.fullTanks == 0) "Part tank" else "Final part tank",
-        note = "${Format.water(plan.finalTankL)} in total",
-        lines = mixLines(plan.finalWaterL, plan.finalHerbicideL, additives),
+        note = "${Format.water(plan.finalTankL, system)} in total",
+        lines = mixLines(plan.finalWaterL, plan.finalHerbicideL, system) + additives,
     )
 }
 
-private fun mixLines(waterL: Double, herbicideL: Double, additivesMl: List<Pair<String, Double?>>): List<MixLine> =
+private fun mixLines(waterL: Double, herbicideL: Double, system: UnitSystem): List<MixLine> =
     listOf(
-        MixLine("Water", Format.waterAmount(waterL), main = true),
-        MixLine("Herbicide", Format.herbicideAmount(herbicideL), main = true),
-    ) + additivesMl.map { (name, ml) -> MixLine(name, Amount(Format.num(ml, 0), "ml")) }
+        MixLine("Water", Format.waterAmount(waterL, system), main = true),
+        MixLine("Herbicide", Format.herbicideAmount(herbicideL, system), main = true),
+    )

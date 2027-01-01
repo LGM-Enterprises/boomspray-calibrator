@@ -1,10 +1,12 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.pressureText
 import kotlin.math.abs
@@ -22,9 +24,10 @@ fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = Pressure
 }
 
 /** The range a good reading falls in, or what to add to get one. */
-fun nozzleRangeText(summary: NozzleSummary): String {
+fun nozzleRangeText(summary: NozzleSummary, system: UnitSystem): String {
     if (summary.ratedMlMin == null) return "Add the nozzle size and pressure to check readings"
-    val range = "${Format.num(summary.lowerLimit, 0)} to ${Format.num(summary.upperLimit, 0)} ml"
+    val lowest = Format.amount(Measure.READING, summary.lowerLimit, system).value
+    val range = "$lowest to ${Format.amount(Measure.READING, summary.upperLimit, system)}"
     return "Tolerances (±${summary.spec.limit.percent}%): $range"
 }
 

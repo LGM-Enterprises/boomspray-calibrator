@@ -10,6 +10,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
@@ -78,6 +79,17 @@ class ShareFormatterTest {
         assertTrue(text, "GRDC minimum for PWM: 70 cm" in text)
         assertTrue(text, "Droplet size: Coarse. Label minimum: Very coarse." in text)
         assertTrue(text, "Too fine for the product label" in text)
+    }
+
+    @Test
+    fun everyUnitIsUsInAUsSummary() {
+        val job = mixed.copy(nozzleSpec = NozzleSpec(NozzleSize.SIZE_02, pressureBar = 3.0), boom = BoomSpec(FanAngle.DEG_110))
+        val text = ShareFormatter.format(job.name, SprayCalculator().calculate(job), ShareUnits(UnitSystem.US))
+        assertTrue(text, "Rated flow: 0.209 gal/min (size 02 at 43.5 psi)" in text)
+        assertTrue(text, "Spray rate: 10.7 gal/ac" in text)
+        assertTrue(text, "calculated minimum 13.8 in" in text)
+        assertTrue(text, "Additive 2 1.7 fl oz" in text)
+        listOf(" L", " ml", "L/", " cm").forEach { assertTrue("$it in $text", "$it " !in text.replace("\n", " ")) }
     }
 
     @Test

@@ -1,38 +1,44 @@
 package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.pressureText
 
+/** The units a summary is written in. */
+data class ShareUnits(val system: UnitSystem = UnitSystem.METRIC, val pressure: PressureUnit = system.pressure)
+
 /** Builds a plain-text summary of a job's results for sharing. */
 object ShareFormatter {
 
-    fun format(jobName: String, result: CalcResult?, unit: PressureUnit = PressureUnit.BAR): String = buildString {
+    fun format(jobName: String, result: CalcResult?, units: ShareUnits = ShareUnits()): String = buildString {
         appendLine("Boomspray calibration: $jobName")
         val nozzles = result?.nozzles
         if (nozzles?.totalMlMin == null) {
             appendLine("No nozzle readings entered yet.")
             return@buildString
         }
-        appendNozzles(nozzles, unit)
-        result.plan?.let { appendPlan(it, result) }
-        appendBoom(result)
+        appendNozzles(nozzles, units)
+        result.plan?.let { appendPlan(it, result, units.system) }
+        appendBoom(result, units.system)
     }.trimEnd()
 
-    private fun StringBuilder.appendNozzles(s: NozzleSummary, unit: PressureUnit) {
+    private fun StringBuilder.appendNozzles(s: NozzleSummary, units: ShareUnits) {
         appendLine()
         appendLine("Nozzles tested: ${s.tested}")
         if (s.ratedMlMin == null) {
             appendLine("Not checked against rated flow: nozzle size or pressure not entered.")
             return
         }
-        val spec = "size ${s.spec.size?.code} at ${pressureText(s.spec.pressureBar ?: 0.0, unit)}"
-        appendLine("Rated flow: ${Format.litresPerMin(s.ratedMlMin, 2)} L/min ($spec)")
-        appendLine("Limits: ${Format.litresPerMin(s.lowerLimit, 2)} to ${Format.litresPerMin(s.upperLimit, 2)} L/min")
+        val spec = "size ${s.spec.size?.code} at ${pressureText(s.spec.pressureBar ?: 0.0, units.pressure)}"
+        val flow = { mlMin: Double? -> Format.nozzleFlow(mlMin, units.system) }
+        appendLine("Rated flow: ${flow(s.ratedMlMin)} ($spec)")
+        appendLine("Limits: ${flow(s.lowerLimit).value} to ${flow(s.upperLimit)}")
         val percent = s.spec.limit.percent
         val outside = s.outside
         if (outside.isEmpty()) {
@@ -42,11 +48,11 @@ object ShareFormatter {
         }
     }
 
-    private fun StringBuilder.appendBoom(result: CalcResult) {
+    private fun StringBuilder.appendBoom(result: CalcResult, system: UnitSystem) {
         result.boomHeight?.let { height ->
             appendLine()
-            appendLine("Boom height above target: calculated minimum ${BoomText.cm(height.minimumM)}")
-            height.publishedM?.let { appendLine("${BoomText.publishedLabel(height)}: ${BoomText.cm(it)}") }
+            appendLine("Boom height above target: calculated minimum ${BoomText.height(height.minimumM, system)}")
+            height.publishedM?.let { appendLine("${BoomText.publishedLabel(height)}: ${BoomText.height(it, system)}") }
         }
         val droplets = result.droplets ?: return
         val nozzle = droplets.spec.nozzle ?: return
@@ -56,26 +62,28 @@ object ShareFormatter {
         appendLine(BoomText.dropletVerdict(droplets))
     }
 
-    private fun StringBuilder.appendPlan(plan: TankPlan, result: CalcResult) {
+    private fun StringBuilder.appendPlan(plan: TankPlan, result: CalcResult, system: UnitSystem) {
         val additives = result.dosedAdditives
         appendLine()
-        appendLine("Spray rate: ${Format.num(plan.sprayRateLHa, 1)} L/ha")
+        appendLine("Spray rate: ${Format.amount(Measure.SPRAY_RATE, plan.sprayRateLHa, system)}")
         if (plan.ratesConflict) {
             appendLine("WARNING: chemical rate is higher than the spray rate, so no mix is possible.")
             return
         }
-        appendLine("Total water: ${Format.water(plan.totalWaterL)}. Total herbicide: ${Format.herbicide(plan.totalHerbicideL)}")
+        val water = { litres: Double -> Format.water(litres, system) }
+        val herbicide = { litres: Double -> Format.herbicide(litres, system) }
+        appendLine("Total water: ${water(plan.totalWaterL)}. Total herbicide: ${herbicide(plan.totalHerbicideL)}")
         if (plan.fullTanks > 0) {
             appendLine()
             appendLine("Each full tank (x${plan.fullTanks}):")
-            appendLine("  Water ${Format.water(plan.waterPerTankL)}, herbicide ${Format.herbicide(plan.herbicidePerTankL)}")
-            additives.forEach { appendLine("  ${it.name} ${Format.num(it.perFullTankMl, 0)} ml") }
+            appendLine("  Water ${water(plan.waterPerTankL)}, herbicide ${herbicide(plan.herbicidePerTankL)}")
+            additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.perFullTankMl, system)}") }
         }
         if (plan.finalTankL > 0) {
             appendLine()
             appendLine("Final part tank:")
-            appendLine("  Water ${Format.water(plan.finalWaterL)}, herbicide ${Format.herbicide(plan.finalHerbicideL)}")
-            additives.forEach { appendLine("  ${it.name} ${Format.num(it.finalTankMl, 0)} ml") }
+            appendLine("  Water ${water(plan.finalWaterL)}, herbicide ${herbicide(plan.finalHerbicideL)}")
+            additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.finalTankMl, system)}") }
         }
     }
 }

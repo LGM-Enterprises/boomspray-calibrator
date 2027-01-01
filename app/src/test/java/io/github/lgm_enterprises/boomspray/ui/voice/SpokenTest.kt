@@ -17,12 +17,12 @@ class SpokenTest {
             "twelve hundred" to 1200.0, "a thousand" to 1000.0, "twelve thirty five" to 1235.0,
             "one point zero five litres" to 1050.0, "seven eighty nine point five" to 789.5, "1 point 2 litres" to 1200.0,
         )
-        said.forEach { (text, ml) -> assertEquals(text, ml, spokenMl(text) ?: -1.0, 1e-6) }
+        said.forEach { (text, ml) -> assertEquals(text, ml, spokenNumber(text) ?: -1.0, 1e-6) }
     }
 
     @Test
     fun anythingUnclearIsNotANumber() {
-        listOf("", "nozzle", "790 800", "point five", "seven point").forEach { assertNull(it, spokenMl(it)) }
+        listOf("", "nozzle", "790 800", "point five", "seven point").forEach { assertNull(it, spokenNumber(it)) }
     }
 
     @Test

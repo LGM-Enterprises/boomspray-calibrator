@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import org.junit.After
 import org.junit.Assert.assertEquals
 import org.junit.Before
@@ -40,4 +41,14 @@ class FormatTest {
 
     @Test
     fun missingHerbicideIsADash() = assertEquals("-", Format.herbicide(null))
+
+    @Test
+    fun usAmountsUseGallonsAndFluidOunces() {
+        assertEquals("12.8 fl oz", Format.herbicide(0.3785411784, UnitSystem.US))
+        assertEquals("7.04 gal", Format.herbicide(26.64224, UnitSystem.US))
+        assertEquals("780 gal", Format.water(2952.99, UnitSystem.US))
+        assertEquals("3.9 gal", Format.water(14.72, UnitSystem.US))
+        assertEquals("0.209 gal/min", Format.nozzleFlow(789.6, UnitSystem.US).toString())
+        assertEquals("18.8 L/min", Format.boomFlow(18_760.0, UnitSystem.METRIC).toString())
+    }
 }

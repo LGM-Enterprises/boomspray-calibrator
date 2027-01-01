@@ -1,5 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
 import java.util.Locale
 import kotlin.math.abs
 
@@ -12,32 +14,41 @@ data class Amount(val value: String, val unit: String) {
 object Format {
     private const val ML_PER_L = 1000
 
-    /** From this many litres of water, a tenth of a litre is too small to measure. */
-    private const val WHOLE_LITRES_FROM = 100
+    /** From this many litres or gallons of water, a tenth of one is too small to measure. */
+    private const val WHOLE_FROM = 100
 
     fun num(value: Double?, decimals: Int): String =
         value?.let { String.format(Locale.getDefault(), "%,.${decimals}f", it) } ?: "-"
 
-    /** Herbicide amount with its unit. Under 1 L it is in ml, so small doses aren't rounded away. */
-    fun herbicideAmount(litres: Double?): Amount = when {
+    /** A metric [value] in the units of [system], with the usual decimals for what it measures. */
+    fun amount(measure: Measure, value: Double?, system: UnitSystem, decimals: Int = measure.unit(system).decimals): Amount =
+        if (value == null) Amount("-", "")
+        else Amount(num(measure.fromMetric(value, system), decimals), measure.unit(system).label)
+
+    /** Herbicide amount with its unit. Under 1 L or 1 gallon it is in ml or fl oz, so small doses aren't rounded away. */
+    fun herbicideAmount(litres: Double?, system: UnitSystem = UnitSystem.METRIC): Amount = when {
         litres == null -> Amount("-", "")
-        abs(litres) < 1 -> Amount(num(litres * ML_PER_L, 0), "ml")
-        else -> Amount(num(litres, 2), "L")
+        abs(Measure.TANK.fromMetric(litres, system)) < 1 -> amount(Measure.READING, litres * ML_PER_L, system)
+        else -> amount(Measure.TANK, litres, system, decimals = 2)
     }
 
-    fun herbicide(litres: Double?): String = herbicideAmount(litres).toString()
+    fun herbicide(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String =
+        herbicideAmount(litres, system).toString()
 
-    /** Water to the nearest litre, or to a tenth for small tanks such as a knapsack. */
-    fun waterAmount(litres: Double?): Amount = when {
-        litres == null -> Amount("-", "")
-        abs(litres) < WHOLE_LITRES_FROM -> Amount(num(litres, 1), "L")
-        else -> Amount(num(litres, 0), "L")
+    /** Water to the nearest litre or gallon, or to a tenth for small tanks such as a knapsack. */
+    fun waterAmount(litres: Double?, system: UnitSystem = UnitSystem.METRIC): Amount {
+        val small = litres != null && abs(Measure.TANK.fromMetric(litres, system)) < WHOLE_FROM
+        return amount(Measure.TANK, litres, system, decimals = if (small) 1 else 0)
     }
 
-    fun water(litres: Double?): String = waterAmount(litres).toString()
+    fun water(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String = waterAmount(litres, system).toString()
 
-    /** A flow kept in ml/min, shown in L/min. */
-    fun litresPerMin(mlMin: Double?, decimals: Int): String = num(mlMin?.div(ML_PER_L), decimals)
+    /** One nozzle's flow, kept in ml/min and shown in L/min or gal/min. */
+    fun nozzleFlow(mlMin: Double?, system: UnitSystem): Amount = amount(Measure.FLOW, mlMin?.div(ML_PER_L), system)
+
+    /** The whole boom's flow, which needs one decimal fewer. */
+    fun boomFlow(mlMin: Double?, system: UnitSystem): Amount =
+        amount(Measure.FLOW, mlMin?.div(ML_PER_L), system, Measure.FLOW.unit(system).decimals - 1)
 
     fun percent(ratio: Double?): String =
         ratio?.let { String.format(Locale.getDefault(), "%.0f%%", it * 100) } ?: ""

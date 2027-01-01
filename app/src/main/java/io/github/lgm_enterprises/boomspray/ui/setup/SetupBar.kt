@@ -13,6 +13,7 @@ import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.BottomBar
@@ -35,7 +36,7 @@ fun SetupBar(form: JobForm, result: CalcResult, onSeeResults: () -> Unit) {
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
                 Text(
-                    result.sprayRateLHa?.let { Format.num(it, 1) + " L/ha" } ?: "-",
+                    result.sprayRateLHa?.let { Format.amount(Measure.SPRAY_RATE, it, form.system).toString() } ?: "-",
                     style = MaterialTheme.typography.titleLarge,
                     fontWeight = FontWeight.Bold,
                 )
