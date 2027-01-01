@@ -41,10 +41,25 @@ object Format {
     }
 
     /** A whole tank's volume, to a hundredth of a litre or gallon and without zeros on the end: "3,000 L". */
-    fun tankVolume(litres: Double, system: UnitSystem): String {
-        val shown = Measure.TANK.fromMetric(litres, system).toBigDecimal().setScale(2, RoundingMode.HALF_UP)
-        return amount(Measure.TANK, litres, system, shown.stripTrailingZeros().scale().coerceAtLeast(0)).toString()
+    fun tankVolume(litres: Double, system: UnitSystem): String = trimmed(litres, system).toString()
+
+    /** An additive's amount: in ml or fl oz, or from 1 L or 1 gallon in those, such as "1.6 L" for 1,598 ml. */
+    fun additiveAmount(ml: Double?, system: UnitSystem): Amount {
+        val litres = ml?.div(ML_PER_L)
+        return if (litres == null || Measure.TANK.fromMetric(litres, system) < 1) amount(Measure.READING, ml, system)
+        else trimmed(litres, system)
     }
+
+    private fun trimmed(litres: Double, system: UnitSystem): Amount {
+        val shown = Measure.TANK.fromMetric(litres, system).toBigDecimal().setScale(2, RoundingMode.HALF_UP)
+        return amount(Measure.TANK, litres, system, shown.stripTrailingZeros().scale().coerceAtLeast(0))
+    }
+
+    private val NUMBER_WORDS =
+        listOf("one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve")
+
+    /** "three" up to twelve, then "13". */
+    fun countWord(count: Int): String = NUMBER_WORDS.getOrNull(count - 1) ?: num(count.toDouble(), decimals = 0)
 
     fun water(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String = waterAmount(litres, system).toString()
 

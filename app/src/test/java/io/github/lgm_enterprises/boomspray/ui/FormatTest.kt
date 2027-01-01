@@ -33,6 +33,19 @@ class FormatTest {
     }
 
     @Test
+    fun additivesSwitchToLitresOrGallonsFromOne() {
+        val metric = listOf(85.0, 999.4, 1000.0, 1250.0, 1598.0).map { Format.additiveAmount(it, UnitSystem.METRIC).toString() }
+        assertEquals(listOf("85 ml", "999 ml", "1 L", "1.25 L", "1.6 L"), metric)
+        assertEquals("54.0 fl oz", Format.additiveAmount(1598.0, UnitSystem.US).toString())
+        assertEquals("1.19 gal", Format.additiveAmount(4500.0, UnitSystem.US).toString())
+    }
+
+    @Test
+    fun countsAreWordsUpToTwelve() {
+        assertEquals(listOf("one", "three", "twelve", "13"), listOf(1, 3, 12, 13).map(Format::countWord))
+    }
+
+    @Test
     fun readingFlowIsInTheUnitsOfAReading() {
         assertEquals("800 ml/min", Format.readingFlow(800.2, UnitSystem.METRIC).toString())
         assertEquals("27.1 fl oz/min", Format.readingFlow(800.2, UnitSystem.US).toString())

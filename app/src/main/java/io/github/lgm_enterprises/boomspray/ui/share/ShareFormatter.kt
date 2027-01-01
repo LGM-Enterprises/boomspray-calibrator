@@ -77,13 +77,13 @@ object ShareFormatter {
             appendLine()
             appendLine("Each full tank (x${plan.fullTanks}):")
             appendLine("  Water ${water(result.fullTankWaterL)}, herbicide ${herbicide(plan.herbicidePerTankL)}")
-            additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.perFullTankMl, system)}") }
+            additives.forEach { appendLine("  ${it.name} ${Format.additiveAmount(it.perFullTankMl, system)}") }
         }
         if (plan.finalTankL > 0) {
             appendLine()
             appendLine("Final part tank:")
             appendLine("  Water ${water(result.finalTankWaterL)}, herbicide ${herbicide(plan.finalHerbicideL)}")
-            additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.finalTankMl, system)}") }
+            additives.forEach { appendLine("  ${it.name} ${Format.additiveAmount(it.finalTankMl, system)}") }
         }
     }
 }

@@ -43,8 +43,6 @@ data class TankPlan(
     val finalWaterL: Double,
     val finalHerbicideL: Double,
 ) {
-    val fullTankL: Double get() = waterPerTankL + herbicidePerTankL
-
     val finalTankL: Double get() = finalWaterL + finalHerbicideL
 
     /** True when the chemical rate is higher than the spray rate (impossible mix). */

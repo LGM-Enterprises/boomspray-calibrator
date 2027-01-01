@@ -94,7 +94,7 @@ fun FlowCard(summary: NozzleSummary) {
     SectionCard("Flow") {
         val system = LocalUnitSystem.current
         ValueRow("Total of all nozzles", Format.boomFlow(summary.totalMlMin, system).toString())
-        ValueRow("Average across all nozzles", nozzleAverageText(summary, system))
+        ValueRow("Average across\nall nozzles", nozzleAverageText(summary, system))
     }
 }
 
