@@ -13,8 +13,8 @@ object TutorialScript {
     /** Size 02 at 3 bar is rated at 800 ml/min. */
     val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3")
 
-    /** Nozzle 6 is about 12% under the rated flow, so it shows as too low. */
-    val READINGS = listOf("810", "795", "802", "788", "815", "700")
+    /** Nozzle 2 is about 12% under the rated flow. It is near the top so no bubble covers its red chip. */
+    val READINGS = listOf("810", "700", "802", "788", "815", "795")
 
     /** A 6-nozzle, 3 m boom at about 94 L/ha over 50 ha: one full tank and a part tank. */
     val SETUP = listOf(
@@ -60,7 +60,7 @@ object TutorialScript {
             BubblePlacement.BOTTOM,
         ) { animate -> fillReadings(animate) },
         TutorialStep(
-            "Nozzle 6 is outside the ${SPEC.limit.percent}% limit, so Nozzles shows a warning. " +
+            "Nozzle 2 is outside the ${SPEC.limit.percent}% limit, so Nozzles shows a warning. " +
                 "With every nozzle filled in, the Setup tab appears.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.TABS,
