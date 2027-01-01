@@ -22,8 +22,14 @@ import kotlinx.coroutines.Job
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
-/** How the test talks and listens. [ear] is null when voice input is off. */
-class TestVoice(val speaker: Speaker, val ear: Ear?, val scope: CoroutineScope, val onProblem: (EarProblem) -> Unit)
+/** How the test talks and listens. [ear] is null when voice input is off. [inSight] is false while the app is hidden. */
+class TestVoice(
+    val speaker: Speaker,
+    val ear: Ear?,
+    val scope: CoroutineScope,
+    val inSight: () -> Boolean,
+    val onProblem: (EarProblem) -> Unit,
+)
 
 /** Runs the nozzle test: the timer, the spoken prompts, voice input and which box gets the cursor. */
 @Stable
@@ -61,7 +67,8 @@ class NozzleTest(
         // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
         if (vm.tutorialStep.value != null) return
         vm.openNozzleSetup(false)
-        val ear = voice.ear
+        // The timer keeps going while the app is hidden, but the microphone must not start then.
+        val ear = voice.ear.takeIf { voice.inSight() }
         if (ear == null) focusOn = nozzle else listen(ear, nozzle)
     }
 
