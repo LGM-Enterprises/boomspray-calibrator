@@ -10,6 +10,8 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.relocation.BringIntoViewRequester
+import androidx.compose.foundation.relocation.bringIntoViewRequester
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
@@ -45,18 +47,26 @@ import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 private val ROW_HEIGHT = 56.dp
 
 /**
+ * The boxes' focus. [requesters] has one for each nozzle and [current] stays with the highlighted box.
+ * [onFocus] reports each box as it gains (true) or loses (false) the cursor.
+ */
+class ReadingFocus(
+    val requesters: List<FocusRequester>,
+    val current: BringIntoViewRequester,
+    val onFocus: (Int, Boolean) -> Unit,
+)
+
+/**
  * One line per nozzle. [current] is the one being typed in, or the next to do, and is highlighted.
  * Not a lazy list, so the keyboard's Next key can reach every nozzle.
- * [onFocus] reports each box as it gains (true) or loses (false) the cursor.
  */
 @Composable
 fun ReadingList(
     form: JobForm,
     summary: NozzleSummary,
     current: Int?,
-    requesters: List<FocusRequester>,
+    focus: ReadingFocus,
     actions: NozzleActions,
-    onFocus: (Int, Boolean) -> Unit,
 ) {
     PlainCard(Modifier.tutorialTarget(TutorialTarget.READINGS)) {
         repeat(form.nozzleCount) { i ->
@@ -72,8 +82,10 @@ fun ReadingList(
             ReadingRow(
                 row = row,
                 onChange = { actions.onReadingChange(i, it) },
-                onFocus = { onFocus(i, it) },
-                modifier = Modifier.focusRequester(requesters[i]),
+                onFocus = { focus.onFocus(i, it) },
+                modifier = Modifier
+                    .then(if (row.current) Modifier.bringIntoViewRequester(focus.current) else Modifier)
+                    .focusRequester(focus.requesters[i]),
             )
         }
     }

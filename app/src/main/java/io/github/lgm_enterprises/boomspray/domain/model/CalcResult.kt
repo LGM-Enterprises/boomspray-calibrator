@@ -30,6 +30,10 @@ data class NozzleSummary(
     /** Tested nozzles that are too low or too high, in order. */
     val outside: List<NozzleResult>
         get() = nozzles.filter { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
+
+    /** The same, with no verdict on the nozzle at [index] (from 0), such as one still being typed. */
+    fun withoutVerdictOn(index: Int?): NozzleSummary =
+        copy(nozzles = nozzles.mapIndexed { i, nozzle -> if (i == index) nozzle.copy(status = NozzleStatus.BLANK) else nozzle })
 }
 
 /** Tank plan for the whole paddock. Its water includes the additives: see [CalcResult] for the water to pour in. */

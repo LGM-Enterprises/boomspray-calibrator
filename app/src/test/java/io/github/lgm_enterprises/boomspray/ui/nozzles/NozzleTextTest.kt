@@ -58,6 +58,14 @@ class NozzleTextTest {
     }
 
     @Test
+    fun aReadingStillBeingTypedIsLeftOut() {
+        val typingSecond = summary(700.0, 8.0, null)
+        assertEquals("Nozzle 1 is 11% low", nozzleProblemTitle(typingSecond.withoutVerdictOn(1)))
+        assertNull(nozzleProblemTitle(summary(8.0, null).withoutVerdictOn(0)))
+        assertEquals(typingSecond, typingSecond.withoutVerdictOn(null))
+    }
+
+    @Test
     fun severalProblemNozzlesAreCounted() {
         assertEquals("2 nozzles are outside the ±5% limit", nozzleProblemTitle(summary(900.0, 700.0, 800.0)))
     }

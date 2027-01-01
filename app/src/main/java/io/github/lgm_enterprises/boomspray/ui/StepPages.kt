@@ -1,6 +1,8 @@
 package io.github.lgm_enterprises.boomspray.ui
 
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleActions
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleTabState
@@ -19,12 +21,13 @@ class StepPageState(val vm: CalibratorViewModel, val test: NozzleTest, val onOpe
 @Composable
 fun TabContent(step: Step, form: JobForm, result: CalcResult, state: StepPageState) {
     val vm = state.vm
+    val tutorialStep by vm.tutorialStep.collectAsStateWithLifecycle()
     when (step) {
         Step.NOZZLES -> NozzlesTab(
             form = form,
             summary = result.nozzles,
             timer = state.test.timer,
-            state = NozzleTabState(state.test.focusOn, vm.nozzleSetupOpen, state.test.listening),
+            state = NozzleTabState(state.test.focusOn, vm.nozzleSetupOpen, state.test.listening, touring = tutorialStep != null),
             actions = nozzleActions(state),
         )
         Step.SETUP -> SetupTab(

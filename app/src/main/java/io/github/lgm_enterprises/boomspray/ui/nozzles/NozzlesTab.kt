@@ -5,6 +5,7 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
@@ -13,6 +14,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.semantics.clearAndSetSemantics
@@ -52,9 +54,9 @@ fun NozzlesTab(
             ) {
                 NozzleSetupCard(form, summary, state, actions)
                 if (!state.setupOpen) {
-                    // Not while typing: the card would push the box down, and half a number always looks low.
-                    if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
-                    ReadingList(form, summary, typing ?: next, requesters, actions, onCursor)
+                    val typedBox = remember { BringIntoViewRequester() }
+                    Problems(summary, typing, typedBox, actions.onStartTimer, hidden = state.touring)
+                    ReadingList(form, summary, typing ?: next, ReadingFocus(requesters, typedBox, onCursor), actions)
                     ProgressLine(form, summary)
                     FlowCard(summary)
                 }
@@ -64,6 +66,30 @@ fun NozzlesTab(
         if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
         else state.listening?.let { ListeningPanel(it, form.nozzleCount, actions.onStopListening) }
     }
+}
+
+/**
+ * The low and high warning, which appears as soon as a reading's box is left. If the cursor has gone to another
+ * box, [typedBox] is scrolled back into view once the warning has taken up its space.
+ * It is [hidden] in the tutorial, where pushing the readings down would put them behind the bubble.
+ */
+@Composable
+private fun Problems(
+    summary: NozzleSummary,
+    typing: Int?,
+    typedBox: BringIntoViewRequester,
+    onTest: (Int) -> Unit,
+    hidden: Boolean,
+) {
+    if (hidden) return
+    // Half a number always looks low, so the box being typed in isn't checked until it is left.
+    val checked = summary.withoutVerdictOn(typing)
+    LaunchedEffect(checked.outsideCount) {
+        if (typing == null) return@LaunchedEffect
+        withFrameNanos { }
+        typedBox.bringIntoView()
+    }
+    ProblemCard(checked, onTest)
 }
 
 /** Puts the cursor in the nozzle's box that was asked for, such as when its minute is up. */

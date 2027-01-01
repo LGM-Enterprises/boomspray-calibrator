@@ -39,7 +39,7 @@ import io.github.lgm_enterprises.boomspray.ui.theme.statusColors
 /** Most problem nozzles to name in the card before "and 3 more". */
 private const val MAX_LISTED = 5
 
-/** Names the nozzles outside the limit once all are entered, with a button to test the first again. */
+/** Names the nozzles outside the limit, with a button to test the first again. */
 @Composable
 fun ProblemCard(summary: NozzleSummary, onTest: (Int) -> Unit) {
     val title = nozzleProblemTitle(summary) ?: return

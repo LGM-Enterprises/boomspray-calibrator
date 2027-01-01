@@ -23,7 +23,7 @@ data class NozzleActions(
 
 /**
  * What the Nozzles tab needs besides the job: the nozzle that should get the cursor,
- * and whether the nozzle details are open, which hides the nozzle tests,
- * and what to show while listening for a reading.
+ * whether the nozzle details are open, which hides the nozzle tests,
+ * what to show while listening for a reading, and whether the tutorial is running.
  */
-data class NozzleTabState(val focusOn: Int?, val setupOpen: Boolean, val listening: RoundView?)
+data class NozzleTabState(val focusOn: Int?, val setupOpen: Boolean, val listening: RoundView?, val touring: Boolean)

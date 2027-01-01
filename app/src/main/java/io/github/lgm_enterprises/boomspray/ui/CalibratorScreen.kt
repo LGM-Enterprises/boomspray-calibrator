@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import androidx.compose.foundation.gestures.detectTapGestures
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.consumeWindowInsets
@@ -19,6 +20,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
@@ -88,7 +90,10 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
     // These boxes cover the page, so the app must not go on listening behind them.
     val covered = showJobs || showAbout
     LaunchedEffect(covered, test.listening != null) { if (covered) test.typeInstead() }
+    val focus = LocalFocusManager.current
     Scaffold(
+        // Tapping anywhere else leaves the box being typed in, so its reading is checked.
+        modifier = Modifier.pointerInput(focus) { detectTapGestures { focus.clearFocus() } },
         topBar = { ScreenTopBar(screen, onJobs = { showJobs = true }, onAbout = { showAbout = true }) },
     ) { inner ->
         val page = Modifier.padding(inner).consumeWindowInsets(inner).imePadding()
