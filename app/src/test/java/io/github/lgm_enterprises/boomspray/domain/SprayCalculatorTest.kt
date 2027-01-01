@@ -47,6 +47,27 @@ class SprayCalculatorTest {
         assertEquals(51.0, calculator.calculate(job).plan!!.sprayRateLHa, 1e-9)
     }
 
+    /** The spreadsheet leaves additives out of the tank's volume, so its water is a little too much. */
+    @Test
+    fun waterHerbicideAndAdditivesFillTheTankExactly() {
+        val job = Job(
+            name = "test",
+            nozzleCount = 6,
+            readings = listOf(810.0, 700.0, 802.0, 788.0, 815.0, 795.0),
+            setup = Setup(tankL = 3000.0, widthM = 3.0, chemRateLHa = 1.5, areaHa = 50.0, speedKph = 10.0),
+            additives = listOf(Additive("EnviroDye", 100.0), Additive("Spreadwet", 50.0)),
+        )
+        val result = calculator.calculate(job)
+        val plan = result.plan!!
+        val added = result.additives.sumOf { it.perFullTankMl!! } / 1000
+        assertEquals(4.5, added, 1e-9)
+        assertEquals(3000.0, result.fullTankWaterL!! + plan.herbicidePerTankL + added, 1e-9)
+        val finalAdded = result.additives.sumOf { it.finalTankMl!! } / 1000
+        assertEquals(plan.finalTankL, result.finalTankWaterL!! + plan.finalHerbicideL + finalAdded, 1e-9)
+        val water = plan.fullTanks * result.fullTankWaterL!! + result.finalTankWaterL!!
+        assertEquals(result.totalWaterL!!, water, 0.002)
+    }
+
     @Test
     fun excelRoundRoundsHalvesAwayFromZero() {
         assertEquals(889.063, SprayCalculator.excelRound(889.0625, 3), 0.0)

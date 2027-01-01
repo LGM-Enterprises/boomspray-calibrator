@@ -184,6 +184,10 @@ class CalibratorViewModel(
         if (next < TutorialScript.steps.size) _tutorialStep.value = next else endTutorial()
     }
 
+    fun previousTutorialStep() {
+        _tutorialStep.value = _tutorialStep.value?.let { (it - 1).coerceAtLeast(0) }
+    }
+
     /** Ends the tutorial (finished or skipped): removes the example job and reopens the previous one. */
     fun endTutorial() {
         _tutorialStep.value = null

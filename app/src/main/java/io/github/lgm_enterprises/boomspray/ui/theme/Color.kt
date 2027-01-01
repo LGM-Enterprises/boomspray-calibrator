@@ -17,10 +17,6 @@ fun cardColor(): Color {
     return if (isSystemInDarkTheme()) scheme.surfaceContainer else scheme.surfaceContainerLowest
 }
 
-/** Link blue, for text that can be tapped but doesn't look like a button. The theme's dark green looks like plain text. */
-@Composable
-fun tapColor(): Color = if (isSystemInDarkTheme()) Color(0xFFA8C7FA) else Color(0xFF0B57D0)
-
 /** Background and text colours for a nozzle's status. */
 @Composable
 fun statusColors(status: NozzleStatus): Pair<Color, Color> {

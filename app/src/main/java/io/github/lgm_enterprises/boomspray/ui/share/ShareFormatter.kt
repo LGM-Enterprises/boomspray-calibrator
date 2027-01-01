@@ -66,23 +66,23 @@ object ShareFormatter {
         val additives = result.dosedAdditives
         appendLine()
         appendLine("Spray rate: ${Format.amount(Measure.SPRAY_RATE, plan.sprayRateLHa, system)}")
-        if (plan.ratesConflict) {
-            appendLine("WARNING: chemical rate is higher than the spray rate, so no mix is possible.")
+        if (result.mixImpossible) {
+            appendLine("WARNING: the herbicide and additives come to more than the spray rate, so no mix is possible.")
             return
         }
-        val water = { litres: Double -> Format.water(litres, system) }
+        val water = { litres: Double? -> Format.water(litres, system) }
         val herbicide = { litres: Double -> Format.herbicide(litres, system) }
-        appendLine("Total water: ${water(plan.totalWaterL)}. Total herbicide: ${herbicide(plan.totalHerbicideL)}")
+        appendLine("Total water: ${water(result.totalWaterL)}. Total herbicide: ${herbicide(plan.totalHerbicideL)}")
         if (plan.fullTanks > 0) {
             appendLine()
             appendLine("Each full tank (x${plan.fullTanks}):")
-            appendLine("  Water ${water(plan.waterPerTankL)}, herbicide ${herbicide(plan.herbicidePerTankL)}")
+            appendLine("  Water ${water(result.fullTankWaterL)}, herbicide ${herbicide(plan.herbicidePerTankL)}")
             additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.perFullTankMl, system)}") }
         }
         if (plan.finalTankL > 0) {
             appendLine()
             appendLine("Final part tank:")
-            appendLine("  Water ${water(plan.finalWaterL)}, herbicide ${herbicide(plan.finalHerbicideL)}")
+            appendLine("  Water ${water(result.finalTankWaterL)}, herbicide ${herbicide(plan.finalHerbicideL)}")
             additives.forEach { appendLine("  ${it.name} ${Format.amount(Measure.READING, it.finalTankMl, system)}") }
         }
     }

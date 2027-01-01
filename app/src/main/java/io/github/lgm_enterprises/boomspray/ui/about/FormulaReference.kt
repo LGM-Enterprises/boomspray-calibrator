@@ -130,7 +130,7 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     FormulaReference(
         title = "Herbicide in each full tank",
         formula = "Litres = tank capacity (L) × chemical rate (L/ha) ÷ spray application rate (L/ha)",
-        note = "Water = tank capacity - herbicide.",
+        note = "Water = tank capacity - herbicide - additives.",
         sources = listOf(WA_HANDBOOK),
     ),
     FormulaReference(

@@ -2,6 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.model.Measure
 import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
+import java.math.RoundingMode
 import java.util.Locale
 import kotlin.math.abs
 
@@ -14,8 +15,8 @@ data class Amount(val value: String, val unit: String) {
 object Format {
     private const val ML_PER_L = 1000
 
-    /** From this many litres or gallons of water, a tenth of one is too small to measure. */
-    private const val WHOLE_FROM = 100
+    /** As many as herbicide has, so the amounts in a tank add up to its capacity. */
+    private const val WATER_DECIMALS = 2
 
     fun num(value: Double?, decimals: Int): String =
         value?.let { String.format(Locale.getDefault(), "%,.${decimals}f", it) } ?: "-"
@@ -35,10 +36,11 @@ object Format {
     fun herbicide(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String =
         herbicideAmount(litres, system).toString()
 
-    /** Water to the nearest litre or gallon, or to a tenth for small tanks such as a knapsack. */
+    /** Water to a hundredth of a litre or gallon, without zeros on the end. */
     fun waterAmount(litres: Double?, system: UnitSystem = UnitSystem.METRIC): Amount {
-        val small = litres != null && abs(Measure.TANK.fromMetric(litres, system)) < WHOLE_FROM
-        return amount(Measure.TANK, litres, system, decimals = if (small) 1 else 0)
+        val exact = litres?.let { Measure.TANK.fromMetric(it, system).toBigDecimal() }
+        val decimals = exact?.setScale(WATER_DECIMALS, RoundingMode.HALF_UP)?.stripTrailingZeros()?.scale()?.coerceAtLeast(0) ?: 0
+        return amount(Measure.TANK, litres, system, decimals)
     }
 
     fun water(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String = waterAmount(litres, system).toString()

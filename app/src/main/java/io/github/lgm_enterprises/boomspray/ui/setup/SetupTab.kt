@@ -17,6 +17,8 @@ import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.common.TitledCard
 import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
+import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
 /** Callbacks for the Setup tab, apart from the additives list. */
 data class SetupActions(
@@ -41,7 +43,10 @@ fun SetupTab(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SetupFields(form, actions.onFieldChange, actions.onAreaUnit)
+            Column(
+                modifier = Modifier.tutorialTarget(TutorialTarget.SETUP_FIELDS),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) { SetupFields(form, actions.onFieldChange, actions.onAreaUnit) }
             TitledCard("Optional") {
                 AdditivesEditor(form.additives, additives)
                 HorizontalDivider()

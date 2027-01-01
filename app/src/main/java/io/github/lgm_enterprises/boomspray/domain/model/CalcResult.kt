@@ -29,7 +29,7 @@ data class NozzleSummary(
         get() = nozzles.filter { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
 }
 
-/** Tank plan for the whole paddock. Spray volumes include the herbicide. */
+/** Tank plan for the whole paddock. Its water includes the additives: see [CalcResult] for the water to pour in. */
 data class TankPlan(
     val sprayRateLHa: Double,
     val fullTanks: Int,
@@ -40,11 +40,15 @@ data class TankPlan(
     val finalWaterL: Double,
     val finalHerbicideL: Double,
 ) {
+    val fullTankL: Double get() = waterPerTankL + herbicidePerTankL
+
     val finalTankL: Double get() = finalWaterL + finalHerbicideL
 
     /** True when the chemical rate is higher than the spray rate (impossible mix). */
     val ratesConflict: Boolean get() = totalWaterL < 0
 }
+
+private const val ML_PER_L = 1000
 
 data class AdditiveAmounts(
     val name: String,
@@ -68,4 +72,21 @@ data class CalcResult(
         get() = additives
             .mapIndexed { i, a -> if (a.name.isBlank()) a.copy(name = "Additive ${i + 1}") else a }
             .filter { it.perFullTankMl != null }
+
+    /** Water for one full tank. Additives take up room too, so everything together comes to the tank's capacity. */
+    val fullTankWaterL: Double? get() = plan?.let { it.waterPerTankL - litresOf { a -> a.perFullTankMl } }
+
+    /** Water for the part tank, after its herbicide and additives. */
+    val finalTankWaterL: Double? get() = plan?.let { it.finalWaterL - litresOf { a -> a.finalTankMl } }
+
+    val totalWaterL: Double?
+        get() = plan?.let { p ->
+            p.totalWaterL - p.fullTanks * litresOf { it.perFullTankMl } - litresOf { it.finalTankMl }
+        }
+
+    /** True when the herbicide and additives leave no room for water. */
+    val mixImpossible: Boolean get() = plan?.ratesConflict == true || (totalWaterL ?: 0.0) < 0
+
+    private fun litresOf(amountMl: (AdditiveAmounts) -> Double?): Double =
+        additives.sumOf { amountMl(it) ?: 0.0 } / ML_PER_L
 }

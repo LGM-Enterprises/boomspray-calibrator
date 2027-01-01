@@ -1,8 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
@@ -28,11 +26,6 @@ fun NozzleBar(typing: Int?, next: Int?, actions: NozzleActions) {
             val nozzle = typing ?: next
             MainButton("Time nozzle ${nozzle + 1} (1 min)", { time(nozzle) }, Modifier.fillMaxWidth())
         } else {
-            typing?.let {
-                TextButton(onClick = { time(it) }, modifier = Modifier.fillMaxWidth()) {
-                    Text("Time nozzle ${it + 1} again")
-                }
-            }
             MainButton("Continue to Setup", actions.onContinue, Modifier.fillMaxWidth())
         }
     }

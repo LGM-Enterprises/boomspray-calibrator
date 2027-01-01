@@ -28,7 +28,7 @@ class ScreenTutorialHost(
 
     override fun setNozzleSpec(spec: NozzleSpecForm) = vm.setNozzleSpec(spec)
 
-    override fun showNozzleTests() = vm.openNozzleSetup(false)
+    override fun openNozzleDetails(open: Boolean) = vm.openNozzleSetup(open)
 
     override fun setReading(index: Int, text: String) = vm.setReading(index, shown(Measure.READING, text))
 

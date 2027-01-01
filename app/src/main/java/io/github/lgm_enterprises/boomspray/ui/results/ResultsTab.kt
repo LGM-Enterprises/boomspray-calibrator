@@ -39,7 +39,7 @@ fun ResultsTab(result: CalcResult, onFix: (Step) -> Unit, modifier: Modifier = M
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
         // The amounts would include negative water, so show only what to fix.
-        if (plan.ratesConflict) {
+        if (result.mixImpossible) {
             item { ConflictWarning(plan.sprayRateLHa) { onFix(Step.SETUP) } }
             return@LazyColumn
         }
@@ -84,8 +84,8 @@ private fun ConflictWarning(sprayRateLHa: Double, onFix: () -> Unit) {
     val rate = Format.amount(Measure.SPRAY_RATE, sprayRateLHa, LocalUnitSystem.current)
     WarningCard("This mix isn't possible", trailing = { FixButton(onFix) }) {
         Text(
-            "The chemical rate is higher than the spray rate of $rate. " +
-                "Check the chemical rate, speed, spray width and nozzle readings.",
+            "The herbicide and additives come to more than the spray rate of $rate. " +
+                "Check the chemical rate, additives, speed, spray width and nozzle readings.",
         )
     }
 }

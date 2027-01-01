@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.results
 
 import androidx.compose.runtime.Composable
+import androidx.compose.ui.Modifier
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
 import io.github.lgm_enterprises.boomspray.domain.model.Measure
@@ -10,14 +11,16 @@ import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
+import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
 /** Totals for the job, with the boom height and droplet check when they have been filled in. */
 @Composable
 fun TotalsCard(plan: TankPlan, result: CalcResult) {
-    SectionCard("Paddock totals") {
+    SectionCard("Paddock totals", Modifier.tutorialTarget(TutorialTarget.TOTALS)) {
         val system = LocalUnitSystem.current
         ValueRow("Spray rate", Format.amount(Measure.SPRAY_RATE, plan.sprayRateLHa, system).toString())
-        ValueRow("Water", Format.water(plan.totalWaterL, system))
+        ValueRow("Water", Format.water(result.totalWaterL, system))
         ValueRow("Herbicide", Format.herbicide(plan.totalHerbicideL, system))
         result.boomHeight?.let { height ->
             val published = height.publishedM

@@ -62,7 +62,7 @@ object StepProgress {
 
     private fun resultsMark(result: CalcResult?): StepMark {
         val plan = result?.plan ?: return StepMark.NONE
-        val warning = plan.ratesConflict || nozzlesOutside(result) || dropletsNeedAction(result)
+        val warning = result.mixImpossible || nozzlesOutside(result) || dropletsNeedAction(result)
         return if (warning) StepMark.WARNING else StepMark.DONE
     }
 

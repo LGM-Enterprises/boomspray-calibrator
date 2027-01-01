@@ -39,6 +39,8 @@ import io.github.lgm_enterprises.boomspray.ui.common.leaveOnDone
 import io.github.lgm_enterprises.boomspray.ui.common.numberKeyboard
 import io.github.lgm_enterprises.boomspray.ui.common.rememberNumberText
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
+import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
 private val ROW_HEIGHT = 56.dp
 
@@ -56,7 +58,7 @@ fun ReadingList(
     actions: NozzleActions,
     onFocus: (Int, Boolean) -> Unit,
 ) {
-    PlainCard {
+    PlainCard(Modifier.tutorialTarget(TutorialTarget.READINGS)) {
         repeat(form.nozzleCount) { i ->
             if (i > 0) HorizontalDivider()
             val row = ReadingRowState(

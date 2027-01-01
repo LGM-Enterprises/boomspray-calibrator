@@ -12,8 +12,8 @@ fun fullTankMix(plan: TankPlan, result: CalcResult, system: UnitSystem): TankMix
     val additives = result.dosedAdditives.map { MixLine(it.name, Format.amount(Measure.READING, it.perFullTankMl, system)) }
     return TankMix(
         title = if (plan.fullTanks == 1) "Full tank" else "Full tanks",
-        note = if (plan.fullTanks == 1) "Mix 1 of these" else "Mix ${plan.fullTanks} of these, each with:",
-        lines = mixLines(plan.waterPerTankL, plan.herbicidePerTankL, system) + additives,
+        note = "Mix ${plan.fullTanks} of these, ${Format.water(plan.fullTankL, system)} each",
+        lines = mixLines(result.fullTankWaterL, plan.herbicidePerTankL, system) + additives,
     )
 }
 
@@ -24,11 +24,11 @@ fun partTankMix(plan: TankPlan, result: CalcResult, system: UnitSystem): TankMix
     return TankMix(
         title = if (plan.fullTanks == 0) "Part tank" else "Final part tank",
         note = "${Format.water(plan.finalTankL, system)} in total",
-        lines = mixLines(plan.finalWaterL, plan.finalHerbicideL, system) + additives,
+        lines = mixLines(result.finalTankWaterL, plan.finalHerbicideL, system) + additives,
     )
 }
 
-private fun mixLines(waterL: Double, herbicideL: Double, system: UnitSystem): List<MixLine> =
+private fun mixLines(waterL: Double?, herbicideL: Double, system: UnitSystem): List<MixLine> =
     listOf(
         MixLine("Water", Format.waterAmount(waterL, system), main = true),
         MixLine("Herbicide", Format.herbicideAmount(herbicideL, system), main = true),

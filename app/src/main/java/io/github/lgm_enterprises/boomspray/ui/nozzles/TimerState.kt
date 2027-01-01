@@ -78,6 +78,7 @@ class TimerState(
 /**
  * Remembers a timer that keeps counting while its caller stays on screen.
  * It beeps when the minute starts after a lead-in. At zero it beeps, vibrates and calls [onFinished] with the nozzle.
+ * The fast demo is silent.
  * [onSecond] gets the seconds left after each one, except in the fast demo.
  */
 @Composable
@@ -94,9 +95,10 @@ fun rememberTimerState(onSecond: (Int) -> Unit, onFinished: (Int) -> Unit): Time
             state.remaining--
             if (!state.fast) second(state.remaining)
         }
+        val demo = state.fast
         state.running = false
         state.fast = false
-        TimerAlerts.finished(context)
+        if (!demo) TimerAlerts.finished(context)
         finished(state.nozzle)
     }
     return state

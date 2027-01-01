@@ -38,6 +38,7 @@ import io.github.lgm_enterprises.boomspray.ui.share.ShareUnits
 import io.github.lgm_enterprises.boomspray.ui.tutorial.LocalTutorialTargets
 import io.github.lgm_enterprises.boomspray.ui.tutorial.ScreenTutorialHost
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialLayer
+import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialMoves
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialScript
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTargets
@@ -64,13 +65,14 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     // Only listen while the Nozzles tab shows that the app is listening.
     LaunchedEffect(tab, test.listening != null) { if (tab != Step.NOZZLES) test.typeInstead() }
     val host = remember(vm, test.timer) { ScreenTutorialHost(vm, test.timer) { tab = it } }
+    val moves = remember(vm) { TutorialMoves(vm::nextTutorialStep, vm::previousTutorialStep, vm::endTutorial) }
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
     val screen = ScreenState(current, vm.result ?: return, tab, swipeEnabled)
 
     CompositionLocalProvider(LocalTutorialTargets provides targets, LocalUnitSystem provides current.system) {
         Box(Modifier.fillMaxSize()) {
             MainScaffold(vm, screen, { tab = it }, test)
-            tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
+            tutorialStep?.let { TutorialLayer(it, host, targets, moves) }
         }
     }
 }
