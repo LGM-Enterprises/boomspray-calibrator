@@ -11,6 +11,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.FilterChip
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
@@ -35,12 +36,14 @@ import io.github.lgm_enterprises.boomspray.ui.voice.englishLocale
 import io.github.lgm_enterprises.boomspray.ui.voice.rememberPhoneSpeaker
 import java.util.Locale
 
-/** The spoken prompt settings and how to change them. [voiceName] is null for the phone's usual voice. */
+/** The spoken prompt and voice input settings and how to change them. [voiceName] is null for the phone's usual voice. */
 data class VoiceSettings(
     val on: Boolean,
     val voiceName: String?,
     val onChange: (Boolean) -> Unit,
     val onChoose: (String?) -> Unit,
+    val inputOn: Boolean,
+    val onInputChange: (Boolean) -> Unit,
 )
 
 private const val SAMPLE_TOTAL = 12
@@ -63,8 +66,10 @@ fun OptionsDialog(voice: VoiceSettings, onDismiss: () -> Unit) {
         title = { Text("Options") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
-                CheckboxRow("Spoken prompts", voice.on, voice.onChange)
+                CheckboxRow("Spoken prompts", voice.on, onChange = voice.onChange)
                 if (voice.on) VoicePicker(voices, voice.voiceName, choose)
+                HorizontalDivider()
+                VoiceInputOption(voice.inputOn, promptsOn = voice.on, voice.onInputChange)
             }
         },
         confirmButton = { TextButton(onClick = onDismiss) { Text("Close") } },

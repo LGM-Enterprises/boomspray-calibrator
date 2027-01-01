@@ -5,6 +5,8 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.text.InlineTextContent
+import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -12,8 +14,13 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.text.Placeholder
+import androidx.compose.ui.text.PlaceholderVerticalAlign
+import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.MainButton
@@ -44,7 +51,7 @@ private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () ->
         verticalAlignment = Alignment.CenterVertically,
     ) {
         Column(Modifier.weight(1f)) {
-            Text(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), fontWeight = FontWeight.Bold)
+            SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
             Text(
                 nozzleRangeText(summary),
                 style = MaterialTheme.typography.bodyMedium,
@@ -53,6 +60,21 @@ private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () ->
         }
         TextButton(onClick = onOpen) { Text("Change", fontWeight = FontWeight.Bold) }
     }
+}
+
+/** The title with the size's colour dot drawn in the line. Screen readers hear the colour's name instead. */
+@Composable
+private fun SetupTitle(title: String, size: NozzleSize?) {
+    val text = buildAnnotatedString {
+        append(title.substringBefore(DOT_MARK))
+        if (size != null) {
+            appendInlineContent(DOT_MARK, size.colour)
+            append(title.substringAfter(DOT_MARK))
+        }
+    }
+    val space = Placeholder(16.sp, 16.sp, PlaceholderVerticalAlign.TextCenter)
+    val dot = size?.let { mapOf(DOT_MARK to InlineTextContent(space) { _ -> SizeDot(it) }) }.orEmpty()
+    Text(text, fontWeight = FontWeight.Bold, inlineContent = dot)
 }
 
 @Composable

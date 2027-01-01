@@ -25,7 +25,7 @@ fun SizeLabel(size: NozzleSize, modifier: Modifier = Modifier) {
     }
 }
 
-/** Outlined, so white and yellow show on a light background. */
+/** Outlined, so yellow shows on a light background. */
 @Composable
 fun SizeDot(size: NozzleSize) {
     Box(
@@ -41,12 +41,8 @@ private fun NozzleSize.dotColor(): Color = when (this) {
     NozzleSize.SIZE_01 -> Color(0xFFF57C00)
     NozzleSize.SIZE_015 -> Color(0xFF2E7D32)
     NozzleSize.SIZE_02 -> Color(0xFFFDD835)
-    NozzleSize.SIZE_025 -> Color(0xFF8E4C9E)
+    NozzleSize.SIZE_025 -> Color(0xFFB48AD6)
     NozzleSize.SIZE_03 -> Color(0xFF1E4E9C)
-    NozzleSize.SIZE_035 -> Color(0xFF7B1E3A)
     NozzleSize.SIZE_04 -> Color(0xFFD32F2F)
     NozzleSize.SIZE_05 -> Color(0xFF6D4C41)
-    NozzleSize.SIZE_06 -> Color(0xFF8A8D8F)
-    NozzleSize.SIZE_08 -> Color(0xFFFFFFFF)
-    NozzleSize.SIZE_10 -> Color(0xFF64B5F6)
 }

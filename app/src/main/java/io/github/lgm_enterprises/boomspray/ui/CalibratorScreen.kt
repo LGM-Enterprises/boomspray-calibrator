@@ -49,10 +49,17 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     val targets = remember { TutorialTargets() }
     val focus = LocalFocusManager.current
     // Close the keyboard when the tutorial starts, so it doesn't cover the bubbles.
-    LaunchedEffect(tutorialStep != null) { if (tutorialStep != null) focus.clearFocus() }
+    LaunchedEffect(tutorialStep != null) {
+        if (tutorialStep != null) {
+            focus.clearFocus()
+            test.stopListening()
+        }
+    }
 
     val current = vm.form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
     ResetTimerOnJobChange(test, current.id)
+    // Only listen while the Nozzles tab shows that the app is listening.
+    LaunchedEffect(tab, test.listening != null) { if (tab != Step.NOZZLES) test.typeInstead() }
     val host = remember(vm, test.timer) { ScreenTutorialHost(vm, test.timer) { tab = it } }
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
     val screen = ScreenState(current, vm.result ?: return, tab, swipeEnabled)
@@ -84,7 +91,7 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
         JobsSheet(vm.jobs.collectAsStateWithLifecycle().value, screen.form.id, actions) { showJobs = false }
     }
     if (showAbout) {
-        val voice = VoiceSettings(vm.voiceOn, vm.voiceName, vm::changeVoice, vm::chooseVoice)
+        val voice = voiceSettings(vm)
         AboutDialog(voice, onShowTutorial = vm::startTutorial) { showAbout = false }
     }
 }
@@ -130,6 +137,15 @@ private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () ->
     val onShare = { shareResults(context, screen.form.name, screen.result, screen.form.nozzleSpec.unit) }
     TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }
+
+private fun voiceSettings(vm: CalibratorViewModel) = VoiceSettings(
+    on = vm.voiceOn,
+    voiceName = vm.voiceName,
+    onChange = vm::changeVoice,
+    onChoose = vm::chooseVoice,
+    inputOn = vm.voiceInputOn,
+    onInputChange = vm::changeVoiceInput,
+)
 
 /** Resets the timer when a different job is opened (not on rotation, when the id is unchanged). */
 @Composable

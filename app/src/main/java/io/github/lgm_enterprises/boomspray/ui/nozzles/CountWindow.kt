@@ -2,24 +2,29 @@ package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 
-/** The nozzle counts on show in a row of buttons, starting at [first]. Always [SIZE] numbers the app can use. */
-data class CountWindow(val first: Int) {
-    val numbers: IntRange get() = first until first + SIZE
+/**
+ * The nozzle counts on show in a row of buttons. The last one is a multiple of [SIZE], such as 19, 20, 21,
+ * except for the final set, which ends at the highest count allowed.
+ */
+data class CountWindow(private val set: Int) {
+    val numbers: IntRange
+        get() {
+            val last = ((set + 1) * SIZE).coerceAtMost(Job.MAX_NOZZLES)
+            return last - SIZE + 1..last
+        }
 
-    val canGoDown: Boolean get() = first > Job.MIN_NOZZLES
-    val canGoUp: Boolean get() = first < LAST_FIRST
+    val canGoDown: Boolean get() = set > 0
+    val canGoUp: Boolean get() = set < LAST_SET
 
-    fun down(): CountWindow = startingAt(first - SIZE)
+    fun down(): CountWindow = CountWindow((set - 1).coerceAtLeast(0))
 
-    fun up(): CountWindow = startingAt(first + SIZE)
+    fun up(): CountWindow = CountWindow((set + 1).coerceAtMost(LAST_SET))
 
     companion object {
         const val SIZE = 3
-        private const val LAST_FIRST = Job.MAX_NOZZLES - SIZE + 1
+        private const val LAST_SET = (Job.MAX_NOZZLES - 1) / SIZE
 
-        /** With [count] in the middle, unless it is the lowest or highest allowed. */
-        fun around(count: Int): CountWindow = startingAt(count - SIZE / 2)
-
-        private fun startingAt(first: Int) = CountWindow(first.coerceIn(Job.MIN_NOZZLES, LAST_FIRST))
+        /** The set that holds [count]. */
+        fun holding(count: Int): CountWindow = CountWindow((count - 1) / SIZE)
     }
 }

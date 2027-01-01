@@ -6,4 +6,7 @@ interface VoicePrefs {
 
     /** The phone's own name for the chosen voice, or null for its usual one. */
     var voiceName: String?
+
+    /** Whether readings are taken by voice. Only used while [on] is true. */
+    var inputOn: Boolean
 }

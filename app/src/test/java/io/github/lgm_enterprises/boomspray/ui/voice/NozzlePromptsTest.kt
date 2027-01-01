@@ -8,11 +8,7 @@ class NozzlePromptsTest {
     @Test
     fun promptsNameTheNozzle() {
         assertEquals("Measuring nozzle 1 of 12.", NozzlePrompts.measuring(1, 12))
-        assertEquals("Time's up. Enter nozzle 7.", NozzlePrompts.timeUp(7))
-    }
-
-    @Test
-    fun countdownSpeaksOnceAtTenSeconds() {
-        assertEquals(listOf("10 seconds left."), (59 downTo 0).mapNotNull(NozzlePrompts::countdown))
+        assertEquals("790. Say next for nozzle 7.", NozzlePrompts.saved(790.0, next = 6))
+        assertEquals("790. All nozzles entered.", NozzlePrompts.saved(790.0, next = null))
     }
 }

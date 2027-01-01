@@ -43,7 +43,7 @@ fun NozzlesTab(
     val next = form.firstBlankReading()
     val typing = focused?.takeIf { it < form.nozzleCount }
     // The page stays in place under the countdown, but screen readers only see the countdown.
-    val hidden = if (timer.running) Modifier.clearAndSetSemantics {} else Modifier
+    val hidden = if (timer.running || state.listening != null) Modifier.clearAndSetSemantics {} else Modifier
     Box(modifier.fillMaxSize()) {
         Column(Modifier.fillMaxSize().then(hidden)) {
             Column(
@@ -62,6 +62,7 @@ fun NozzlesTab(
             if (!state.setupOpen) NozzleBar(typing, next, actions)
         }
         if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
+        else state.listening?.let { ListeningPanel(it, form.nozzleCount, actions.onStopListening) }
     }
 }
 

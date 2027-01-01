@@ -62,6 +62,10 @@ class CalibratorViewModel(
     var voiceName by mutableStateOf(voicePrefs.voiceName)
         private set
 
+    /** Whether readings are taken by voice, when spoken prompts are also on. */
+    var voiceInputOn by mutableStateOf(voicePrefs.inputOn)
+        private set
+
     /** Whether the nozzle details are open for changes. The nozzle tests are hidden until they are done. */
     var nozzleSetupOpen by mutableStateOf(true)
         private set
@@ -80,6 +84,11 @@ class CalibratorViewModel(
     fun changeVoice(on: Boolean) {
         voiceOn = on
         voicePrefs.on = on
+    }
+
+    fun changeVoiceInput(on: Boolean) {
+        voiceInputOn = on
+        voicePrefs.inputOn = on
     }
 
     fun chooseVoice(name: String?) {

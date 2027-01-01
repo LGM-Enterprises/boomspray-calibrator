@@ -61,7 +61,8 @@ object TutorialScript {
         },
         TutorialStep(
             "Tap here, then hold a jug under the nozzle. After 1 minute it beeps and vibrates, and you " +
-                "type in what you caught. Spoken prompts tell you when to start and stop. You can turn them off in Options, under About.",
+                "type in what you caught. It also beeps for the last 3 seconds. " +
+                "Options, under About, has the spoken prompts and voice input.",
             BubblePlacement.ABOVE_TARGET,
             TutorialTarget.TIMER,
         ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },

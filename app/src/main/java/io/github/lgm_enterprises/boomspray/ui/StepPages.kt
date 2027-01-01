@@ -24,7 +24,7 @@ fun TabContent(step: Step, form: JobForm, result: CalcResult, state: StepPageSta
             form = form,
             summary = result.nozzles,
             timer = state.test.timer,
-            state = NozzleTabState(state.test.focusOn, vm.nozzleSetupOpen),
+            state = NozzleTabState(state.test.focusOn, vm.nozzleSetupOpen, state.test.listening),
             actions = nozzleActions(state),
         )
         Step.SETUP -> SetupTab(
@@ -45,6 +45,7 @@ private fun nozzleActions(state: StepPageState) = NozzleActions(
     onReadingChange = state.vm::setReading,
     onStartTimer = state.test::start,
     onStopTimer = state.test::stop,
+    onStopListening = state.test::typeInstead,
     onContinue = { state.onOpen(Step.SETUP) },
     onFocusHandled = state.test::focusHandled,
 )

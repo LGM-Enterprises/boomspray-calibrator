@@ -80,8 +80,8 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     FormulaReference(
         title = "Rated nozzle flow",
         formula = "Rated flow (L/min) = nozzle size ÷ 10 × 3.785 × √(pressure (bar) ÷ 2.758)",
-        note = "A nozzle's size is its flow in tenths of a US gallon a minute at 40 psi (2.758 bar), so sizes 015, 025 " +
-            "and 035 count as 1.5, 2.5 and 3.5. Example: size 02 at 3 bar is 0.2 × 3.785 × √(3 ÷ 2.758) = 0.79 L/min, " +
+        note = "A nozzle's size is its flow in tenths of a US gallon a minute at 40 psi (2.758 bar), so sizes 015 " +
+            "and 025 count as 1.5 and 2.5. Example: size 02 at 3 bar is 0.2 × 3.785 × √(3 ÷ 2.758) = 0.79 L/min, " +
             "as in GRDC's guide. ISO 10625 rounds this to 0.8.",
         sources = listOf(GRDC_GUIDE, ISO_NOZZLES, OSU_PRESSURE),
     ),

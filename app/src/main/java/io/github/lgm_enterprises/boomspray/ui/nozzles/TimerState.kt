@@ -86,7 +86,6 @@ fun rememberTimerState(onSecond: (Int) -> Unit, onFinished: (Int) -> Unit): Time
     val context = LocalContext.current
     val second by rememberUpdatedState(onSecond)
     val finished by rememberUpdatedState(onFinished)
-    KeepScreenOn(state.running)
     LaunchedEffect(state.running) {
         if (!state.running) return@LaunchedEffect
         countLeadIn(state)
@@ -112,9 +111,9 @@ private suspend fun countLeadIn(state: TimerState) {
     TimerAlerts.started()
 }
 
-/** Stops the screen turning off while the timer runs. */
+/** Stops the screen turning off while [on]. Use it once only, because each use overrides the others. */
 @Composable
-private fun KeepScreenOn(on: Boolean) {
+fun KeepScreenOn(on: Boolean) {
     val view = LocalView.current
     DisposableEffect(on) {
         view.keepScreenOn = on

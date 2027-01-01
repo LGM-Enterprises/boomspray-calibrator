@@ -23,7 +23,7 @@ class NozzleChartTest {
     /** Within 0.01, because the guide rounds a few of its own figures down. */
     @Test
     fun flowsMatchGrdcGuide() {
-        assertEquals(guide.keys, NozzleSize.entries.filter { it.inGrdcGuide }.map { it.code }.toSet())
+        assertEquals(guide.keys, NozzleSize.entries.map { it.code }.toSet())
         guide.forEach { (code, flows) ->
             val size = NozzleSize.fromCode(code)!!
             NozzleChart.PRESSURES_BAR.zip(flows).forEach { (bar, flow) ->

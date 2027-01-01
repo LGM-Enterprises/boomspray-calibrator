@@ -57,7 +57,5 @@ private fun chartIntro(spec: NozzleSpec, unit: PressureUnit): String {
         "Rated flow in litres per minute. $note"
 }
 
-private val CHART_SOURCE: String = "Flows match GRDC's Standard Nozzle Selection Guide (Oct 2024). " +
-    "The guide doesn't cover sizes " +
-    NozzleSize.entries.filterNot { it.inGrdcGuide }.joinToString { it.code } +
-    ", or pressures other than 1.5 to 8 bar, so those are worked out the same way."
+private const val CHART_SOURCE = "Sizes and flows match GRDC's Standard Nozzle Selection Guide (Oct 2024), which covers " +
+    "1.5 to 8 bar. Other pressures are worked out the same way."

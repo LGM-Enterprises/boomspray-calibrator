@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
+import io.github.lgm_enterprises.boomspray.ui.voice.RoundView
 
 /** What the Nozzles tab can do. Nozzles are numbered from 0 here. */
 data class NozzleActions(
@@ -13,6 +14,8 @@ data class NozzleActions(
     val onReadingChange: (Int, String) -> Unit,
     val onStartTimer: (Int) -> Unit,
     val onStopTimer: () -> Unit,
+    /** Stops listening, so the reading can be typed. */
+    val onStopListening: () -> Unit,
     val onContinue: () -> Unit,
     /** Clears a request to put the cursor in a box. */
     val onFocusHandled: () -> Unit,
@@ -20,6 +23,7 @@ data class NozzleActions(
 
 /**
  * What the Nozzles tab needs besides the job: the nozzle that should get the cursor,
- * and whether the nozzle details are open, which hides the nozzle tests.
+ * and whether the nozzle details are open, which hides the nozzle tests,
+ * and what to show while listening for a reading.
  */
-data class NozzleTabState(val focusOn: Int?, val setupOpen: Boolean)
+data class NozzleTabState(val focusOn: Int?, val setupOpen: Boolean, val listening: RoundView?)

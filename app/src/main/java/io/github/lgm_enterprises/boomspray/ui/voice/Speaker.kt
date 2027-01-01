@@ -8,15 +8,18 @@ import androidx.compose.ui.platform.LocalContext
 
 /** Says sentences aloud, one after another. */
 interface Speaker {
-    /** Waits [afterMs] first, for a beep to finish. */
-    fun say(text: String, afterMs: Long = 0)
+    fun say(text: String)
+
+    /** Returns once [text] has been said, so the app doesn't listen to itself. */
+    suspend fun sayAndWait(text: String)
 
     fun stop()
 }
 
 /** Used when spoken prompts are off. */
 private object Silent : Speaker {
-    override fun say(text: String, afterMs: Long) = Unit
+    override fun say(text: String) = Unit
+    override suspend fun sayAndWait(text: String) = Unit
     override fun stop() = Unit
 }
 

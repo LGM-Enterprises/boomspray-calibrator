@@ -12,9 +12,13 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.onClick
 import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.AnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.OffsetMapping
+import androidx.compose.ui.text.input.TransformedText
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 
 /**
@@ -43,8 +47,25 @@ fun NumberField(
         supportingText = error?.let { { Text(it) } },
         isError = error != null,
         singleLine = true,
+        // The unit button leaves too little room for the label inside the box.
+        visualTransformation = if (onUnitClick != null) LabelInBorder else VisualTransformation.None,
         keyboardOptions = numberKeyboard(allowDecimal, ImeAction.Next),
     )
+}
+
+/**
+ * Keeps the label in the border when the box is empty. The label only moves down into a box that shows no text,
+ * so an empty box shows one character that has no width.
+ */
+private object LabelInBorder : VisualTransformation {
+    private val onlyStart = object : OffsetMapping {
+        override fun originalToTransformed(offset: Int): Int = 0
+        override fun transformedToOriginal(offset: Int): Int = 0
+    }
+
+    override fun filter(text: AnnotatedString): TransformedText =
+        if (text.isEmpty()) TransformedText(AnnotatedString("\u200B"), onlyStart)
+        else TransformedText(text, OffsetMapping.Identity)
 }
 
 @Composable

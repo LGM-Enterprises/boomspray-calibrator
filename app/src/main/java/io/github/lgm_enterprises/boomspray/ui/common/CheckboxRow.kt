@@ -15,16 +15,16 @@ import androidx.compose.ui.unit.dp
 
 /** Tickbox with its label. The whole row can be tapped and is read aloud as one item. */
 @Composable
-fun CheckboxRow(label: String, checked: Boolean, onChange: (Boolean) -> Unit) {
+fun CheckboxRow(label: String, checked: Boolean, enabled: Boolean = true, onChange: (Boolean) -> Unit) {
     Row(
         modifier = Modifier
             .fillMaxWidth()
             .heightIn(min = 48.dp)
-            .toggleable(value = checked, role = Role.Checkbox, onValueChange = onChange),
+            .toggleable(value = checked, enabled = enabled, role = Role.Checkbox, onValueChange = onChange),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        Checkbox(checked = checked, onCheckedChange = null)
+        Checkbox(checked = checked, onCheckedChange = null, enabled = enabled)
         Text(label)
     }
 }

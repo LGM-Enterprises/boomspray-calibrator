@@ -1,64 +1,117 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
-import androidx.compose.runtime.Composable
 import androidx.compose.runtime.MutableState
 import androidx.compose.runtime.Stable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
-import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
+import io.github.lgm_enterprises.boomspray.ui.formatInput
+import io.github.lgm_enterprises.boomspray.ui.voice.Ear
+import io.github.lgm_enterprises.boomspray.ui.voice.EarProblem
 import io.github.lgm_enterprises.boomspray.ui.voice.NozzlePrompts
+import io.github.lgm_enterprises.boomspray.ui.voice.RoundEnd
+import io.github.lgm_enterprises.boomspray.ui.voice.RoundJob
+import io.github.lgm_enterprises.boomspray.ui.voice.RoundQuestion
+import io.github.lgm_enterprises.boomspray.ui.voice.RoundView
 import io.github.lgm_enterprises.boomspray.ui.voice.Speaker
-import io.github.lgm_enterprises.boomspray.ui.voice.rememberSpeaker
+import io.github.lgm_enterprises.boomspray.ui.voice.VoiceRound
+import kotlinx.coroutines.CoroutineScope
+import kotlinx.coroutines.Job
+import kotlinx.coroutines.delay
+import kotlinx.coroutines.launch
 
-/** Beep length, so speech starts after it. */
-private const val AFTER_BEEP_MS = 1600L
+/** How the test talks and listens. [ear] is null when voice input is off. */
+class TestVoice(val speaker: Speaker, val ear: Ear?, val scope: CoroutineScope, val onProblem: (EarProblem) -> Unit)
 
-/** Runs the nozzle test: the timer, the spoken prompts and which box gets the cursor. */
+/** Runs the nozzle test: the timer, the spoken prompts, voice input and which box gets the cursor. */
 @Stable
 class NozzleTest(
     private val vm: CalibratorViewModel,
     val timer: TimerState,
-    private val speaker: Speaker,
+    private val voice: TestVoice,
     focus: MutableState<Int?>,
 ) {
     /** Nozzle whose box should get the cursor next, or null. */
     var focusOn by focus
         private set
 
+    /** What to show while the app listens for a reading, or null when it isn't listening. */
+    var listening by mutableStateOf<RoundView?>(null)
+        private set
+
+    private var round: Job? = null
+
     /** With prompts on, a short lead-in gives time to put the phone down and hold the jug. */
     fun start(nozzle: Int) {
         val total = vm.form?.nozzleCount ?: return
-        speaker.say(NozzlePrompts.measuring(nozzle + 1, total))
+        voice.speaker.say(NozzlePrompts.measuring(nozzle + 1, total))
         timer.start(nozzle, lead = if (vm.voiceOn) NozzlePrompts.LEAD_SECONDS else 0)
     }
 
     fun stop() {
-        speaker.stop()
+        stopListening()
+        voice.speaker.stop()
         timer.stop()
+    }
+
+    /** The minute is up: take the reading by voice, or put the cursor in its box. */
+    fun finished(nozzle: Int) {
+        // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
+        if (vm.tutorialStep.value != null) return
+        vm.openNozzleSetup(false)
+        val ear = voice.ear
+        if (ear == null) focusOn = nozzle else listen(ear, nozzle)
+    }
+
+    fun stopListening() {
+        round?.cancel()
+        round = null
+        listening = null
+    }
+
+    /** Leaves voice input for this reading. Once a reading is saved there is nothing to type. */
+    fun typeInstead() {
+        val view = listening
+        stopListening()
+        voice.speaker.stop()
+        if (view != null && view.question != RoundQuestion.NEXT) focusOn = view.nozzle
     }
 
     fun focusHandled() {
         focusOn = null
     }
+
+    private fun listen(ear: Ear, nozzle: Int) {
+        stopListening()
+        listening = RoundView(nozzle, RoundQuestion.READING)
+        round = voice.scope.launch {
+            // Otherwise the microphone hears the closing beeps and buzz.
+            delay(TimerAlerts.FINISH_MS)
+            val end = VoiceRound(FormRoundJob(vm), voice.speaker, ear) { listening = it }.run(nozzle)
+            listening = null
+            afterRound(end)
+        }
+    }
+
+    private fun afterRound(end: RoundEnd) {
+        when (end) {
+            is RoundEnd.TimeNozzle -> start(end.nozzle)
+            is RoundEnd.TypeReading -> focusOn = end.nozzle
+            RoundEnd.Finished -> Unit
+            is RoundEnd.Failed -> {
+                voice.onProblem(end.problem)
+                end.nozzle?.let { focusOn = it }
+            }
+        }
+    }
 }
 
-@Composable
-fun rememberNozzleTest(vm: CalibratorViewModel): NozzleTest {
-    val speaker = rememberSpeaker(vm.voiceOn, vm.voiceName)
-    val focus = rememberSaveable { mutableStateOf<Int?>(null) }
-    val timer = rememberTimerState(
-        onSecond = { left -> NozzlePrompts.countdown(left)?.let { speaker.say(it) } },
-        onFinished = { nozzle ->
-            // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
-            if (vm.tutorialStep.value == null) {
-                vm.openNozzleSetup(false)
-                focus.value = nozzle
-                speaker.say(NozzlePrompts.timeUp(nozzle + 1), AFTER_BEEP_MS)
-            }
-        },
-    )
-    return remember(vm, timer, speaker) { NozzleTest(vm, timer, speaker, focus) }
+/** Reads and saves the open job's readings. */
+private class FormRoundJob(private val vm: CalibratorViewModel) : RoundJob {
+    override val expectedMl: Double? get() = vm.result?.nozzles?.ratedMlMin
+
+    override fun save(nozzle: Int, ml: Double) = vm.setReading(nozzle, formatInput(ml))
+
+    override fun nextBlank(): Int? = vm.form?.firstBlankReading()
 }

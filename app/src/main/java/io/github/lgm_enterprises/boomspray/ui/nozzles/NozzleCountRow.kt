@@ -29,6 +29,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 import kotlinx.coroutines.delay
@@ -40,10 +41,10 @@ private const val REPEAT_MS = 200L
 /** Nozzle count as number buttons. The arrows show other numbers, and tapping a number chooses it. */
 @Composable
 fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
-    var window by remember { mutableStateOf(CountWindow.around(count)) }
+    var window by remember { mutableStateOf(CountWindow.holding(count)) }
     val focus = LocalFocusManager.current
     // The count can also change from outside, for example when another job opens.
-    LaunchedEffect(count) { if (count !in window.numbers) window = CountWindow.around(count) }
+    LaunchedEffect(count) { if (count !in window.numbers) window = CountWindow.holding(count) }
     Column(
         modifier = Modifier.tutorialTarget(TutorialTarget.NOZZLE_COUNT),
         verticalArrangement = Arrangement.spacedBy(8.dp),
@@ -67,8 +68,10 @@ fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
 private fun CountButton(number: Int, chosen: Boolean, modifier: Modifier, onClick: () -> Unit) {
     val size = modifier.heightIn(min = BUTTON_HEIGHT).semantics { selected = chosen }
     val padding = PaddingValues(horizontal = 4.dp)
+    // Smaller when the phone's text is large, so 100 still fits.
+    val style = MaterialTheme.typography.let { if (isLargeText()) it.titleMedium else it.titleLarge }
     val label = @Composable {
-        Text(number.toString(), style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold, maxLines = 1)
+        Text(number.toString(), style = style, fontWeight = FontWeight.Bold, maxLines = 1)
     }
     if (chosen) {
         Button(onClick, size, contentPadding = padding) { label() }

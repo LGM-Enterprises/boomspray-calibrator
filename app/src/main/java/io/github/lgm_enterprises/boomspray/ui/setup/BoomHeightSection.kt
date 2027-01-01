@@ -40,7 +40,6 @@ fun BoomHeightSection(spec: BoomSpec, result: BoomHeightResult?, onChange: (Boom
 
 @Composable
 private fun BoomHeightRows(result: BoomHeightResult) {
-    ValueRow("Nozzle spacing (width ÷ nozzles)", BoomText.cm(result.spacingM))
     ValueRow("Calculated minimum above target", BoomText.cm(result.minimumM))
     result.publishedM?.let { ValueRow(BoomText.publishedLabel(result), BoomText.cm(it)) }
     Text(BoomText.heightNote(result))

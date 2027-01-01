@@ -10,18 +10,22 @@ import io.github.lgm_enterprises.boomspray.ui.pressureText
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** "24 nozzles, size 02, 3 bar" (or the chosen pressure unit), leaving out what hasn't been entered. */
-fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): String = listOfNotNull(
-    if (count == 1) "1 nozzle" else "$count nozzles",
-    spec.size?.let { "size ${it.code}" },
-    spec.pressureBar?.let { pressureText(it, unit) },
-).joinToString()
+/** Stands for the size's colour dot in [nozzleSetupTitle]. */
+const val DOT_MARK = "●"
+
+/** "24 nozzles, size ● 03 at 43.5 psi", leaving out what hasn't been entered. */
+fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): String {
+    val nozzles = if (count == 1) "1 nozzle" else "$count nozzles"
+    val size = spec.size?.let { ", size $DOT_MARK ${it.code}" }.orEmpty()
+    val pressure = spec.pressureBar?.let { " at ${pressureText(it, unit)}" }.orEmpty()
+    return nozzles + size + pressure
+}
 
 /** The range a good reading falls in, or what to add to get one. */
 fun nozzleRangeText(summary: NozzleSummary): String {
     if (summary.ratedMlMin == null) return "Add the nozzle size and pressure to check readings"
     val range = "${Format.num(summary.lowerLimit, 0)} to ${Format.num(summary.upperLimit, 0)} ml"
-    return "Within ±${summary.spec.limit.percent}%: $range"
+    return "Tolerances (±${summary.spec.limit.percent}%): $range"
 }
 
 /** "12% low" or "9% high". Uses the percentage as shown beside the reading, so the two always add up. */

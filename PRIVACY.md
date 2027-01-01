@@ -24,8 +24,15 @@ When you tap Share, the app passes a text summary of the current job to the app 
 
 During the nozzle test the app can speak prompts, such as the nozzle number. It passes that text to your phone's own text-to-speech service. You can turn spoken prompts off in Options, under About.
 
+## Voice input
+
+Voice input is off until you turn it on in Options, under About. When it is on, the app listens through the microphone only after a nozzle's minute is up, while the screen shows that it is listening. It uses your phone's own on-device speech recognition service to turn what you say into text. The app keeps the reading, and does not record, store or send any audio.
+
+If your phone has no offline English speech yet, the app may ask that service to download it.
+
 ## Permissions
 
+- **Microphone**: used only for voice input. Android asks you first, and the rest of the app works without it.
 - **Vibrate**: used only to buzz the phone when the 1-minute collection timer ends.
 
 ## Children

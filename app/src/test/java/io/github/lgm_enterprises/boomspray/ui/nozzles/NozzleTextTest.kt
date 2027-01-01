@@ -18,15 +18,15 @@ class NozzleTextTest {
 
     @Test
     fun setupTitleLeavesOutWhatIsMissing() {
-        assertEquals("24 nozzles, size 02, 3 bar", nozzleSetupTitle(24, spec))
-        assertEquals("1 nozzle, 2.5 bar", nozzleSetupTitle(1, NozzleSpec(pressureBar = 2.5)))
-        assertEquals("24 nozzles, size 02, 43.5 psi", nozzleSetupTitle(24, spec, PressureUnit.PSI))
+        assertEquals("24 nozzles, size ● 02 at 3 bar", nozzleSetupTitle(24, spec))
+        assertEquals("1 nozzle at 2.5 bar", nozzleSetupTitle(1, NozzleSpec(pressureBar = 2.5)))
+        assertEquals("24 nozzles, size ● 02 at 43.5 psi", nozzleSetupTitle(24, spec, PressureUnit.PSI))
         assertEquals("12 nozzles", nozzleSetupTitle(12, NozzleSpec()))
     }
 
     @Test
     fun rangeIsShownOnceSizeAndPressureAreKnown() {
-        assertEquals("Within ±5%: 750 to 829 ml", nozzleRangeText(summary(null)))
+        assertEquals("Tolerances (±5%): 750 to 829 ml", nozzleRangeText(summary(null)))
         assertEquals(
             "Add the nozzle size and pressure to check readings",
             nozzleRangeText(summary(800.0, spec = NozzleSpec())),

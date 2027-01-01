@@ -1,20 +1,12 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
-import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.rememberScrollState
-import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -26,35 +18,12 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
-import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
-import io.github.lgm_enterprises.boomspray.ui.theme.CountdownGreen
 import io.github.lgm_enterprises.boomspray.ui.theme.CountdownTrack
 
 /** Full-tab countdown, to read at arm's length while holding the jug. */
 @Composable
-fun CountdownPanel(timer: TimerState, nozzleCount: Int, onStop: () -> Unit, modifier: Modifier = Modifier) {
-    Surface(modifier.fillMaxSize(), color = CountdownGreen, contentColor = Color.White) {
-        BoxWithConstraints {
-            val clockHeight = min(maxWidth * 0.38f, maxHeight * 0.3f)
-            Column(
-                modifier = Modifier
-                    .verticalScroll(rememberScrollState())
-                    .heightIn(min = maxHeight)
-                    .readableWidth()
-                    .padding(20.dp),
-                verticalArrangement = Arrangement.SpaceBetween,
-                horizontalAlignment = Alignment.CenterHorizontally,
-            ) {
-                Text(
-                    "Nozzle ${timer.nozzle + 1} of $nozzleCount",
-                    style = MaterialTheme.typography.headlineSmall,
-                    fontWeight = FontWeight.Bold,
-                )
-                Countdown(timer, clockHeight)
-                StopButton(onStop)
-            }
-        }
-    }
+fun CountdownPanel(timer: TimerState, nozzleCount: Int, onStop: () -> Unit) {
+    TestPanel("Nozzle ${timer.nozzle + 1} of $nozzleCount", PanelButton("Stop", onStop)) { Countdown(timer, it) }
 }
 
 @Composable
@@ -93,18 +62,6 @@ private fun Countdown(timer: TimerState, clockHeight: Dp) {
             fontWeight = FontWeight.Bold,
             textAlign = TextAlign.Center,
         )
-    }
-}
-
-@Composable
-private fun StopButton(onStop: () -> Unit) {
-    OutlinedButton(
-        onClick = onStop,
-        modifier = Modifier.fillMaxWidth().heightIn(min = 64.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = Color.White),
-        border = BorderStroke(2.dp, Color.White),
-    ) {
-        Text("Stop", style = MaterialTheme.typography.titleMedium, fontWeight = FontWeight.Bold)
     }
 }
 
