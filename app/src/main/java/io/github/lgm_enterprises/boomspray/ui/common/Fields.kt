@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.common
 
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ColumnScope
@@ -15,10 +16,24 @@ import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.theme.cardColor
+
+/** White card with a thin outline. Text is darker than the default, which is hard to read in sunlight. */
+@Composable
+fun PlainCard(modifier: Modifier = Modifier, content: @Composable ColumnScope.() -> Unit) {
+    val scheme = MaterialTheme.colorScheme
+    Card(
+        modifier = modifier.fillMaxWidth(),
+        colors = CardDefaults.cardColors(containerColor = cardColor(), contentColor = scheme.onSurface),
+        border = BorderStroke(1.dp, scheme.outlineVariant),
+        content = content,
+    )
+}
 
 /** Titled card used to group fields or results. */
 @Composable
@@ -27,15 +42,29 @@ fun SectionCard(
     modifier: Modifier = Modifier,
     content: @Composable ColumnScope.() -> Unit,
 ) {
-    // The default card text is a mid grey, which is hard to read in sunlight.
-    val colors = CardDefaults.cardColors(contentColor = MaterialTheme.colorScheme.onSurface)
-    Card(modifier.fillMaxWidth(), colors = colors) {
+    PlainCard(modifier) {
         Column(Modifier.padding(16.dp), verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            Text(title, Modifier.semantics { heading() }, style = MaterialTheme.typography.titleMedium)
+            SectionTitle(title)
             content()
         }
     }
 }
+
+@Composable
+fun SectionTitle(title: String, modifier: Modifier = Modifier) {
+    Text(
+        title,
+        modifier = modifier.semantics { heading() },
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Bold,
+    )
+}
+
+/** True when the phone's text size is too large for things to sit side by side. */
+@Composable
+fun isLargeText(): Boolean = LocalDensity.current.fontScale > LARGE_FONT_SCALE
+
+private const val LARGE_FONT_SCALE = 1.3f
 
 /** One "label ..... value unit" line in a results card, read aloud as one item. */
 @Composable

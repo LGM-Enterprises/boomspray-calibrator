@@ -1,92 +1,128 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.widthIn
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Check
+import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.LinearProgressIndicator
 import androidx.compose.material3.MaterialTheme
+import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.Format
+import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
+import io.github.lgm_enterprises.boomspray.ui.common.WarningCard
 import io.github.lgm_enterprises.boomspray.ui.theme.statusColors
 
-/** Rated flow, limits and verdict for the nozzles entered so far. */
+/** Most problem nozzles to name in the card before "and 3 more". */
+private const val MAX_LISTED = 5
+
+/** Names the nozzles outside the limit once all are entered, with a button to test the first again. */
 @Composable
-fun SummaryCard(summary: NozzleSummary?) {
-    SectionCard("Nozzle check") {
-        if (summary == null || summary.tested == 0) {
-            Text("Collect each nozzle's output for one minute and enter it in ml above.")
-            return@SectionCard
+fun ProblemCard(summary: NozzleSummary, onTest: (Int) -> Unit) {
+    val title = nozzleProblemTitle(summary) ?: return
+    val outside = summary.outside
+    val focus = LocalFocusManager.current
+    WarningCard(title) {
+        if (outside.size > 1) {
+            val more = outside.size - MAX_LISTED
+            val names = outside.take(MAX_LISTED).joinToString("\n") { "Nozzle ${it.number}: ${nozzleVerdict(it)}" }
+            Text(if (more > 0) "$names\nand $more more" else names)
         }
-        ValueRow("Nozzles tested", summary.tested.toString())
+        val them = if (outside.size == 1) "it" else "them"
+        Text("Clean or replace $them, then test $them again.")
+        val colors = ButtonDefaults.outlinedButtonColors(contentColor = MaterialTheme.colorScheme.onErrorContainer)
+        OutlinedButton(
+            onClick = {
+                focus.clearFocus()
+                onTest(outside.first().number - 1)
+            },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp),
+            colors = colors,
+        ) {
+            Text("Test nozzle ${outside.first().number} again", fontWeight = FontWeight.Bold)
+        }
+    }
+}
+
+/** "6 of 24 entered" with a bar, and how the readings so far compare with the limit. */
+@Composable
+fun ProgressLine(form: JobForm, summary: NozzleSummary) {
+    val entered = form.enteredReadings()
+    val scheme = MaterialTheme.colorScheme
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(Modifier.fillMaxWidth(), Arrangement.spacedBy(12.dp)) {
+            Text("$entered of ${form.nozzleCount} entered", Modifier.weight(1f), fontWeight = FontWeight.Bold)
+            nozzleTally(summary)?.let {
+                Text(it, color = if (summary.outsideCount > 0) scheme.error else scheme.onSurfaceVariant)
+            }
+        }
+        LinearProgressIndicator(
+            progress = { entered.toFloat() / form.nozzleCount },
+            modifier = Modifier.fillMaxWidth().heightIn(min = 8.dp),
+            trackColor = scheme.outlineVariant,
+        )
+    }
+}
+
+/** Flow totals, for anyone checking the sums. */
+@Composable
+fun FlowCard(summary: NozzleSummary) {
+    if (summary.tested == 0) return
+    SectionCard("Flow") {
         ValueRow("Total of all nozzles", Format.num(summary.totalMlMin, 0), "ml/min")
-        if (summary.ratedMlMin == null) {
-            Text("Enter the nozzle size and pressure above to check these readings.")
-        } else {
-            RatedFlowRows(summary)
+        summary.ratedMlMin?.let { ValueRow("Rated flow per nozzle", Format.num(it, 0), "ml/min") }
+    }
+}
+
+/** A quiet tick for a good reading. Low and high ones get a coloured label, so they stand out. */
+@Composable
+fun ReadingVerdict(result: NozzleResult?, invalid: Boolean) {
+    val percent = Format.percent(result?.ratio)
+    val scheme = MaterialTheme.colorScheme
+    when (val status = result?.status ?: NozzleStatus.BLANK) {
+        NozzleStatus.BLANK -> if (invalid) Text("Not a number", color = scheme.error)
+        NozzleStatus.OK -> Row(
+            Modifier.clearAndSetSemantics { contentDescription = "$percent, within limit" },
+            Arrangement.spacedBy(8.dp),
+            Alignment.CenterVertically,
+        ) {
+            Text(percent, color = scheme.onSurfaceVariant)
+            Icon(Icons.Filled.Check, null, Modifier.size(20.dp), tint = scheme.primary)
+        }
+        NozzleStatus.LOW, NozzleStatus.HIGH -> {
+            val (background, textColor) = statusColors(status)
+            val word = if (status == NozzleStatus.LOW) "↓ Low" else "↑ High"
+            Text(
+                "$word $percent",
+                modifier = Modifier
+                    .background(background, RoundedCornerShape(8.dp))
+                    .padding(horizontal = 10.dp, vertical = 6.dp)
+                    .clearAndSetSemantics { contentDescription = "$percent, ${word.drop(2).lowercase()}" },
+                color = textColor,
+                fontWeight = FontWeight.Bold,
+            )
         }
     }
-}
-
-@Composable
-private fun RatedFlowRows(summary: NozzleSummary) {
-    val percent = summary.spec.limit.percent
-    ValueRow("Rated flow per nozzle", Format.num(summary.ratedMlMin, 0), "ml/min")
-    ValueRow("Upper limit (+$percent%)", Format.num(summary.upperLimit, 0), "ml/min")
-    ValueRow("Lower limit (-$percent%)", Format.num(summary.lowerLimit, 0), "ml/min")
-    Text(outsideNozzlesText(summary)?.let { "$it Clean or replace." } ?: "All tested nozzles are within limits.")
-}
-
-/** "2 nozzles are outside the ±5% limit.", or null when none are. */
-fun outsideNozzlesText(summary: NozzleSummary): String? {
-    val limit = "outside the ±${summary.spec.limit.percent}% limit."
-    return when (val count = summary.outsideCount) {
-        0 -> null
-        1 -> "1 nozzle is $limit"
-        else -> "$count nozzles are $limit"
-    }
-}
-
-/** Coloured percentage of rated flow next to a nozzle's reading, with Low or High so colour isn't the only clue. */
-@Composable
-fun StatusChip(number: Int, result: NozzleResult?) {
-    val status = result?.status ?: NozzleStatus.BLANK
-    val (background, textColor) = statusColors(status)
-    val percent = Format.percent(result?.ratio)
-    val word = statusWord(status)
-    Column(
-        modifier = Modifier
-            .widthIn(min = 72.dp)
-            .background(background, RoundedCornerShape(8.dp))
-            .padding(horizontal = 4.dp, vertical = if (word == null) 12.dp else 4.dp)
-            .clearAndSetSemantics { contentDescription = "Nozzle $number, " + spoken(result, percent) },
-        horizontalAlignment = Alignment.CenterHorizontally,
-    ) {
-        Text(percent.ifEmpty { "-" }, color = textColor, style = MaterialTheme.typography.titleMedium)
-        word?.let { Text(it, color = textColor, style = MaterialTheme.typography.labelLarge) }
-    }
-}
-
-private fun statusWord(status: NozzleStatus): String? = when (status) {
-    NozzleStatus.LOW -> "↓ Low"
-    NozzleStatus.HIGH -> "↑ High"
-    NozzleStatus.OK, NozzleStatus.BLANK -> null
-}
-
-private fun spoken(result: NozzleResult?, percent: String): String = when (result?.status) {
-    null, NozzleStatus.BLANK -> if (result?.reading == null) "no reading" else "not checked yet"
-    NozzleStatus.OK -> "$percent, within limits"
-    NozzleStatus.LOW -> "$percent, too low"
-    NozzleStatus.HIGH -> "$percent, too high"
 }

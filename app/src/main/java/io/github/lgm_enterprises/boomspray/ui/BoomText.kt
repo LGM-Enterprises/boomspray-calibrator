@@ -34,8 +34,8 @@ object BoomText {
 
     /** Warning for the Results tab, or null when there is nothing to fix. */
     fun dropletWarning(result: DropletResult?): String? = when (result?.status) {
-        DropletStatus.TOO_FINE -> "Droplets are too fine for the product label. See the Setup tab."
-        DropletStatus.RECHECK -> "Droplet size needs checking again. See the Setup tab."
+        DropletStatus.TOO_FINE -> "Droplets are too fine for the product label"
+        DropletStatus.RECHECK -> "Droplet size needs checking again"
         else -> null
     }
 }

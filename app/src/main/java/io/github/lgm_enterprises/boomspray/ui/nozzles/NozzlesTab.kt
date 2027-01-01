@@ -1,115 +1,66 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
-import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
-import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
-import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
-import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
-import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
-
-/** Callbacks for the Nozzles tab. [onFocusHandled] clears a "jump to next nozzle" request. */
-data class NozzleActions(
-    val onCountChange: (Int) -> Unit,
-    val onSpecChange: (NozzleSpecForm) -> Unit,
-    val onReadingChange: (Int, String) -> Unit,
-    val onFocusHandled: () -> Unit,
-)
 
 /**
- * Tab 1: nozzle count, size and pressure, readings and the rated flow check, with the timer pinned at the bottom.
- * A plain scrolling Column (not LazyColumn) so the keyboard's Next key can reach every nozzle box.
- * When [focusNext] is true, the first nozzle without a reading gets the cursor.
+ * Tab 1: nozzle details, readings and the rated flow check, with the main button pinned at the bottom.
+ * The countdown covers the whole tab while it runs.
  */
 @Composable
 fun NozzlesTab(
     form: JobForm,
-    summary: NozzleSummary?,
+    summary: NozzleSummary,
     timer: TimerState,
-    focusNext: Boolean,
+    state: NozzleTabState,
     actions: NozzleActions,
     modifier: Modifier = Modifier,
 ) {
-    val next = form.firstBlankReading()
     val requesters = remember(form.nozzleCount) { List(form.nozzleCount) { FocusRequester() } }
-    LaunchedEffect(focusNext) {
-        if (!focusNext) return@LaunchedEffect
-        next?.let { requesters.getOrNull(it)?.requestFocus() }
+    // The box being typed in, if any.
+    var focused by remember(form.id) { mutableStateOf<Int?>(null) }
+    LaunchedEffect(state.focusOn) {
+        val index = state.focusOn ?: return@LaunchedEffect
+        requesters.getOrNull(index)?.requestFocus()
         actions.onFocusHandled()
     }
-    Column(modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            NozzleCountRow(form.nozzleCount, actions.onCountChange)
-            NozzleSpecFields(form.nozzleSpec, actions.onSpecChange, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
-            repeat(form.nozzleCount) { i ->
-                NozzleRow(
-                    number = i + 1,
-                    text = form.reading(i),
-                    result = summary?.nozzles?.getOrNull(i),
-                    enabled = form.isReadingUnlocked(i),
-                    help = lockedHelp(form, i),
-                    last = i == form.nozzleCount - 1,
-                    modifier = Modifier.focusRequester(requesters[i]),
-                    onChange = { actions.onReadingChange(i, it) },
-                )
+    val next = form.firstBlankReading()
+    val typing = focused?.takeIf { it < form.nozzleCount }
+    // The page stays in place under the countdown, but screen readers only see the countdown.
+    val hidden = if (timer.running) Modifier.clearAndSetSemantics {} else Modifier
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().then(hidden)) {
+            Column(
+                modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp),
+            ) {
+                NozzleSetupCard(form, summary, state.voiceOn, startedReading = typing != null, actions)
+                // Not while typing: the card would push the box down, and half a number always looks low.
+                if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
+                ProgressLine(form, summary)
+                ReadingList(form, summary, typing ?: next, requesters, actions) { focused = it }
+                FlowCard(summary)
             }
-            SummaryCard(summary)
+            NozzleBar(typing, next, actions)
         }
-        TimerBar(timer, next?.plus(1), summary?.let(::outsideNozzlesText), Modifier.tutorialTarget(TutorialTarget.TIMER))
-    }
-}
-
-/** Says why the first greyed-out box can't be typed in yet. */
-private fun lockedHelp(form: JobForm, index: Int): String? {
-    val firstLocked = !form.isReadingUnlocked(index) && form.isReadingUnlocked(index - 1)
-    return if (firstLocked) "Enter nozzle $index first" else null
-}
-
-@Composable
-private fun NozzleRow(
-    number: Int,
-    text: String,
-    result: NozzleResult?,
-    enabled: Boolean,
-    help: String?,
-    last: Boolean,
-    modifier: Modifier,
-    onChange: (String) -> Unit,
-) {
-    val invalid = text.isNotBlank() && parseNonNegative(text) == null
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        NumberField(
-            value = text,
-            onValueChange = onChange,
-            label = "Nozzle $number",
-            modifier = modifier.weight(1f),
-            unit = "ml",
-            error = if (invalid) "Enter a number of ml" else null,
-            help = help,
-            enabled = enabled,
-            imeAction = if (last) ImeAction.Done else ImeAction.Next,
-        )
-        StatusChip(number, result)
+        if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
     }
 }

@@ -32,5 +32,12 @@ class FormatTest {
     }
 
     @Test
+    fun waterIsRoundedToTheLitreExceptInSmallTanks() {
+        assertEquals("2,953 L", Format.water(2952.99))
+        assertEquals("14.7 L", Format.water(14.72))
+        assertEquals("-", Format.water(null))
+    }
+
+    @Test
     fun missingHerbicideIsADash() = assertEquals("-", Format.herbicide(null))
 }

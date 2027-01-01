@@ -16,13 +16,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.AdditiveForm
+import io.github.lgm_enterprises.boomspray.ui.common.FoldSection
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
-import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
 
 /** Callbacks for editing the additives list. */
@@ -35,7 +35,8 @@ data class AdditiveActions(
 
 @Composable
 fun AdditivesEditor(additives: List<AdditiveForm>, actions: AdditiveActions) {
-    SectionCard("Additives (dose per 100 L of spray)") {
+    FoldSection("Additives", SetupSummaries.additives(additives)) {
+        Text("Dose per 100 L of spray")
         if (additives.isEmpty()) Text("No additives. Tap Add additive to include a dye or wetting agent.")
         additives.forEachIndexed { i, additive -> AdditiveRow(i, additive, actions) }
         TextButton(onClick = actions.onAdd) {
@@ -45,12 +46,10 @@ fun AdditivesEditor(additives: List<AdditiveForm>, actions: AdditiveActions) {
     }
 }
 
-/** Above this text size the name no longer fits beside the dose, so the dose moves to its own line. */
-private const val STACK_FONT_SCALE = 1.3f
-
 @Composable
 private fun AdditiveRow(index: Int, additive: AdditiveForm, actions: AdditiveActions) {
-    val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
+    // At large text sizes the name no longer fits beside the dose, so the dose moves to its own line.
+    val stacked = isLargeText()
     Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NameField(additive.name, Modifier.weight(1.2f)) { actions.onNameChange(index, it) }

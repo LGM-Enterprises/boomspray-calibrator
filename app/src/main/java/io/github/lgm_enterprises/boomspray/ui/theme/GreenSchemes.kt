@@ -5,11 +5,11 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.ui.graphics.Color
 
 /**
- * Colours for Android 10 and 11, which have no wallpaper colours.
- * Generated from the icon's green (#2E7D32) with Google's Material colour tool, so every role matches.
+ * The app's colours, generated from the icon's green (#2E7D32) with Google's Material colour tool.
+ * The light primary is a darker step of the same green, and the error colours are stronger, for use in sunlight.
  */
 val LightColors = lightColorScheme(
-    primary = Color(0xFF3C6939),
+    primary = Color(0xFF245024),
     onPrimary = Color(0xFFFFFFFF),
     primaryContainer = Color(0xFFBCF0B4),
     onPrimaryContainer = Color(0xFF245024),
@@ -22,6 +22,10 @@ val LightColors = lightColorScheme(
     onTertiary = Color(0xFFFFFFFF),
     tertiaryContainer = Color(0xFFBCEBF0),
     onTertiaryContainer = Color(0xFF1F4D52),
+    error = Color(0xFFB3261E),
+    onError = Color(0xFFFFFFFF),
+    errorContainer = Color(0xFFFFDAD6),
+    onErrorContainer = Color(0xFF410002),
     background = Color(0xFFF7FBF1),
     onBackground = Color(0xFF191D17),
     surface = Color(0xFFF7FBF1),
@@ -56,6 +60,10 @@ val DarkColors = darkColorScheme(
     onTertiary = Color(0xFF00363B),
     tertiaryContainer = Color(0xFF1F4D52),
     onTertiaryContainer = Color(0xFFBCEBF0),
+    error = Color(0xFFFFB4AB),
+    onError = Color(0xFF690005),
+    errorContainer = Color(0xFF5C1A17),
+    onErrorContainer = Color(0xFFFFDAD6),
     background = Color(0xFF10140F),
     onBackground = Color(0xFFE0E4DB),
     surface = Color(0xFF10140F),

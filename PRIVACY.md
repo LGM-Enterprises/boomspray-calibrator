@@ -1,6 +1,6 @@
 # Privacy Policy: Boomspray Calibrator
 
-Last updated: 23 December 2026
+Last updated: 1 January 2027
 
 Boomspray Calibrator ("the app") is published by LGM Enterprises. This policy explains what the app does with your information.
 
@@ -19,6 +19,10 @@ You can delete a job at any time from the saved jobs list. Uninstalling the app 
 ## Sharing
 
 When you tap Share, the app passes a text summary of the current job to the app you pick (for example email or messages). What happens next is governed by that app's privacy policy.
+
+## Spoken prompts
+
+During the nozzle test the app can speak prompts, such as the nozzle number and the reading you typed. It passes that text to your phone's own text-to-speech service. You can turn spoken prompts off on the Nozzles screen.
 
 ## Permissions
 

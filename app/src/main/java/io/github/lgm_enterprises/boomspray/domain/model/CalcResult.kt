@@ -22,7 +22,11 @@ data class NozzleSummary(
     val nozzles: List<NozzleResult>,
 ) {
     /** How many tested nozzles are too low or too high. */
-    val outsideCount: Int get() = nozzles.count { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
+    val outsideCount: Int get() = outside.size
+
+    /** Tested nozzles that are too low or too high, in order. */
+    val outside: List<NozzleResult>
+        get() = nozzles.filter { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
 }
 
 /** Tank plan for the whole paddock. Spray volumes include the herbicide. */
@@ -56,6 +60,8 @@ data class CalcResult(
     val boomHeight: BoomHeightResult? = null,
     /** Null unless the droplet check is turned on. */
     val droplets: DropletResult? = null,
+    /** Known as soon as there are readings, a width and a speed, before the rest of the plan. */
+    val sprayRateLHa: Double? = null,
 ) {
     /** Additives with a dose. One with no name is called "Additive 2" (its place in the list), never left out. */
     val dosedAdditives: List<AdditiveAmounts>

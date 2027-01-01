@@ -1,7 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
-import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
 import io.github.lgm_enterprises.boomspray.ui.BoomText
@@ -34,7 +33,7 @@ object ShareFormatter {
         appendLine("Rated flow: ${Format.num(s.ratedMlMin, 0)} ml/min ($spec)")
         appendLine("Limits: ${Format.num(s.lowerLimit, 0)} to ${Format.num(s.upperLimit, 0)} ml/min")
         val percent = s.spec.limit.percent
-        val outside = s.nozzles.filter { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
+        val outside = s.outside
         if (outside.isEmpty()) {
             appendLine("All tested nozzles within +/-$percent% of rated flow.")
         } else {
@@ -64,17 +63,17 @@ object ShareFormatter {
             appendLine("WARNING: chemical rate is higher than the spray rate, so no mix is possible.")
             return
         }
-        appendLine("Total water: ${Format.num(plan.totalWaterL, 1)} L. Total herbicide: ${Format.herbicide(plan.totalHerbicideL)}")
+        appendLine("Total water: ${Format.water(plan.totalWaterL)}. Total herbicide: ${Format.herbicide(plan.totalHerbicideL)}")
         if (plan.fullTanks > 0) {
             appendLine()
             appendLine("Each full tank (x${plan.fullTanks}):")
-            appendLine("  Water ${Format.num(plan.waterPerTankL, 1)} L, herbicide ${Format.herbicide(plan.herbicidePerTankL)}")
+            appendLine("  Water ${Format.water(plan.waterPerTankL)}, herbicide ${Format.herbicide(plan.herbicidePerTankL)}")
             additives.forEach { appendLine("  ${it.name} ${Format.num(it.perFullTankMl, 0)} ml") }
         }
         if (plan.finalTankL > 0) {
             appendLine()
             appendLine("Final part tank:")
-            appendLine("  Water ${Format.num(plan.finalWaterL, 1)} L, herbicide ${Format.herbicide(plan.finalHerbicideL)}")
+            appendLine("  Water ${Format.water(plan.finalWaterL)}, herbicide ${Format.herbicide(plan.finalHerbicideL)}")
             additives.forEach { appendLine("  ${it.name} ${Format.num(it.finalTankMl, 0)} ml") }
         }
     }

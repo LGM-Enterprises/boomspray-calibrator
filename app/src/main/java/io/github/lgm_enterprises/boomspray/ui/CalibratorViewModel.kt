@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.lgm_enterprises.boomspray.BoomsprayApp
 import io.github.lgm_enterprises.boomspray.data.JobRepository
 import io.github.lgm_enterprises.boomspray.data.TutorialPrefs
+import io.github.lgm_enterprises.boomspray.data.VoicePrefs
 import io.github.lgm_enterprises.boomspray.domain.Calculator
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
@@ -34,6 +35,7 @@ class CalibratorViewModel(
     private val repo: JobRepository,
     private val calculator: Calculator,
     private val tutorialPrefs: TutorialPrefs,
+    private val voicePrefs: VoicePrefs,
 ) : ViewModel() {
 
     /** Compose state rather than a flow, so a text box sees each key press before the next one arrives. */
@@ -49,6 +51,10 @@ class CalibratorViewModel(
     private val _tutorialStep = MutableStateFlow<Int?>(null)
     val tutorialStep: StateFlow<Int?> = _tutorialStep.asStateFlow()
 
+    /** Whether the app speaks prompts during the nozzle test. */
+    var voiceOn by mutableStateOf(voicePrefs.on)
+        private set
+
     private val saveLock = Mutex()
     private val demo = DemoJobs(repo, tutorialPrefs)
 
@@ -58,6 +64,11 @@ class CalibratorViewModel(
             open(repo.latest() ?: createJob())
             if (!tutorialPrefs.seen) _tutorialStep.value = 0
         }
+    }
+
+    fun changeVoice(on: Boolean) {
+        voiceOn = on
+        voicePrefs.on = on
     }
 
     fun setNozzleCount(count: Int) = update {
@@ -160,7 +171,7 @@ class CalibratorViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BoomsprayApp
-                CalibratorViewModel(app.jobRepository, app.calculator, app.tutorialPrefs)
+                CalibratorViewModel(app.jobRepository, app.calculator, app.tutorialPrefs, app.voicePrefs)
             }
         }
     }

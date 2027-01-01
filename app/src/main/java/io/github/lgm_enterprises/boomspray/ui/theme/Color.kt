@@ -6,8 +6,16 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.graphics.Color
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 
-/** Fill behind the white tick on a completed step tab. */
-val DoneGreen = Color(0xFF2E7D32)
+/** Full-screen countdown: the same dark green in light and dark mode, for the best contrast outdoors. */
+val CountdownGreen = Color(0xFF245024)
+val CountdownTrack = Color(0xFF5C805B)
+
+/** Cards stand out from the page by being white, or a step lighter in dark mode. */
+@Composable
+fun cardColor(): Color {
+    val scheme = MaterialTheme.colorScheme
+    return if (isSystemInDarkTheme()) scheme.surfaceContainer else scheme.surfaceContainerLowest
+}
 
 /** Background and text colours for a nozzle's status. */
 @Composable

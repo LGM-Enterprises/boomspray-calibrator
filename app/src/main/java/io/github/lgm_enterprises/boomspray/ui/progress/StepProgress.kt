@@ -9,16 +9,16 @@ import io.github.lgm_enterprises.boomspray.ui.parsePositive
 /** The three steps of a calibration, in order. */
 enum class Step { NOZZLES, SETUP, RESULTS }
 
-/** Indicator shown under a step's tab name. */
-enum class StepMark { NONE, DONE, WARNING }
+/** Indicator shown with a step's tab name. LOCKED steps can't be opened yet. */
+enum class StepMark { NONE, DONE, WARNING, LOCKED }
 
 data class StepState(val step: Step, val mark: StepMark)
 
 /**
- * Rules for which steps are shown and how they are marked.
+ * Rules for which steps can be opened and how they are marked.
  * Nozzles is only ticked once the readings have been checked against a nozzle size and pressure.
  * A nozzle outside its limit puts a warning on both Nozzles and Results.
- * Setup appears once every nozzle has a reading; Results appears once Setup is complete too.
+ * Setup opens once every nozzle has a reading; Results opens once Setup is complete too.
  */
 object StepProgress {
 
@@ -29,7 +29,13 @@ object StepProgress {
 
     fun setupComplete(form: JobForm): Boolean = missingSetupFields(form).isEmpty()
 
-    /** The steps to show as tabs, each with its indicator. Nozzles is always shown. */
+    /** Every step for the tab bar, with the ones that can't be opened yet marked as locked. */
+    fun allSteps(form: JobForm, result: CalcResult?): List<StepState> {
+        val open = visibleSteps(form, result)
+        return Step.entries.map { step -> open.firstOrNull { it.step == step } ?: StepState(step, StepMark.LOCKED) }
+    }
+
+    /** The steps that can be opened, each with its indicator. Nozzles is always open. */
     fun visibleSteps(form: JobForm, result: CalcResult?): List<StepState> {
         val nozzlesDone = nozzlesComplete(form)
         val setupDone = setupComplete(form)

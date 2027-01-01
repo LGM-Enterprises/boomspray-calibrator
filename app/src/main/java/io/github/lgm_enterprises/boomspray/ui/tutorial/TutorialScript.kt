@@ -54,25 +54,25 @@ object TutorialScript {
             TutorialTarget.NOZZLE_SPEC,
         ) { animate -> pause(animate); setNozzleSpec(SPEC) },
         TutorialStep(
-            "Hold a jug under a nozzle and tap Start. After 1 minute it beeps, vibrates and moves " +
-                "to the next nozzle. Type in what you caught.",
+            "Tap here, then hold a jug under the nozzle. After 1 minute it beeps and vibrates, and you " +
+                "type in what you caught. Spoken prompts tell you when to start and stop.",
             BubblePlacement.ABOVE_TARGET,
             TutorialTarget.TIMER,
         ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },
         TutorialStep(
-            "Each reading is compared with the rated flow for that size and pressure. Green is within " +
+            "Each reading is compared with the rated flow for that size and pressure. A tick means within " +
                 "${SPEC.limit.percent}%. Red or amber means clean or replace that nozzle.",
             BubblePlacement.BOTTOM,
         ) { animate -> fillReadings(animate) },
         TutorialStep(
             "Nozzle 2 is outside the ${SPEC.limit.percent}% limit, so Nozzles shows a warning. " +
-                "With every nozzle filled in, the Setup tab appears.",
+                "With every nozzle filled in, Setup is unlocked.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.TABS,
         ),
         TutorialStep(
-            "Fill in your sprayer and paddock details. Further down are boom height, an optional droplet size " +
-                "check, and additives per 100 L.",
+            "Fill in your sprayer and paddock details. Further down, tap Additives, Boom height or Droplet size " +
+                "to open them.",
             BubblePlacement.BOTTOM,
         ) { animate -> showStep(Step.SETUP); fillSetup(animate) },
         TutorialStep(

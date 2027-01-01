@@ -21,12 +21,12 @@ import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.common.CheckboxRow
-import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.FoldSection
 
 /** Optional check of the nozzle's droplet size against the product label. The tickbox unlocks the choices. */
 @Composable
-fun DropletCard(droplets: DropletSpec, nozzles: NozzleSpec, result: DropletResult?, onChange: (DropletSpec) -> Unit) {
-    SectionCard("Droplet size (optional)") {
+fun DropletSection(droplets: DropletSpec, nozzles: NozzleSpec, result: DropletResult?, onChange: (DropletSpec) -> Unit) {
+    FoldSection("Droplet size", SetupSummaries.droplets(result)) {
         CheckboxRow("Check droplet size", droplets.enabled) { onChange(droplets.copy(enabled = it)) }
         DropletPicker("From the nozzle maker's chart", droplets.nozzle, droplets.enabled) {
             onChange(droplets.withNozzle(it, nozzles))

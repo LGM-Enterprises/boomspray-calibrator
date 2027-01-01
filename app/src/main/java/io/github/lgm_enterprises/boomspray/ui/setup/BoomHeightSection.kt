@@ -12,13 +12,13 @@ import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.common.CheckboxRow
-import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.FoldSection
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
 
 /** Fan angle and PWM choices, with the boom height they give. */
 @Composable
-fun BoomHeightCard(spec: BoomSpec, result: BoomHeightResult?, onChange: (BoomSpec) -> Unit) {
-    SectionCard("Boom height") {
+fun BoomHeightSection(spec: BoomSpec, result: BoomHeightResult?, onChange: (BoomSpec) -> Unit) {
+    FoldSection("Boom height", SetupSummaries.boomHeight(spec, result)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             Text("Fan angle")
             FanAngle.entries.forEach { angle ->
@@ -38,9 +38,8 @@ fun BoomHeightCard(spec: BoomSpec, result: BoomHeightResult?, onChange: (BoomSpe
     }
 }
 
-/** The heights themselves, also shown on the Results tab. */
 @Composable
-fun BoomHeightRows(result: BoomHeightResult) {
+private fun BoomHeightRows(result: BoomHeightResult) {
     ValueRow("Nozzle spacing (width ÷ nozzles)", BoomText.cm(result.spacingM))
     ValueRow("Calculated minimum above target", BoomText.cm(result.minimumM))
     result.publishedM?.let { ValueRow(BoomText.publishedLabel(result), BoomText.cm(it)) }

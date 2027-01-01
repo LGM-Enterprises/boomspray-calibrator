@@ -30,6 +30,9 @@ data class JobForm(
     fun firstBlankReading(): Int? =
         (0 until nozzleCount).firstOrNull { parseNonNegative(reading(it)) == null }
 
+    /** How many of the nozzles in use have a valid reading. */
+    fun enteredReadings(): Int = (0 until nozzleCount).count { parseNonNegative(reading(it)) != null }
+
     /**
      * A nozzle box can be typed in when it is the first, already has text,
      * or the box before it has text. Clearing a box only locks later boxes that are empty.

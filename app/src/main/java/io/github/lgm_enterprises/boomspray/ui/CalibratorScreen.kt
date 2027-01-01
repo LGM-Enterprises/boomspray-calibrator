@@ -26,16 +26,11 @@ import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobsSheet
-import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleActions
-import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzlesTab
-import io.github.lgm_enterprises.boomspray.ui.nozzles.TimerState
-import io.github.lgm_enterprises.boomspray.ui.nozzles.rememberTimerState
+import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleTest
+import io.github.lgm_enterprises.boomspray.ui.nozzles.rememberNozzleTest
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import io.github.lgm_enterprises.boomspray.ui.progress.StepProgress
-import io.github.lgm_enterprises.boomspray.ui.results.ResultsTab
-import io.github.lgm_enterprises.boomspray.ui.setup.AdditiveActions
-import io.github.lgm_enterprises.boomspray.ui.setup.SetupActions
-import io.github.lgm_enterprises.boomspray.ui.setup.SetupTab
+import io.github.lgm_enterprises.boomspray.ui.progress.lockedText
 import io.github.lgm_enterprises.boomspray.ui.tutorial.LocalTutorialTargets
 import io.github.lgm_enterprises.boomspray.ui.tutorial.ScreenTutorialHost
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialLayer
@@ -49,59 +44,39 @@ import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 fun CalibratorScreen(vm: CalibratorViewModel) {
     val tutorialStep by vm.tutorialStep.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Step.NOZZLES) }
-    var focusNext by rememberSaveable { mutableStateOf(false) }
-    // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
-    val timer = rememberTimerState { if (vm.tutorialStep.value == null) focusNext = true }
+    val test = rememberNozzleTest(vm)
     val targets = remember { TutorialTargets() }
     val focus = LocalFocusManager.current
     // Close the keyboard when the tutorial starts, so it doesn't cover the bubbles.
     LaunchedEffect(tutorialStep != null) { if (tutorialStep != null) focus.clearFocus() }
 
     val current = vm.form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
-    ResetTimerOnJobChange(timer, current.id)
-    val host = remember(vm, timer) { ScreenTutorialHost(vm, timer) { tab = it } }
+    ResetTimerOnJobChange(test, current.id)
+    val host = remember(vm, test.timer) { ScreenTutorialHost(vm, test.timer) { tab = it } }
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
-    val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setNozzleSpec, vm::setReading) { focusNext = false }
-    val screen = ScreenState(current, vm.result, tab, swipeEnabled)
+    val screen = ScreenState(current, vm.result ?: return, tab, swipeEnabled)
 
     CompositionLocalProvider(LocalTutorialTargets provides targets) {
         Box(Modifier.fillMaxSize()) {
-            MainScaffold(vm, screen, { tab = it }, TimerBinding(timer, focusNext, nozzleActions))
+            MainScaffold(vm, screen, { tab = it }, test)
             tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
         }
     }
 }
 
 /** What the main scaffold shows: the open job, its results, the chosen tab and whether swiping works. */
-private data class ScreenState(val form: JobForm, val result: CalcResult?, val tab: Step, val swipeEnabled: Boolean)
+private data class ScreenState(val form: JobForm, val result: CalcResult, val tab: Step, val swipeEnabled: Boolean)
 
 /** Top bar, step names, swipeable pages, and the saved jobs sheet and About dialog. */
 @Composable
-private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (Step) -> Unit, timer: TimerBinding) {
+private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (Step) -> Unit, test: NozzleTest) {
     var showJobs by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
-    val steps = StepProgress.visibleSteps(screen.form, screen.result)
-    val visible = steps.map { it.step }
-    // If the open tab has just been hidden, fall back to the last tab still shown.
-    val shown = screen.tab.takeIf { it in visible } ?: visible.last()
-    LaunchedEffect(shown) { onTab(shown) }
-    val pager = rememberStepPagerState(visible, shown, onTab)
-    val focus = LocalFocusManager.current
-    val onTapTab = { step: Step ->
-        focus.clearFocus()
-        onTab(step)
-    }
-
     Scaffold(
         topBar = { ScreenTopBar(screen, onJobs = { showJobs = true }, onAbout = { showAbout = true }) },
     ) { inner ->
-        Column(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) {
-            val position = { pager.currentPage + pager.currentPageOffsetFraction }
-            StepTabBar(steps, position, onTapTab, Modifier.tutorialTarget(TutorialTarget.TABS))
-            StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
-                TabContent(it, screen.form, screen.result, vm, timer)
-            }
-        }
+        val page = Modifier.padding(inner).consumeWindowInsets(inner).imePadding()
+        StepArea(vm, screen, onTab, test, page)
     }
     if (showJobs) {
         val actions = JobActions(vm::openJob, vm::newJob, vm::renameJob, vm::deleteJob)
@@ -110,39 +85,56 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
     if (showAbout) AboutDialog(onShowTutorial = vm::startTutorial) { showAbout = false }
 }
 
+/** Step names with the swipeable pages under them. */
+@Composable
+private fun StepArea(
+    vm: CalibratorViewModel,
+    screen: ScreenState,
+    onTab: (Step) -> Unit,
+    test: NozzleTest,
+    modifier: Modifier,
+) {
+    val visible = StepProgress.visibleSteps(screen.form, screen.result).map { it.step }
+    // If the open tab has just been hidden, fall back to the last tab still shown.
+    val shown = screen.tab.takeIf { it in visible } ?: visible.last()
+    LaunchedEffect(shown) { onTab(shown) }
+    val pager = rememberStepPagerState(visible, shown, onTab)
+    val focus = LocalFocusManager.current
+    // The locked step last tapped, to say why it is locked.
+    var asked by remember { mutableStateOf<Step?>(null) }
+    val open = { step: Step ->
+        focus.clearFocus()
+        asked = step.takeIf { it !in visible }
+        if (step in visible) onTab(step)
+    }
+    val steps = StepProgress.allSteps(screen.form, screen.result)
+    val position = { pager.currentPage + pager.currentPageOffsetFraction }
+
+    Column(modifier) {
+        StepTabBar(steps, position, open, Modifier.tutorialTarget(TutorialTarget.TABS))
+        LockedNote(asked?.let { lockedText(it, screen.form) }) { asked = null }
+        StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
+            TabContent(it, screen.form, screen.result, StepPageState(vm, test, open))
+        }
+    }
+}
+
 @Composable
 private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () -> Unit) {
     val context = LocalContext.current
-    val canShare = screen.result?.nozzles?.totalMlMin != null
+    val canShare = screen.result.nozzles.totalMlMin != null
     val onShare = { shareResults(context, screen.form.name, screen.result) }
     TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }
 
 /** Resets the timer when a different job is opened (not on rotation, when the id is unchanged). */
 @Composable
-private fun ResetTimerOnJobChange(timer: TimerState, jobId: Long) {
+private fun ResetTimerOnJobChange(test: NozzleTest, jobId: Long) {
     var timerJobId by rememberSaveable { mutableLongStateOf(jobId) }
     LaunchedEffect(jobId) {
         if (timerJobId != jobId) {
             timerJobId = jobId
-            timer.stop()
+            test.stop()
         }
-    }
-}
-
-/** What the Nozzles tab needs from the screen: the shared timer and the "jump to next nozzle" request. */
-private data class TimerBinding(val timer: TimerState, val focusNext: Boolean, val actions: NozzleActions)
-
-@Composable
-private fun TabContent(step: Step, form: JobForm, result: CalcResult?, vm: CalibratorViewModel, timer: TimerBinding) {
-    when (step) {
-        Step.NOZZLES -> NozzlesTab(form, result?.nozzles, timer.timer, timer.focusNext, timer.actions)
-        Step.SETUP -> SetupTab(
-            form = form,
-            result = result,
-            actions = SetupActions(vm::setSetup, vm::setBoom, vm::setDroplets),
-            additives = AdditiveActions(vm::addAdditive, vm::setAdditiveName, vm::setAdditiveMl, vm::removeAdditive),
-        )
-        Step.RESULTS -> ResultsTab(result)
     }
 }

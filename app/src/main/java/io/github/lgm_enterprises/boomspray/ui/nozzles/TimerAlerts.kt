@@ -10,20 +10,24 @@ import android.os.VibrationEffect
 import android.os.Vibrator
 import android.os.VibratorManager
 
-/** Sound and vibration when the collection timer ends. */
+/** Sounds and vibration for the collection timer. */
 object TimerAlerts {
     private const val BEEP_MS = 1500
+    private const val START_BEEP_MS = 400
 
     fun finished(context: Context) {
-        beep()
+        beep(BEEP_MS)
         vibrate(context)
     }
 
-    private fun beep() {
+    /** Short beep: put the jug under the nozzle now. */
+    fun started() = beep(START_BEEP_MS)
+
+    private fun beep(durationMs: Int) {
         val tone = runCatching { ToneGenerator(AudioManager.STREAM_ALARM, ToneGenerator.MAX_VOLUME) }
             .getOrNull() ?: return
-        tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, BEEP_MS)
-        Handler(Looper.getMainLooper()).postDelayed({ tone.release() }, BEEP_MS + 200L)
+        tone.startTone(ToneGenerator.TONE_CDMA_ALERT_CALL_GUARD, durationMs)
+        Handler(Looper.getMainLooper()).postDelayed({ tone.release() }, durationMs + 200L)
     }
 
     private fun vibrate(context: Context) {
