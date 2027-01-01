@@ -81,7 +81,7 @@ object TutorialScript {
             BubblePlacement.BOTTOM,
         ) { showStep(Step.RESULTS) },
         TutorialStep(
-            "Swipe left or right to move between tabs. Try it now.",
+            "Swipe left or right to move between tabs. Try it now. After the tour you can also tap the tab names.",
             BubblePlacement.BOTTOM,
             TutorialTarget.PAGE,
             allowSwipe = true,
