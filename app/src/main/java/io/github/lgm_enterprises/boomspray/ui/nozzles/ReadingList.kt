@@ -35,7 +35,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
-import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
+import io.github.lgm_enterprises.boomspray.ui.common.TitledCard
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.common.leaveOnDone
 import io.github.lgm_enterprises.boomspray.ui.common.numberKeyboard
@@ -68,7 +68,7 @@ fun ReadingList(
     focus: ReadingFocus,
     actions: NozzleActions,
 ) {
-    PlainCard(Modifier.tutorialTarget(TutorialTarget.READINGS)) {
+    TitledCard("Calibration", Modifier.tutorialTarget(TutorialTarget.READINGS)) {
         repeat(form.nozzleCount) { i ->
             if (i > 0) HorizontalDivider()
             val row = ReadingRowState(

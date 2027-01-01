@@ -25,10 +25,12 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.common.MainButton
-import io.github.lgm_enterprises.boomspray.ui.common.PlainCard
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.TitledCard
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
+
+private const val TITLE = "Your nozzles"
 
 /** Nozzle count, size, pressure and limit. Done folds them to one line and shows the nozzle tests. */
 @Composable
@@ -40,7 +42,7 @@ fun NozzleSetupCard(form: JobForm, summary: NozzleSummary, state: NozzleTabState
         actions.onSetupOpen(open)
     }
     if (state.setupOpen) NozzleSetupFields(form, actions) { setOpen(false) }
-    else PlainCard { NozzleSetupLine(form, summary) { setOpen(true) } }
+    else TitledCard(TITLE) { NozzleSetupLine(form, summary) { setOpen(true) } }
 }
 
 /** The whole summary opens the nozzle details when tapped. */
@@ -50,7 +52,7 @@ private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () ->
         modifier = Modifier
             .fillMaxWidth()
             .clickable(onClickLabel = "change your nozzles", role = Role.Button, onClick = onOpen)
-            .padding(16.dp),
+            .padding(start = 16.dp, end = 16.dp, top = 8.dp, bottom = 16.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
@@ -86,7 +88,7 @@ private fun SetupTitle(title: String, size: NozzleSize?) {
 
 @Composable
 private fun NozzleSetupFields(form: JobForm, actions: NozzleActions, onDone: () -> Unit) {
-    SectionCard("Your nozzles") {
+    SectionCard(TITLE) {
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
             NozzleCountRow(form.nozzleCount, actions.onCountChange)
             NozzleSpecFields(form.nozzleSpec, actions, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
