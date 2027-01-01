@@ -35,8 +35,6 @@ import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.PathFillType
 import androidx.compose.ui.graphics.drawscope.DrawScope
 import androidx.compose.ui.graphics.drawscope.Stroke
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.layout.boundsInParent
 import androidx.compose.ui.layout.onGloballyPositioned
@@ -44,6 +42,7 @@ import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.Constraints
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.common.blockTouches
 import kotlin.math.roundToInt
 
 private val SCRIM = Color.Black.copy(alpha = 0.5f)
@@ -160,11 +159,4 @@ private fun DrawScope.drawPointer(arrow: PointerArrow) {
     }
     drawLine(Color.White, Offset(arrow.x, arrow.from), Offset(arrow.x, arrow.tip + back), strokeWidth = 4.dp.toPx())
     drawPath(path, Color.White)
-}
-
-/** Swallows every touch on this element so nothing underneath reacts. */
-private fun Modifier.blockTouches(): Modifier = pointerInput(Unit) {
-    awaitPointerEventScope {
-        while (true) awaitPointerEvent(PointerEventPass.Initial).changes.forEach { it.consume() }
-    }
 }

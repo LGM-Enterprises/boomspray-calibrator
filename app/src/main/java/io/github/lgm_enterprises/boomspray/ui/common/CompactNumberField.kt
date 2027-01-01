@@ -30,7 +30,8 @@ private val SPACE_ABOVE_TEXT = 12.dp
 @Composable
 fun compactHeight(): Dp {
     val line = with(LocalDensity.current) { MaterialTheme.typography.bodyLarge.lineHeight.toDp() }
-    return maxOf(MIN_HEIGHT, line + SPACE_ABOVE_TEXT * 2)
+    // With very large text, the half of the label inside the box needs more space above the number.
+    return maxOf(MIN_HEIGHT, maxOf(SPACE_ABOVE_TEXT, labelOverhang()) + line + SPACE_ABOVE_TEXT)
 }
 
 /** The space above a text box's border, which is half the height of the label in it. */
