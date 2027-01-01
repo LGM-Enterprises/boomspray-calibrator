@@ -4,9 +4,6 @@ import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.padding
-import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
@@ -17,6 +14,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
+import io.github.lgm_enterprises.boomspray.ui.common.HelpText
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
@@ -77,16 +75,6 @@ private fun FieldGroup(fields: List<FieldInfo>, form: JobForm, onChange: (SetupF
         }
         fields.firstOrNull { it.field == focused }?.let { HelpText(it.help) }
     }
-}
-
-@Composable
-private fun HelpText(text: String) {
-    Text(
-        text,
-        modifier = Modifier.padding(horizontal = 4.dp),
-        style = MaterialTheme.typography.bodyMedium,
-        color = MaterialTheme.colorScheme.onSurfaceVariant,
-    )
 }
 
 @Composable
