@@ -1,7 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
 /** Part of the screen a tutorial bubble points at. */
-enum class TutorialTarget { NONE, NOZZLE_COUNT, TIMER, TABS, PAGE, TOP_ACTIONS }
+enum class TutorialTarget { NONE, NOZZLE_COUNT, NOZZLE_SPEC, TIMER, TABS, PAGE, TOP_ACTIONS }
 
 /** Where the speech bubble sits. */
 enum class BubblePlacement { CENTER, BOTTOM, BELOW_TARGET, ABOVE_TARGET }

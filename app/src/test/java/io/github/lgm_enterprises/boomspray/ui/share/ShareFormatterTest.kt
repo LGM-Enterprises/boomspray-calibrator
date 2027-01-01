@@ -2,6 +2,8 @@ package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.SprayCalculator
 import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
 import org.junit.Assert.assertTrue
 import org.junit.Test
@@ -21,5 +23,28 @@ class ShareFormatterTest {
         assertTrue(text, "Total herbicide: 35 ml" in text)
         assertTrue(text, "L, herbicide 25 ml" in text)
         assertTrue(text, "L, herbicide 10 ml" in text)
+    }
+
+    private val checked = Job(
+        name = "Checked",
+        nozzleCount = 2,
+        readings = listOf(800.0, 700.0),
+        nozzleSpec = NozzleSpec(NozzleSize.SIZE_02, pressureBar = 3.0),
+    )
+
+    @Test
+    fun nozzleCheckIsSharedAgainstRatedFlow() {
+        val text = ShareFormatter.format(checked.name, SprayCalculator().calculate(checked))
+        assertTrue(text, "Rated flow: 800 ml/min (size 02 at 3 bar)" in text)
+        assertTrue(text, "Limits: 760 to 840 ml/min" in text)
+        assertTrue(text, "Outside +/-5% of rated flow: Nozzle 2 (88%)" in text)
+    }
+
+    @Test
+    fun missingPressureIsSharedAsNotChecked() {
+        val job = checked.copy(nozzleSpec = NozzleSpec(NozzleSize.SIZE_02))
+        val text = ShareFormatter.format(job.name, SprayCalculator().calculate(job))
+        assertTrue(text, "Not checked against rated flow" in text)
+        assertTrue(text, "Outside" !in text)
     }
 }

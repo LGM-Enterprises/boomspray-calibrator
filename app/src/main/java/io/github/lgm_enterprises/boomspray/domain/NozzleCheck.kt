@@ -1,43 +1,45 @@
 package io.github.lgm_enterprises.boomspray.domain
 
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 
 /**
- * Nozzle evenness check. Mirrors rows 3 to 12 of the v1.2 spreadsheet, except the limit:
- * the spreadsheet allows 10% either side of the average, the GRDC manual (section 8.4) allows 5%.
+ * Compares each reading with the rated flow for the nozzle's size and pressure.
+ * The v1.2 spreadsheet compares with the boom's average instead, which misses a boom where
+ * every nozzle is equally worn.
  */
 object NozzleCheck {
-    /** How far a nozzle may be from the average, in percent. */
-    const val LIMIT_PERCENT = 5
 
-    private const val LOW_RATIO = (100 - LIMIT_PERCENT) / 100.0
-    private const val HIGH_RATIO = (100 + LIMIT_PERCENT) / 100.0
-
-    fun summarize(readings: List<Double?>): NozzleSummary {
+    fun summarize(readings: List<Double?>, spec: NozzleSpec): NozzleSummary {
         val present = readings.filterNotNull()
-        val total = present.sum().takeIf { present.isNotEmpty() && it != 0.0 }
-        val average = total?.div(present.size)
+        val rated = NozzleChart.ratedMlMin(spec)
         return NozzleSummary(
             tested = present.size,
-            totalMlMin = total,
-            averageMlMin = average,
-            upperLimit = average?.let { it * HIGH_RATIO },
-            lowerLimit = average?.let { it * LOW_RATIO },
-            nozzles = readings.mapIndexed { i, r -> nozzleResult(i + 1, r, average) },
+            totalMlMin = present.sum().takeIf { it > 0 },
+            spec = spec,
+            ratedMlMin = rated,
+            upperLimit = rated?.let { it * highRatio(spec.limit) },
+            lowerLimit = rated?.let { it * lowRatio(spec.limit) },
+            nozzles = readings.mapIndexed { i, r -> nozzleResult(i + 1, r, rated, spec.limit) },
         )
     }
 
-    fun status(ratio: Double?): NozzleStatus = when {
+    fun status(ratio: Double?, limit: NozzleLimit): NozzleStatus = when {
         ratio == null -> NozzleStatus.BLANK
-        ratio < LOW_RATIO -> NozzleStatus.LOW
-        ratio > HIGH_RATIO -> NozzleStatus.HIGH
+        ratio < lowRatio(limit) -> NozzleStatus.LOW
+        ratio > highRatio(limit) -> NozzleStatus.HIGH
         else -> NozzleStatus.OK
     }
 
-    private fun nozzleResult(number: Int, reading: Double?, average: Double?): NozzleResult {
-        val ratio = if (reading != null && average != null) reading / average else null
-        return NozzleResult(number, reading, ratio, status(ratio))
+    private fun lowRatio(limit: NozzleLimit): Double = (100 - limit.percent) / 100.0
+
+    private fun highRatio(limit: NozzleLimit): Double = (100 + limit.percent) / 100.0
+
+    private fun nozzleResult(number: Int, reading: Double?, rated: Double?, limit: NozzleLimit): NozzleResult {
+        val ratio = if (reading != null && rated != null) reading / rated else null
+        return NozzleResult(number, reading, ratio, status(ratio, limit))
     }
 }

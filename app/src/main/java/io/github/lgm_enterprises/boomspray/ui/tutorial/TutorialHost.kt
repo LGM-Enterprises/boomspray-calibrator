@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
+import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 
@@ -9,6 +10,8 @@ interface TutorialHost {
     suspend fun beginDemo()
 
     fun setNozzleCount(count: Int)
+
+    fun setNozzleSpec(spec: NozzleSpecForm)
 
     fun setReading(index: Int, text: String)
 

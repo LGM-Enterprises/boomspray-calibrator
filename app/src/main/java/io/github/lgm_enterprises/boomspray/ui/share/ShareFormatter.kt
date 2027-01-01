@@ -1,11 +1,11 @@
 package io.github.lgm_enterprises.boomspray.ui.share
 
-import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
 import io.github.lgm_enterprises.boomspray.ui.Format
+import io.github.lgm_enterprises.boomspray.ui.formatInput
 
 /** Builds a plain-text summary of a job's results for sharing. */
 object ShareFormatter {
@@ -13,7 +13,7 @@ object ShareFormatter {
     fun format(jobName: String, result: CalcResult?): String = buildString {
         appendLine("Boomspray calibration: $jobName")
         val nozzles = result?.nozzles
-        if (nozzles?.averageMlMin == null) {
+        if (nozzles?.totalMlMin == null) {
             appendLine("No nozzle readings entered yet.")
             return@buildString
         }
@@ -25,12 +25,19 @@ object ShareFormatter {
     private fun StringBuilder.appendNozzles(s: NozzleSummary) {
         appendLine()
         appendLine("Nozzles tested: ${s.tested}")
-        appendLine("Average: ${Format.num(s.averageMlMin, 1)} ml/min (limits ${Format.num(s.lowerLimit, 1)} to ${Format.num(s.upperLimit, 1)})")
+        if (s.ratedMlMin == null) {
+            appendLine("Not checked against rated flow: nozzle size or pressure not entered.")
+            return
+        }
+        val spec = "size ${s.spec.size?.code} at ${formatInput(s.spec.pressureBar)} bar"
+        appendLine("Rated flow: ${Format.num(s.ratedMlMin, 0)} ml/min ($spec)")
+        appendLine("Limits: ${Format.num(s.lowerLimit, 0)} to ${Format.num(s.upperLimit, 0)} ml/min")
+        val percent = s.spec.limit.percent
         val outside = s.nozzles.filter { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
         if (outside.isEmpty()) {
-            appendLine("All tested nozzles within +/-${NozzleCheck.LIMIT_PERCENT}%.")
+            appendLine("All tested nozzles within +/-$percent% of rated flow.")
         } else {
-            appendLine("Outside +/-${NozzleCheck.LIMIT_PERCENT}%: " + outside.joinToString { "Nozzle ${it.number} (${Format.percent(it.ratio)})" })
+            appendLine("Outside +/-$percent% of rated flow: " + outside.joinToString { "Nozzle ${it.number} (${Format.percent(it.ratio)})" })
         }
     }
 

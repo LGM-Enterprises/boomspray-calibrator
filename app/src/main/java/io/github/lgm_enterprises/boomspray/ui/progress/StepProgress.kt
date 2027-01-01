@@ -16,6 +16,7 @@ data class StepState(val step: Step, val mark: StepMark)
 
 /**
  * Rules for which steps are shown and how they are marked.
+ * Nozzles is only ticked once the readings have been checked against a nozzle size and pressure.
  * Setup appears once every nozzle has a reading; Results appears once Setup is complete too.
  */
 object StepProgress {
@@ -43,7 +44,7 @@ object StepProgress {
             .any { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
         return when {
             outside -> StepMark.WARNING
-            complete -> StepMark.DONE
+            complete && result?.nozzles?.ratedMlMin != null -> StepMark.DONE
             else -> StepMark.NONE
         }
     }

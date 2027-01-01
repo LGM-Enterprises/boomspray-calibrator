@@ -64,13 +64,8 @@ class SprayCalculatorTest {
         val result = calculator.calculate(toJob(case))
         val expected = case["expected"]!!.jsonObject
         val actual = actualCells(result)
-        val mismatches = actual.filter { (cell, value) -> !close(value, num(expected[cell])) }
+        return actual.filter { (cell, value) -> !close(value, num(expected[cell])) }
             .map { (cell, value) -> "[$name] $cell: app=$value excel=${num(expected[cell])}" }
-        val ratios = expected["ratios"]!!.jsonArray.mapIndexedNotNull { i, e ->
-            val got = result.nozzles.nozzles[i].ratio
-            if (close(got, num(e))) null else "[$name] nozzle ${i + 1} ratio: app=$got excel=${num(e)}"
-        }
-        return mismatches + ratios
     }
 
     private fun toJob(case: JsonObject): Job {
@@ -87,15 +82,16 @@ class SprayCalculatorTest {
     }
 
     /**
-     * Maps app results to the spreadsheet cells they replace. B10 and B11 (nozzle limits) are left out
-     * on purpose: the app uses 5%, the spreadsheet 10%. NozzleCheckTest covers them.
+     * Maps app results to the spreadsheet cells they replace. B9 to B11 (average and limits)
+     * and the ratios are left out on purpose: the app checks nozzles against their rated flow, the
+     * spreadsheet against the average. NozzleCheckTest covers that check.
      */
     private fun actualCells(r: CalcResult): Map<String, Double?> {
         val n = r.nozzles
         val p = r.plan
         return mapOf(
             "B8" to n.tested.takeIf { it > 0 }?.toDouble(),
-            "B9" to n.averageMlMin, "B12" to n.totalMlMin,
+            "B12" to n.totalMlMin,
             "B18" to p?.sprayRateLHa, "B19" to p?.fullTanks?.toDouble(),
             "B20" to p?.totalWaterL, "B21" to p?.totalHerbicideL,
             "B22" to p?.herbicidePerTankL,

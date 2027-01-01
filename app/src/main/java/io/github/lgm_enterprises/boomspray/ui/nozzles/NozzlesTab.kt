@@ -28,6 +28,7 @@ import io.github.lgm_enterprises.boomspray.R
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
+import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
@@ -36,12 +37,13 @@ import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 /** Callbacks for the Nozzles tab. [onFocusHandled] clears a "jump to next nozzle" request. */
 data class NozzleActions(
     val onCountChange: (Int) -> Unit,
+    val onSpecChange: (NozzleSpecForm) -> Unit,
     val onReadingChange: (Int, String) -> Unit,
     val onFocusHandled: () -> Unit,
 )
 
 /**
- * Tab 1: nozzle count, readings and the evenness check, with the timer pinned at the bottom.
+ * Tab 1: nozzle count, size and pressure, readings and the rated flow check, with the timer pinned at the bottom.
  * A plain scrolling Column (not LazyColumn) so the keyboard's Next key can reach every nozzle box.
  * When [focusNext] is true, the first nozzle without a reading gets the cursor.
  */
@@ -67,6 +69,7 @@ fun NozzlesTab(
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             NozzleCountRow(form.nozzleCount, actions.onCountChange)
+            NozzleSpecFields(form.nozzleSpec, actions.onSpecChange, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
             repeat(form.nozzleCount) { i ->
                 NozzleRow(
                     number = i + 1,

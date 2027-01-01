@@ -10,11 +10,11 @@ import java.math.BigDecimal
 import java.math.RoundingMode
 import kotlin.math.floor
 
-/** Calculator matching the formulas of "Boomspray calibration v1.2.xlsx". */
+/** Tank mix formulas match "Boomspray calibration v1.2.xlsx". The nozzle check does not: see [NozzleCheck]. */
 class SprayCalculator : Calculator {
 
     override fun calculate(job: Job): CalcResult {
-        val summary = NozzleCheck.summarize(job.activeReadings())
+        val summary = NozzleCheck.summarize(job.activeReadings(), job.nozzleSpec)
         val plan = summary.totalMlMin?.let { planTanks(it, job.setup) }
         val additives = job.additives.map { additiveAmounts(it, job.setup.tankL, plan) }
         return CalcResult(summary, plan, additives)

@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
+import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import kotlinx.coroutines.runBlocking
@@ -13,6 +14,7 @@ class TutorialScriptTest {
     private class FakeHost : TutorialHost {
         var demoStarts = 0
         var count = 0
+        var spec: NozzleSpecForm? = null
         val readings = mutableMapOf<Int, String>()
         val setup = mutableMapOf<SetupField, String>()
         val additives = mutableMapOf<Int, String>()
@@ -21,6 +23,7 @@ class TutorialScriptTest {
 
         override suspend fun beginDemo() { demoStarts++ }
         override fun setNozzleCount(count: Int) { this.count = count }
+        override fun setNozzleSpec(spec: NozzleSpecForm) { this.spec = spec }
         override fun setReading(index: Int, text: String) { readings[index] = text }
         override fun setSetup(field: SetupField, text: String) { setup[field] = text }
         override fun setAdditiveMl(index: Int, text: String) { additives[index] = text }
@@ -31,8 +34,8 @@ class TutorialScriptTest {
     private val steps = TutorialScript.steps
 
     @Test
-    fun tenStepsStartingAndEndingInTheCentre() {
-        assertEquals(10, steps.size)
+    fun elevenStepsStartingAndEndingInTheCentre() {
+        assertEquals(11, steps.size)
         assertEquals(BubblePlacement.CENTER, steps.first().placement)
         assertEquals(BubblePlacement.CENTER, steps.last().placement)
     }
@@ -56,6 +59,7 @@ class TutorialScriptTest {
         steps.forEach { it.act(host, false) }
         assertEquals(1, host.demoStarts)
         assertEquals(TutorialScript.DEMO_NOZZLES, host.count)
+        assertEquals(TutorialScript.SPEC, host.spec)
         assertEquals(TutorialScript.READINGS, (0 until TutorialScript.DEMO_NOZZLES).map { host.readings[it] })
         assertEquals(TutorialScript.SETUP.toMap(), host.setup)
         assertEquals(mapOf(0 to "100", 1 to "50"), host.additives)
