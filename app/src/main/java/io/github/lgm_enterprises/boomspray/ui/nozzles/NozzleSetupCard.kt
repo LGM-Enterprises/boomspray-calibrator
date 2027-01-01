@@ -1,23 +1,24 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.text.InlineTextContent
 import androidx.compose.foundation.text.appendInlineContent
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.text.Placeholder
 import androidx.compose.ui.text.PlaceholderVerticalAlign
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
@@ -44,21 +45,23 @@ fun NozzleSetupCard(form: JobForm, summary: NozzleSummary, state: NozzleTabState
     }
 }
 
+/** The whole summary opens the nozzle details when tapped. */
 @Composable
 private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () -> Unit) {
-    Row(
-        modifier = Modifier.padding(start = 16.dp, end = 8.dp, top = 8.dp, bottom = 8.dp),
-        verticalAlignment = Alignment.CenterVertically,
+    Column(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClickLabel = "change your nozzles", role = Role.Button, onClick = onOpen)
+            .padding(16.dp),
+        horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Column(Modifier.weight(1f)) {
-            SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
-            Text(
-                nozzleRangeText(summary, form.system),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
-        TextButton(onClick = onOpen) { Text("Change", fontWeight = FontWeight.Bold) }
+        SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
+        Text(
+            nozzleRangeText(summary, form.system),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 
@@ -74,7 +77,7 @@ private fun SetupTitle(title: String, size: NozzleSize?) {
     }
     val space = Placeholder(16.sp, 16.sp, PlaceholderVerticalAlign.TextCenter)
     val dot = size?.let { mapOf(DOT_MARK to InlineTextContent(space) { _ -> SizeDot(it) }) }.orEmpty()
-    Text(text, fontWeight = FontWeight.Bold, inlineContent = dot)
+    Text(text, fontWeight = FontWeight.Bold, textAlign = TextAlign.Center, inlineContent = dot)
 }
 
 @Composable
