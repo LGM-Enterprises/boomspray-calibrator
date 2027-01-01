@@ -15,10 +15,10 @@ import kotlin.math.roundToInt
 /** Stands for the size's colour dot in [nozzleSetupTitle]. */
 const val DOT_MARK = "●"
 
-/** "24 nozzles, size ● 03 at 43.5 psi", leaving out what hasn't been entered. */
+/** "24 nozzles, ● 03 at 43.5 psi", leaving out what hasn't been entered. */
 fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): String {
     val nozzles = if (count == 1) "1 nozzle" else "$count nozzles"
-    val size = spec.size?.let { ", size $DOT_MARK ${it.code}" }.orEmpty()
+    val size = spec.size?.let { ", $DOT_MARK ${it.code}" }.orEmpty()
     val pressure = spec.pressureBar?.let { " at ${pressureText(it, unit)}" }.orEmpty()
     return nozzles + size + pressure
 }

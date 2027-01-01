@@ -19,9 +19,9 @@ class NozzleTextTest {
 
     @Test
     fun setupTitleLeavesOutWhatIsMissing() {
-        assertEquals("24 nozzles, size ● 02 at 3 bar", nozzleSetupTitle(24, spec))
+        assertEquals("24 nozzles, ● 02 at 3 bar", nozzleSetupTitle(24, spec))
         assertEquals("1 nozzle at 2.5 bar", nozzleSetupTitle(1, NozzleSpec(pressureBar = 2.5)))
-        assertEquals("24 nozzles, size ● 02 at 43.5 psi", nozzleSetupTitle(24, spec, PressureUnit.PSI))
+        assertEquals("24 nozzles, ● 02 at 43.5 psi", nozzleSetupTitle(24, spec, PressureUnit.PSI))
         assertEquals("12 nozzles", nozzleSetupTitle(12, NozzleSpec()))
     }
 
