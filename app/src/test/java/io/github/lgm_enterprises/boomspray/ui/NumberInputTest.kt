@@ -1,8 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui
 
-import io.github.lgm_enterprises.boomspray.ui.nozzles.usableNozzleCount
 import org.junit.Assert.assertEquals
-import org.junit.Assert.assertNull
 import org.junit.Test
 
 class NumberInputTest {
@@ -24,11 +22,4 @@ class NumberInputTest {
 
     @Test
     fun longNumbersAreCutShort() = assertEquals("123456789", cleanNumber("12345678901", allowDecimal = true))
-
-    @Test
-    fun nozzleCountMustBeInRange() {
-        assertEquals(1, usableNozzleCount("1"))
-        assertEquals(100, usableNozzleCount("100"))
-        listOf("", "0", "101", "1000").forEach { assertNull(it, usableNozzleCount(it)) }
-    }
 }

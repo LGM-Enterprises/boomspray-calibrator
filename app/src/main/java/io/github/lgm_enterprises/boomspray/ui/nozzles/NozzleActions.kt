@@ -11,7 +11,6 @@ data class NozzleActions(
     /** Changes the pressure to the next unit. */
     val onPressureUnit: () -> Unit,
     val onReadingChange: (Int, String) -> Unit,
-    val onVoiceChange: (Boolean) -> Unit,
     val onStartTimer: (Int) -> Unit,
     val onStopTimer: () -> Unit,
     val onContinue: () -> Unit,
@@ -20,7 +19,7 @@ data class NozzleActions(
 )
 
 /**
- * What the Nozzles tab needs besides the job: the nozzle that should get the cursor, the voice setting,
+ * What the Nozzles tab needs besides the job: the nozzle that should get the cursor,
  * and whether the nozzle details are open, which hides the nozzle tests.
  */
-data class NozzleTabState(val focusOn: Int?, val voiceOn: Boolean, val setupOpen: Boolean)
+data class NozzleTabState(val focusOn: Int?, val setupOpen: Boolean)

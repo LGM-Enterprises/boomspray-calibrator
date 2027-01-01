@@ -44,7 +44,7 @@ object TutorialScript {
             BubblePlacement.CENTER,
         ) { beginDemo() },
         TutorialStep(
-            "Set how many nozzles are on your boom. Type the number or use + and -.",
+            "Set how many nozzles are on your boom. Tap a number, or the arrows to see lower or higher ones.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.NOZZLE_COUNT,
         ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
@@ -61,7 +61,7 @@ object TutorialScript {
         },
         TutorialStep(
             "Tap here, then hold a jug under the nozzle. After 1 minute it beeps and vibrates, and you " +
-                "type in what you caught. Spoken prompts tell you when to start and stop.",
+                "type in what you caught. Spoken prompts tell you when to start and stop. You can turn them off in Options, under About.",
             BubblePlacement.ABOVE_TARGET,
             TutorialTarget.TIMER,
         ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },
