@@ -10,6 +10,7 @@ import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.ui.platform.LocalContext
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
+import androidx.lifecycle.compose.LocalLifecycleOwner
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
 import io.github.lgm_enterprises.boomspray.ui.voice.NozzlePrompts
 import io.github.lgm_enterprises.boomspray.ui.voice.rememberEar
@@ -19,6 +20,7 @@ import io.github.lgm_enterprises.boomspray.ui.voice.rememberSpeaker
 @Composable
 fun rememberNozzleTest(vm: CalibratorViewModel): NozzleTest {
     val context = LocalContext.current
+    val lifecycle = LocalLifecycleOwner.current.lifecycle
     val scope = rememberCoroutineScope()
     val speaker = rememberSpeaker(vm.voiceOn, vm.voiceName)
     val ear = rememberEar(vm.voiceOn && vm.voiceInputOn)
@@ -29,8 +31,11 @@ fun rememberNozzleTest(vm: CalibratorViewModel): NozzleTest {
         onSecond = { left -> if (left in 1..NozzlePrompts.BEEP_FROM_SECONDS) TimerAlerts.tick() },
         onFinished = { nozzle -> current[0]?.finished(nozzle) },
     )
-    val test = remember(vm, timer, speaker, ear) {
-        val voice = TestVoice(speaker, ear, scope) { Toast.makeText(context, it.message, Toast.LENGTH_LONG).show() }
+    val test = remember(vm, timer, speaker, ear, lifecycle) {
+        val inSight = { lifecycle.currentState.isAtLeast(Lifecycle.State.STARTED) }
+        val voice = TestVoice(speaker, ear, scope, inSight) {
+            Toast.makeText(context, it.message, Toast.LENGTH_LONG).show()
+        }
         NozzleTest(vm, timer, voice, focus)
     }
     current[0] = test
