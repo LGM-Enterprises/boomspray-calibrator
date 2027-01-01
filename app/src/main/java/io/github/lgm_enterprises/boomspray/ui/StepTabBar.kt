@@ -13,6 +13,8 @@ import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
@@ -26,8 +28,8 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
-import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.unit.IntOffset
 import androidx.compose.ui.unit.dp
@@ -48,17 +50,22 @@ private fun title(step: Step): String = when (step) {
 
 /**
  * Step names with a fixed slot each (Nozzles left, Setup centre, Results right).
- * Names are labels only: the user swipes the pages to change step.
+ * Tapping a name opens its step, as does swiping the pages.
  * [position] is the pager position (page plus swipe fraction); the underline follows it live.
  */
 @Composable
-fun StepTabBar(steps: List<StepState>, position: () -> Float, modifier: Modifier = Modifier) {
+fun StepTabBar(
+    steps: List<StepState>,
+    position: () -> Float,
+    onSelect: (Step) -> Unit,
+    modifier: Modifier = Modifier,
+) {
     val selected = position().roundToInt()
     Column(modifier.fillMaxWidth()) {
-        Row(Modifier.fillMaxWidth()) {
+        Row(Modifier.fillMaxWidth().selectableGroup()) {
             Step.entries.forEach { step ->
                 val state = steps.firstOrNull { it.step == step }
-                StepLabel(state, step.ordinal == selected, Modifier.weight(1f))
+                StepLabel(state, step.ordinal == selected, onSelect, Modifier.weight(1f))
             }
         }
         Underline(position)
@@ -67,9 +74,10 @@ fun StepTabBar(steps: List<StepState>, position: () -> Float, modifier: Modifier
 }
 
 @Composable
-private fun StepLabel(state: StepState?, selected: Boolean, modifier: Modifier) {
+private fun StepLabel(state: StepState?, selected: Boolean, onSelect: (Step) -> Unit, modifier: Modifier) {
+    val tap = state?.let { Modifier.selectable(selected, role = Role.Tab) { onSelect(it.step) } } ?: Modifier
     Column(
-        modifier = modifier.heightIn(min = TAB_HEIGHT).semantics { this.selected = selected },
+        modifier = modifier.then(tap).heightIn(min = TAB_HEIGHT),
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.Center,
     ) {

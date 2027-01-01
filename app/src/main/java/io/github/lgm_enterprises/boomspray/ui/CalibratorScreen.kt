@@ -85,13 +85,18 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
     val shown = screen.tab.takeIf { it in visible } ?: visible.last()
     LaunchedEffect(shown) { onTab(shown) }
     val pager = rememberStepPagerState(visible, shown, onTab)
+    val focus = LocalFocusManager.current
+    val onTapTab = { step: Step ->
+        focus.clearFocus()
+        onTab(step)
+    }
 
     Scaffold(
         topBar = { ScreenTopBar(screen, onJobs = { showJobs = true }, onAbout = { showAbout = true }) },
     ) { inner ->
         Column(Modifier.padding(inner).consumeWindowInsets(inner).imePadding()) {
             val position = { pager.currentPage + pager.currentPageOffsetFraction }
-            StepTabBar(steps, position, Modifier.tutorialTarget(TutorialTarget.TABS))
+            StepTabBar(steps, position, onTapTab, Modifier.tutorialTarget(TutorialTarget.TABS))
             StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
                 TabContent(it, screen.form, screen.result, vm, timer)
             }
