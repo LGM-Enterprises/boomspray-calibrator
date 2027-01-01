@@ -62,7 +62,7 @@ object TutorialScript {
         },
         TutorialStep(
             "Tap here, then hold a jug under the nozzle. After 1 minute it beeps and vibrates, and you " +
-                "type in what you caught. It also beeps for the last 3 seconds. " +
+                "type in what you caught. It also beeps for the last 2 seconds. " +
                 "Options, under About, has the spoken prompts and voice input.",
             BubblePlacement.ABOVE_TARGET,
             TutorialTarget.TIMER,

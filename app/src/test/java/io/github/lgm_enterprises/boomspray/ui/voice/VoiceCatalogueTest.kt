@@ -33,6 +33,15 @@ class VoiceCatalogueTest {
     }
 
     @Test
+    fun theFirstAustralianMaleVoiceIsTheDefault() {
+        assertEquals("en-au-x-aub-local", VoiceCatalogue.pick(phone, saved = null))
+        assertEquals("en-au-x-aub-local", VoiceCatalogue.pick(phone, saved = "no-longer-there"))
+        assertEquals("en-us-x-iom-local", VoiceCatalogue.pick(phone, saved = "en-us-x-iom-local"))
+        assertNull(VoiceCatalogue.pick(phone, saved = VoiceCatalogue.PHONES_OWN))
+        assertNull(VoiceCatalogue.pick(phone.filter { it.country == "US" }, saved = null))
+    }
+
+    @Test
     fun unknownVoicesAreNotGuessed() {
         assertNull(VoiceCatalogue.genderOf("en-AU-SMTf00"))
         assertNull(VoiceCatalogue.first(emptyList(), VoiceGender.MALE))

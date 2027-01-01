@@ -8,7 +8,7 @@ object NozzlePrompts {
     const val LEAD_SECONDS = 5
 
     /** Seconds left when the closing beeps start, one each second. */
-    const val BEEP_FROM_SECONDS = 3
+    const val BEEP_FROM_SECONDS = 2
 
     const val SORRY = "Sorry, say that again."
 

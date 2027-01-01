@@ -13,16 +13,15 @@ import android.os.VibratorManager
 /** Sounds and vibration for the collection timer. */
 object TimerAlerts {
     private const val BEEP_MS = 200
-    private const val BEEP_GAP_MS = 150
     private const val START_BEEP_MS = 400
+    private const val FINISH_BEEP_MS = 800
 
-    /** How long the closing beeps and buzz last, so listening can start after them. */
+    /** How long the closing beep and buzz last, so listening can start after them. */
     const val FINISH_MS = 1_600L
 
-    /** Two beeps and a buzz: time is up. */
+    /** A long beep and a buzz: time is up. */
     fun finished(context: Context) {
-        beep(BEEP_MS)
-        Handler(Looper.getMainLooper()).postDelayed({ beep(BEEP_MS) }, (BEEP_MS + BEEP_GAP_MS).toLong())
+        beep(FINISH_BEEP_MS)
         vibrate(context)
     }
 

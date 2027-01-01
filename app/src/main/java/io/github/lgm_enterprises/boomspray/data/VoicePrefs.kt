@@ -4,7 +4,7 @@ package io.github.lgm_enterprises.boomspray.data
 interface VoicePrefs {
     var on: Boolean
 
-    /** The phone's own name for the chosen voice, or null for its usual one. */
+    /** The saved choice of voice, or null until one is chosen. */
     var voiceName: String?
 
     /** Whether readings are taken by voice. Only used while [on] is true. */

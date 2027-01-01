@@ -39,12 +39,12 @@ import io.github.lgm_enterprises.boomspray.ui.voice.englishLocale
 import io.github.lgm_enterprises.boomspray.ui.voice.rememberPhoneSpeaker
 import java.util.Locale
 
-/** The spoken prompt and voice input settings and how to change them. [voiceName] is null for the phone's usual voice. */
+/** The spoken prompt and voice input settings and how to change them. [voiceName] is null until a voice is chosen. */
 data class VoiceSettings(
     val on: Boolean,
     val voiceName: String?,
     val onChange: (Boolean) -> Unit,
-    val onChoose: (String?) -> Unit,
+    val onChoose: (String) -> Unit,
     val inputOn: Boolean,
     val onInputChange: (Boolean) -> Unit,
 )
@@ -62,7 +62,7 @@ fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
     val voices = remember(speaker.voices) {
         VoiceCatalogue.named(speaker.voices, englishLocale().country, ::countryName)
     }
-    val choose = { name: String? ->
+    val choose = { name: String ->
         voice.onChoose(name)
         speaker.stop()
         speaker.choose(name)
@@ -88,11 +88,17 @@ fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
 }
 
 @Composable
-private fun VoicePicker(voices: List<NamedVoice>, chosen: String?, onChoose: (String?) -> Unit) {
+private fun VoicePicker(voices: List<NamedVoice>, chosen: String?, onChoose: (String) -> Unit) {
     var showAll by rememberSaveable { mutableStateOf(false) }
-    val current = voices.firstOrNull { it.option.name == chosen }
+    val current = VoiceCatalogue.pick(voices.map { it.option }, chosen).let { name ->
+        voices.firstOrNull { it.option.name == name }
+    }
     FlowRow(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        FilterChip(selected = current == null, onClick = { onChoose(null) }, label = { Text("Phone's own") })
+        FilterChip(
+            selected = current == null,
+            onClick = { onChoose(VoiceCatalogue.PHONES_OWN) },
+            label = { Text("Phone's own") },
+        )
         VoiceGender.entries.forEach { gender ->
             val pick = VoiceCatalogue.first(voices, gender)
             FilterChip(
@@ -106,7 +112,7 @@ private fun VoicePicker(voices: List<NamedVoice>, chosen: String?, onChoose: (St
     Text(voiceNote(voices), style = MaterialTheme.typography.bodyMedium)
     if (voices.isEmpty()) return
     TextButton(onClick = { showAll = !showAll }) { Text(if (showAll) "Hide all voices" else "Show all voices") }
-    if (showAll) voices.forEach { VoiceRow(it.label, it.option.name == chosen) { onChoose(it.option.name) } }
+    if (showAll) voices.forEach { VoiceRow(it.label, it == current) { onChoose(it.option.name) } }
 }
 
 /** The old constructor, because the newer ways reject the three-letter codes some speech services use. */

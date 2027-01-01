@@ -62,7 +62,7 @@ class PhoneSpeaker(context: Context) : Speaker {
         if (ready) speech.stop()
     }
 
-    /** Uses the voice with this name from now on, or the phone's usual one if it is null or no longer there. */
+    /** Uses the voice that [VoiceCatalogue.pick] finds for this saved name from now on. */
     fun choose(name: String?) {
         voiceName = name
         if (ready) applyVoice()
@@ -93,7 +93,7 @@ class PhoneSpeaker(context: Context) : Speaker {
     private fun applyVoice() {
         // The prompts are in English, whatever language the phone is set to.
         speech.setLanguage(englishLocale())
-        val wanted = voiceName ?: return
+        val wanted = VoiceCatalogue.pick(voices, voiceName) ?: return
         offlineVoices().firstOrNull { it.name == wanted }?.let { speech.voice = it }
     }
 

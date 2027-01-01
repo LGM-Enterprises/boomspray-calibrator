@@ -11,6 +11,11 @@ data class NamedVoice(val option: VoiceOption, val label: String)
 /** Android doesn't say whether a voice is male or female, so Google's own voices are recognised by name. */
 object VoiceCatalogue {
 
+    /** Saved in place of a voice's name when the phone's usual voice is chosen. */
+    const val PHONES_OWN = "phones-own"
+
+    private const val DEFAULT_COUNTRY = "AU"
+
     /** Google's voice codes, from Readium's list: https://github.com/readium/speech/blob/main/json/en.json */
     private val FEMALE = setOf(
         "en-au-x-aua", "en-au-x-auc", "en-gb-x-gba", "en-gb-x-gbc", "en-gb-x-gbg", "en-in-x-ena", "en-in-x-enc",
@@ -26,6 +31,16 @@ object VoiceCatalogue {
         in FEMALE -> VoiceGender.FEMALE
         in MALE -> VoiceGender.MALE
         else -> null
+    }
+
+    /**
+     * The name of the voice to use, or null for the phone's usual one.
+     * With nothing [saved], or a voice that is no longer there, it is the first Australian male voice if the phone has one.
+     */
+    fun pick(voices: List<VoiceOption>, saved: String?): String? = when {
+        saved == PHONES_OWN -> null
+        voices.any { it.name == saved } -> saved
+        else -> voices.filter { it.country == DEFAULT_COUNTRY && it.gender == VoiceGender.MALE }.minOfOrNull { it.name }
     }
 
     /** Voices from the phone's own country first, each with a label. */
