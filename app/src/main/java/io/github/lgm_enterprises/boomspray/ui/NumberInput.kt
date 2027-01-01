@@ -1,5 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import java.math.BigDecimal
+import java.math.RoundingMode
 import kotlin.math.abs
 
 /** Longest number a box accepts, so a slip of the finger can't make a huge value. */
@@ -26,3 +28,7 @@ fun formatInput(value: Double?): String = when {
     value % 1.0 == 0.0 && abs(value) < 1e15 -> value.toLong().toString()
     else -> value.toString()
 }
+
+/** A converted number for an input box, rounded to at most [decimals] places with no trailing zeros. */
+fun roundedInput(value: Double, decimals: Int): String =
+    formatInput(BigDecimal(value).setScale(decimals, RoundingMode.HALF_UP).toDouble())

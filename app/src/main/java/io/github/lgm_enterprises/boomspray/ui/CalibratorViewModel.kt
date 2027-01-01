@@ -15,6 +15,7 @@ import io.github.lgm_enterprises.boomspray.data.TutorialPrefs
 import io.github.lgm_enterprises.boomspray.data.UnitPrefs
 import io.github.lgm_enterprises.boomspray.data.VoicePrefs
 import io.github.lgm_enterprises.boomspray.domain.Calculator
+import io.github.lgm_enterprises.boomspray.domain.model.AreaUnit
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
@@ -107,7 +108,18 @@ class CalibratorViewModel(
         setNozzleSpec(spec)
     }
 
-    fun setSetup(field: SetupField, text: String) = update { it.copy(setup = it.setup + (field to text)) }
+    fun setSetup(field: SetupField, text: String) = update { it.withSetup(field, text) }
+
+    /** For the tutorial, whose example paddock is in hectares whatever the user's unit. */
+    fun setPaddockHa(text: String) = update {
+        it.inAreaUnit(AreaUnit.HECTARES).withSetup(SetupField.AREA, text).inAreaUnit(unitPrefs.area)
+    }
+
+    /** Switches between hectares and acres, and remembers it for every job. */
+    fun nextAreaUnit() {
+        unitPrefs.area = unitPrefs.area.other()
+        update { it.inAreaUnit(unitPrefs.area) }
+    }
 
     fun setBoom(boom: BoomSpec) = update { it.copy(boom = boom) }
 
@@ -186,7 +198,7 @@ class CalibratorViewModel(
     }
 
     private fun open(job: Job) {
-        val opened = JobForm.from(job, unitPrefs.pressure)
+        val opened = JobForm.from(job, unitPrefs.pressure, unitPrefs.area)
         form = opened
         nozzleSetupOpen = !opened.nozzleTestsStarted
     }

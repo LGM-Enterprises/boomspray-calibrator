@@ -22,7 +22,14 @@ import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
 import io.github.lgm_enterprises.boomspray.ui.parsePositive
 
-private data class FieldInfo(val field: SetupField, val label: String, val unit: String, val help: String)
+private data class FieldInfo(
+    val field: SetupField,
+    val label: String,
+    val unit: String,
+    val help: String,
+    /** Makes the unit a button. */
+    val onUnitClick: (() -> Unit)? = null,
+)
 
 private val TANK = FieldInfo(SetupField.TANK, "Tank capacity", "L", "From the tank manufacturer's specifications.")
 private val WIDTH = FieldInfo(
@@ -37,13 +44,16 @@ private val CHEM_RATE =
 
 /** The five values every job needs. */
 @Composable
-fun SetupFields(form: JobForm, onChange: (SetupField, String) -> Unit) {
+fun SetupFields(form: JobForm, onChange: (SetupField, String) -> Unit, onAreaUnit: () -> Unit) {
+    val unit = form.area.unit
+    val area = AREA.copy(unit = unit.label, onUnitClick = onAreaUnit)
     SectionCard("Sprayer") {
         FieldGroup(listOf(TANK, WIDTH), form, onChange)
         FieldGroup(listOf(SPEED), form, onChange)
     }
     SectionCard("Paddock and chemical") {
-        FieldGroup(listOf(AREA, CHEM_RATE), form, onChange)
+        FieldGroup(listOf(area, CHEM_RATE), form, onChange)
+        HelpText("Tap ${unit.label} to change the paddock size to ${unit.other().plural}.")
     }
 }
 
@@ -65,15 +75,18 @@ private fun FieldGroup(fields: List<FieldInfo>, form: JobForm, onChange: (SetupF
                 fields.forEach { box(it, Modifier.weight(1f)) }
             }
         }
-        fields.firstOrNull { it.field == focused }?.let {
-            Text(
-                it.help,
-                modifier = Modifier.padding(horizontal = 4.dp),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
-        }
+        fields.firstOrNull { it.field == focused }?.let { HelpText(it.help) }
     }
+}
+
+@Composable
+private fun HelpText(text: String) {
+    Text(
+        text,
+        modifier = Modifier.padding(horizontal = 4.dp),
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+    )
 }
 
 @Composable
@@ -86,5 +99,6 @@ private fun SetupInput(info: FieldInfo, text: String, modifier: Modifier, onChan
         modifier = modifier,
         unit = info.unit,
         error = if (invalid) "Must be more than 0" else null,
+        onUnitClick = info.onUnitClick,
     )
 }

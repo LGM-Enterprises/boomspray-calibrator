@@ -22,6 +22,7 @@ import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 /** Callbacks for the Setup tab, apart from the additives list. */
 data class SetupActions(
     val onFieldChange: (SetupField, String) -> Unit,
+    val onAreaUnit: () -> Unit,
     val onBoomChange: (BoomSpec) -> Unit,
     val onDropletsChange: (DropletSpec) -> Unit,
     val onSeeResults: () -> Unit,
@@ -41,7 +42,7 @@ fun SetupTab(
             modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
-            SetupFields(form, actions.onFieldChange)
+            SetupFields(form, actions.onFieldChange, actions.onAreaUnit)
             SectionTitle("Optional", Modifier.padding(top = 8.dp))
             PlainCard {
                 AdditivesEditor(form.additives, additives)

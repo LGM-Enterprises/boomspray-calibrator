@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.model.Additive
+import io.github.lgm_enterprises.boomspray.domain.model.AreaUnit
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
@@ -22,6 +23,7 @@ data class JobForm(
     val nozzleSpec: NozzleSpecForm = NozzleSpecForm(),
     val boom: BoomSpec = BoomSpec(),
     val droplets: DropletSpec = DropletSpec(),
+    val area: PaddockArea = PaddockArea(),
 ) {
     fun reading(index: Int): String = readings.getOrElse(index) { "" }
 
@@ -54,7 +56,7 @@ data class JobForm(
             tankL = parsePositive(setupText(SetupField.TANK)),
             widthM = parsePositive(setupText(SetupField.WIDTH)),
             chemRateLHa = parsePositive(setupText(SetupField.CHEM_RATE)),
-            areaHa = parsePositive(setupText(SetupField.AREA)),
+            areaHa = area.hectares(setupText(SetupField.AREA)),
             speedKph = parsePositive(setupText(SetupField.SPEED)),
         ),
         additives = additives.map { Additive(it.name.trim(), parseNonNegative(it.ml)) },
@@ -62,6 +64,9 @@ data class JobForm(
         boom = boom,
         droplets = droplets,
     )
+
+    fun withSetup(field: SetupField, text: String): JobForm =
+        copy(setup = setup + (field to text), area = if (field == SetupField.AREA) PaddockArea(area.unit) else area)
 
     fun withReading(index: Int, text: String): JobForm {
         val list = readings.toMutableList()
@@ -71,7 +76,11 @@ data class JobForm(
     }
 
     companion object {
-        fun from(job: Job, unit: PressureUnit = PressureUnit.BAR): JobForm {
+        fun from(
+            job: Job,
+            unit: PressureUnit = PressureUnit.BAR,
+            areaUnit: AreaUnit = AreaUnit.HECTARES,
+        ): JobForm {
             val s = job.setup
             return JobForm(
                 id = job.id,
@@ -82,13 +91,14 @@ data class JobForm(
                     SetupField.TANK to formatInput(s.tankL),
                     SetupField.WIDTH to formatInput(s.widthM),
                     SetupField.CHEM_RATE to formatInput(s.chemRateLHa),
-                    SetupField.AREA to formatInput(s.areaHa),
+                    SetupField.AREA to areaNumber(s.areaHa, areaUnit),
                     SetupField.SPEED to formatInput(s.speedKph),
                 ),
                 additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
                 nozzleSpec = NozzleSpecForm.from(job.nozzleSpec, unit),
                 boom = job.boom,
                 droplets = job.droplets,
+                area = PaddockArea(areaUnit, s.areaHa),
             )
         }
     }
