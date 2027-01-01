@@ -84,19 +84,25 @@ private fun ArrowButton(symbol: String, description: String, enabled: Boolean, o
     val pressed by touches.collectIsPressedAsState()
     val step by rememberUpdatedState(onStep)
     var held by remember { mutableStateOf(false) }
+    // Stops the repeats as soon as the finger lifts. The pressed state changes slightly later.
+    var released by remember { mutableStateOf(false) }
     LaunchedEffect(pressed) {
         held = false
+        released = false
         if (!pressed) return@LaunchedEffect
         delay(HOLD_MS)
-        held = true
-        while (true) {
+        while (!released) {
+            held = true
             step()
             delay(REPEAT_MS)
         }
     }
     TextButton(
         // Letting go after holding also counts as a tap, which would move once more.
-        onClick = { if (held) held = false else onStep() },
+        onClick = {
+            released = true
+            if (held) held = false else onStep()
+        },
         modifier = Modifier.heightIn(min = BUTTON_HEIGHT).widthIn(min = 48.dp),
         enabled = enabled,
         contentPadding = PaddingValues(0.dp),

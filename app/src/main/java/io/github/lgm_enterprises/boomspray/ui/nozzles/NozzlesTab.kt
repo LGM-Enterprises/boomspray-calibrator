@@ -80,7 +80,7 @@ private fun FocusOnRequest(state: NozzleTabState, requesters: List<FocusRequeste
  * The box with the cursor after box [index] gains or loses it.
  * The old box can report after the new one, so it only clears its own entry.
  */
-internal fun cursorBox(now: Int?, index: Int, gained: Boolean): Int? = when {
+fun cursorBox(now: Int?, index: Int, gained: Boolean): Int? = when {
     gained -> index
     now == index -> null
     else -> now
