@@ -11,8 +11,8 @@ fun fullTankMix(plan: TankPlan, result: CalcResult, system: UnitSystem): TankMix
     if (plan.fullTanks == 0) return null
     val additives = result.dosedAdditives.map { MixLine(it.name, Format.amount(Measure.READING, it.perFullTankMl, system)) }
     return TankMix(
-        title = "Full tank",
-        note = "Mix ${plan.fullTanks} of these",
+        title = if (plan.fullTanks == 1) "Full tank" else "Full tanks",
+        note = if (plan.fullTanks == 1) "Mix 1 of these" else "Mix ${plan.fullTanks} of these, each with:",
         lines = mixLines(plan.waterPerTankL, plan.herbicidePerTankL, system) + additives,
     )
 }

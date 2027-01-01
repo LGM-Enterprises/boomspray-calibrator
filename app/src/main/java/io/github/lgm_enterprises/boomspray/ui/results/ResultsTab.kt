@@ -28,7 +28,7 @@ import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 import io.github.lgm_enterprises.boomspray.ui.nozzles.nozzleProblemTitle
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 
-/** Tab 3: warnings, tank mixes, then paddock totals. [onFix] opens the step where a problem can be fixed. */
+/** Tab 3: warnings, paddock totals, then tank mixes. [onFix] opens the step where a problem can be fixed. */
 @Composable
 fun ResultsTab(result: CalcResult, onFix: (Step) -> Unit, modifier: Modifier = Modifier) {
     val plan = result.plan ?: return NoResults(modifier)
@@ -50,9 +50,9 @@ fun ResultsTab(result: CalcResult, onFix: (Step) -> Unit, modifier: Modifier = M
         BoomText.dropletWarning(result.droplets)?.let {
             item { WarningCard(it, trailing = { FixButton { onFix(Step.SETUP) } }) }
         }
+        item { TotalsCard(plan, result) }
         fullTankMix(plan, result, system)?.let { item { MixCard(it, primary = true) } }
         partTankMix(plan, result, system)?.let { item { MixCard(it, primary = plan.fullTanks == 0) } }
-        item { TotalsCard(plan, result) }
     }
 }
 

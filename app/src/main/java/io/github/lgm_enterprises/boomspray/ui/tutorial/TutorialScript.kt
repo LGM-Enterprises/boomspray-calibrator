@@ -84,8 +84,8 @@ object TutorialScript {
             BubblePlacement.BOTTOM,
         ) { animate -> showStep(Step.SETUP); fillSetup(animate) },
         TutorialStep(
-            "Results shows the mix for each full tank first, then the final part tank and the " +
-                "paddock totals.",
+            "Results shows the paddock totals first, then the mix for each full tank and the " +
+                "final part tank.",
             BubblePlacement.BOTTOM,
         ) { showStep(Step.RESULTS) },
         TutorialStep(
