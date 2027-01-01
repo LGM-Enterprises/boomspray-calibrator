@@ -2,7 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui.setup
 
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
@@ -12,6 +12,7 @@ import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
+import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 import io.github.lgm_enterprises.boomspray.ui.parsePositive
 
 private data class FieldInfo(val field: SetupField, val label: String, val unit: String, val help: String)
@@ -36,7 +37,7 @@ fun SetupTab(
     modifier: Modifier = Modifier,
 ) {
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxHeight().readableWidth(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {

@@ -42,10 +42,13 @@ object ShareFormatter {
     }
 
     private fun StringBuilder.appendPlan(plan: TankPlan, result: CalcResult) {
-        val additives = result.additives.filter { it.name.isNotBlank() && it.perFullTankMl != null }
+        val additives = result.dosedAdditives
         appendLine()
         appendLine("Spray rate: ${Format.num(plan.sprayRateLHa, 1)} L/ha")
-        if (plan.ratesConflict) appendLine("WARNING: chemical rate is higher than the spray rate.")
+        if (plan.ratesConflict) {
+            appendLine("WARNING: chemical rate is higher than the spray rate, so no mix is possible.")
+            return
+        }
         appendLine("Total water: ${Format.num(plan.totalWaterL, 1)} L. Total herbicide: ${Format.herbicide(plan.totalHerbicideL)}")
         if (plan.fullTanks > 0) {
             appendLine()

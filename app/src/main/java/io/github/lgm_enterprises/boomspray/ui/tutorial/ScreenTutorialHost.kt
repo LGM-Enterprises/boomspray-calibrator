@@ -7,7 +7,6 @@ import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.nozzles.TimerState
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import io.github.lgm_enterprises.boomspray.ui.progress.StepProgress
-import kotlinx.coroutines.flow.combine
 import kotlinx.coroutines.flow.first
 import kotlinx.coroutines.withTimeoutOrNull
 
@@ -33,8 +32,8 @@ class ScreenTutorialHost(
     override suspend fun showStep(step: Step) {
         // Results are worked out just after the form changes; wait until the step is unlocked.
         withTimeoutOrNull(SHOW_TIMEOUT_MS) {
-            combine(vm.form, vm.result) { form, result ->
-                form != null && StepProgress.visibleSteps(form, result).any { it.step == step }
+            snapshotFlow {
+                vm.form?.let { form -> StepProgress.visibleSteps(form, vm.result).any { it.step == step } } ?: false
             }.first { it }
         }
         selectStep(step)

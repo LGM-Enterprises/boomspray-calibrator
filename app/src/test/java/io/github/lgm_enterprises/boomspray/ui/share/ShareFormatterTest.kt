@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.SprayCalculator
+import io.github.lgm_enterprises.boomspray.domain.model.Additive
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
@@ -46,5 +47,28 @@ class ShareFormatterTest {
         val text = ShareFormatter.format(job.name, SprayCalculator().calculate(job))
         assertTrue(text, "Not checked against rated flow" in text)
         assertTrue(text, "Outside" !in text)
+    }
+
+    private val mixed = Job(
+        name = "Mixed",
+        nozzleCount = 2,
+        readings = listOf(500.0, 500.0),
+        setup = Setup(tankL = 100.0, widthM = 1.0, chemRateLHa = 1.0, areaHa = 1.4, speedKph = 6.0),
+        additives = listOf(Additive("Dye"), Additive("", mlPer100L = 50.0)),
+    )
+
+    @Test
+    fun additiveWithNoNameIsStillShared() {
+        val text = ShareFormatter.format(mixed.name, SprayCalculator().calculate(mixed))
+        assertTrue(text, "Additive 2 50 ml" in text)
+        assertTrue(text, "Dye" !in text)
+    }
+
+    @Test
+    fun impossibleMixIsNotShared() {
+        val job = mixed.copy(setup = mixed.setup.copy(chemRateLHa = 500.0))
+        val text = ShareFormatter.format(job.name, SprayCalculator().calculate(job))
+        assertTrue(text, "no mix is possible" in text)
+        assertTrue(text, "Water" !in text && "Total" !in text)
     }
 }

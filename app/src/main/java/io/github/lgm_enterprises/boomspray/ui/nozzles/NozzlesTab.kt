@@ -7,29 +7,21 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
-import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
-import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.unit.dp
-import io.github.lgm_enterprises.boomspray.R
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
+import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
@@ -65,7 +57,7 @@ fun NozzlesTab(
     }
     Column(modifier.fillMaxSize()) {
         Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
+            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             NozzleCountRow(form.nozzleCount, actions.onCountChange)
@@ -76,39 +68,22 @@ fun NozzlesTab(
                     text = form.reading(i),
                     result = summary?.nozzles?.getOrNull(i),
                     enabled = form.isReadingUnlocked(i),
+                    help = lockedHelp(form, i),
+                    last = i == form.nozzleCount - 1,
                     modifier = Modifier.focusRequester(requesters[i]),
                     onChange = { actions.onReadingChange(i, it) },
                 )
             }
             SummaryCard(summary)
         }
-        TimerBar(timer, next?.plus(1), Modifier.tutorialTarget(TutorialTarget.TIMER))
+        TimerBar(timer, next?.plus(1), summary?.let(::outsideNozzlesText), Modifier.tutorialTarget(TutorialTarget.TIMER))
     }
 }
 
-@Composable
-private fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
-    var text by rememberSaveable(count) { mutableStateOf(count.toString()) }
-    Row(
-        modifier = Modifier.tutorialTarget(TutorialTarget.NOZZLE_COUNT),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        NumberField(
-            value = text,
-            onValueChange = { new ->
-                text = new
-                new.toIntOrNull()?.let(onCountChange)
-            },
-            label = "Number of nozzles on the boom",
-            modifier = Modifier.weight(1f),
-            allowDecimal = false,
-        )
-        FilledTonalIconButton(onClick = { onCountChange(count - 1) }) {
-            Icon(painterResource(R.drawable.ic_remove), "Remove a nozzle")
-        }
-        FilledTonalIconButton(onClick = { onCountChange(count + 1) }) { Icon(Icons.Filled.Add, "Add a nozzle") }
-    }
+/** Says why the first greyed-out box can't be typed in yet. */
+private fun lockedHelp(form: JobForm, index: Int): String? {
+    val firstLocked = !form.isReadingUnlocked(index) && form.isReadingUnlocked(index - 1)
+    return if (firstLocked) "Enter nozzle $index first" else null
 }
 
 @Composable
@@ -117,6 +92,8 @@ private fun NozzleRow(
     text: String,
     result: NozzleResult?,
     enabled: Boolean,
+    help: String?,
+    last: Boolean,
     modifier: Modifier,
     onChange: (String) -> Unit,
 ) {
@@ -129,8 +106,10 @@ private fun NozzleRow(
             modifier = modifier.weight(1f),
             unit = "ml",
             error = if (invalid) "Enter a number of ml" else null,
+            help = help,
             enabled = enabled,
+            imeAction = if (last) ImeAction.Done else ImeAction.Next,
         )
-        StatusChip(result)
+        StatusChip(number, result)
     }
 }

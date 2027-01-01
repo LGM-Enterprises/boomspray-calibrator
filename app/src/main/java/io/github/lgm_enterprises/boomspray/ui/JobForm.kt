@@ -83,16 +83,3 @@ fun blankJob(name: String): Job = Job(
     name = name,
     additives = listOf(Additive("EnviroDye"), Additive("Spreadwet")),
 )
-
-fun parseNumber(text: String): Double? = text.trim().replace(',', '.').toDoubleOrNull()
-
-fun parseNonNegative(text: String): Double? = parseNumber(text)?.takeIf { it >= 0 }
-
-fun parsePositive(text: String): Double? = parseNumber(text)?.takeIf { it > 0 }
-
-/** Shows 500.0 as "500" and 12.5 as "12.5" in input boxes. */
-fun formatInput(value: Double?): String = when {
-    value == null -> ""
-    value % 1.0 == 0.0 && kotlin.math.abs(value) < 1e15 -> value.toLong().toString()
-    else -> value.toString()
-}

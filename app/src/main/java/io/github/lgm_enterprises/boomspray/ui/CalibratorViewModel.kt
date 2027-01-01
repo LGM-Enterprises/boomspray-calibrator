@@ -1,5 +1,9 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import androidx.compose.runtime.derivedStateOf
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.ViewModelProvider
 import androidx.lifecycle.viewModelScope
@@ -18,7 +22,6 @@ import kotlinx.coroutines.flow.MutableStateFlow
 import kotlinx.coroutines.flow.SharingStarted
 import kotlinx.coroutines.flow.StateFlow
 import kotlinx.coroutines.flow.asStateFlow
-import kotlinx.coroutines.flow.map
 import kotlinx.coroutines.flow.stateIn
 import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
@@ -31,12 +34,11 @@ class CalibratorViewModel(
     private val tutorialPrefs: TutorialPrefs,
 ) : ViewModel() {
 
-    private val _form = MutableStateFlow<JobForm?>(null)
-    val form: StateFlow<JobForm?> = _form.asStateFlow()
+    /** Compose state rather than a flow, so a text box sees each key press before the next one arrives. */
+    var form by mutableStateOf<JobForm?>(null)
+        private set
 
-    val result: StateFlow<CalcResult?> = _form
-        .map { f -> f?.let { calculator.calculate(it.toJob()) } }
-        .stateIn(viewModelScope, SharingStarted.Eagerly, null)
+    val result: CalcResult? by derivedStateOf { form?.let { calculator.calculate(it.toJob()) } }
 
     val jobs: StateFlow<List<JobSummary>> = repo.observeJobs()
         .stateIn(viewModelScope, SharingStarted.Eagerly, emptyList())
@@ -86,14 +88,14 @@ class CalibratorViewModel(
 
     fun renameJob(id: Long, name: String) {
         val clean = name.trim().ifEmpty { return }
-        if (_form.value?.id == id) return update { it.copy(name = clean) }
+        if (form?.id == id) return update { it.copy(name = clean) }
         viewModelScope.launch { repo.load(id)?.let { repo.save(it.copy(name = clean)) } }
     }
 
     fun deleteJob(id: Long) {
         viewModelScope.launch {
             saveLock.withLock { repo.delete(id) }
-            if (_form.value?.id == id) open(repo.latest() ?: createJob())
+            if (form?.id == id) open(repo.latest() ?: createJob())
         }
     }
 
@@ -120,8 +122,8 @@ class CalibratorViewModel(
 
     /** Opens the tutorial's example job, unless it is already open. */
     suspend fun beginDemo() {
-        if (demo.isDemo(_form.value?.id)) return
-        val job = saveLock.withLock { demo.begin(_form.value?.id) }
+        if (demo.isDemo(form?.id)) return
+        val job = saveLock.withLock { demo.begin(form?.id) }
         open(job)
         // Skipped while the example job was being created: clean it up straight away.
         if (_tutorialStep.value == null) endTutorial()
@@ -133,13 +135,13 @@ class CalibratorViewModel(
 
     /** Applies an edit, then saves it in order so no edit is lost. */
     private fun update(change: (JobForm) -> JobForm) {
-        val next = _form.value?.let(change) ?: return
-        _form.value = next
+        val next = form?.let(change) ?: return
+        form = next
         viewModelScope.launch { saveLock.withLock { repo.save(next.toJob()) } }
     }
 
     private fun open(job: Job) {
-        _form.value = JobForm.from(job)
+        form = JobForm.from(job)
     }
 
     private suspend fun createJob(): Job {

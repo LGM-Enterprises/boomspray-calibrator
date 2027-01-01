@@ -16,25 +16,34 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalFocusManager
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 
 private val BUTTON_HEIGHT = 56.dp
 
-/** Collection timer pinned under the nozzle list. [nextNozzle] is 1-based, or null when all are entered. */
+/**
+ * Collection timer pinned under the nozzle list. [nextNozzle] is 1-based, or null when all are entered.
+ * [warning] is shown here because the full check is at the end of a long list.
+ */
 @Composable
-fun TimerBar(timer: TimerState, nextNozzle: Int?, modifier: Modifier = Modifier) {
+fun TimerBar(timer: TimerState, nextNozzle: Int?, warning: String?, modifier: Modifier = Modifier) {
     Surface(modifier.fillMaxWidth(), tonalElevation = 3.dp) {
         Row(
-            modifier = Modifier.padding(horizontal = 16.dp, vertical = 8.dp),
+            modifier = Modifier.readableWidth().padding(horizontal = 16.dp, vertical = 8.dp),
             verticalAlignment = Alignment.CenterVertically,
             horizontalArrangement = Arrangement.spacedBy(16.dp),
         ) {
             Column(Modifier.weight(1f)) {
-                Text(clock(timer.remaining), style = MaterialTheme.typography.headlineMedium)
+                // Larger while counting, to read at arm's length while holding the jug.
+                val type = MaterialTheme.typography
+                Text(clock(timer.remaining), style = if (timer.running) type.displayLarge else type.headlineMedium)
                 Text(
                     caption(timer.running, nextNozzle),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                 )
+                if (warning != null && !timer.running) {
+                    Text(warning, style = MaterialTheme.typography.bodyMedium, color = MaterialTheme.colorScheme.error)
+                }
             }
             TimerButton(timer)
         }
@@ -45,7 +54,7 @@ fun TimerBar(timer: TimerState, nextNozzle: Int?, modifier: Modifier = Modifier)
 private fun TimerButton(timer: TimerState) {
     val size = Modifier.heightIn(min = BUTTON_HEIGHT)
     val focus = LocalFocusManager.current
-    // Starting the timer closes the number pad: the next minute is spent holding the jug.
+    // Starting the timer closes the keyboard: the next minute is spent holding the jug.
     val start = {
         focus.clearFocus()
         timer.start()

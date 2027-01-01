@@ -1,7 +1,10 @@
 package io.github.lgm_enterprises.boomspray.ui.setup
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
+import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Delete
@@ -13,8 +16,9 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardCapitalization
-import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.AdditiveForm
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
@@ -41,28 +45,39 @@ fun AdditivesEditor(additives: List<AdditiveForm>, actions: AdditiveActions) {
     }
 }
 
+/** Above this text size the name no longer fits beside the dose, so the dose moves to its own line. */
+private const val STACK_FONT_SCALE = 1.3f
+
 @Composable
 private fun AdditiveRow(index: Int, additive: AdditiveForm, actions: AdditiveActions) {
-    val invalid = additive.ml.isNotBlank() && parseNonNegative(additive.ml) == null
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-        OutlinedTextField(
-            value = additive.name,
-            onValueChange = { actions.onNameChange(index, it) },
-            modifier = Modifier.weight(1.2f),
-            label = { Text("Name") },
-            singleLine = true,
-            keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words),
-        )
-        NumberField(
-            value = additive.ml,
-            onValueChange = { actions.onMlChange(index, it) },
-            label = "Dose",
-            modifier = Modifier.weight(1f),
-            unit = "ml",
-            error = if (invalid) "Number" else null,
-        )
-        IconButton(onClick = { actions.onRemove(index) }) {
-            Icon(Icons.Filled.Delete, contentDescription = "Remove ${additive.name}")
+    val stacked = LocalDensity.current.fontScale > STACK_FONT_SCALE
+    Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            NameField(additive.name, Modifier.weight(1.2f)) { actions.onNameChange(index, it) }
+            if (!stacked) DoseField(additive.ml, Modifier.weight(1f)) { actions.onMlChange(index, it) }
+            IconButton(onClick = { actions.onRemove(index) }) {
+                val name = additive.name.ifBlank { "additive ${index + 1}" }
+                Icon(Icons.Filled.Delete, contentDescription = "Remove $name")
+            }
         }
+        if (stacked) DoseField(additive.ml, Modifier.fillMaxWidth()) { actions.onMlChange(index, it) }
     }
+}
+
+@Composable
+private fun NameField(name: String, modifier: Modifier, onChange: (String) -> Unit) {
+    OutlinedTextField(
+        value = name,
+        onValueChange = onChange,
+        modifier = modifier,
+        label = { Text("Name") },
+        singleLine = true,
+        keyboardOptions = KeyboardOptions(capitalization = KeyboardCapitalization.Words, imeAction = ImeAction.Next),
+    )
+}
+
+@Composable
+private fun DoseField(ml: String, modifier: Modifier, onChange: (String) -> Unit) {
+    val invalid = ml.isNotBlank() && parseNonNegative(ml) == null
+    NumberField(ml, onChange, "Dose", modifier, unit = "ml", error = if (invalid) "Number" else null)
 }

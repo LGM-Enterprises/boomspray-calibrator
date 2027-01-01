@@ -20,7 +20,10 @@ data class NozzleSummary(
     val upperLimit: Double?,
     val lowerLimit: Double?,
     val nozzles: List<NozzleResult>,
-)
+) {
+    /** How many tested nozzles are too low or too high. */
+    val outsideCount: Int get() = nozzles.count { it.status == NozzleStatus.LOW || it.status == NozzleStatus.HIGH }
+}
 
 /** Tank plan for the whole paddock. Spray volumes include the herbicide. */
 data class TankPlan(
@@ -49,4 +52,10 @@ data class CalcResult(
     val nozzles: NozzleSummary,
     val plan: TankPlan?,
     val additives: List<AdditiveAmounts>,
-)
+) {
+    /** Additives with a dose. One with no name is called "Additive 2" (its place in the list), never left out. */
+    val dosedAdditives: List<AdditiveAmounts>
+        get() = additives
+            .mapIndexed { i, a -> if (a.name.isBlank()) a.copy(name = "Additive ${i + 1}") else a }
+            .filter { it.perFullTankMl != null }
+}

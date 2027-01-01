@@ -26,9 +26,6 @@ import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobsSheet
-import io.github.lgm_enterprises.boomspray.ui.keypad.KeypadController
-import io.github.lgm_enterprises.boomspray.ui.keypad.KeypadDock
-import io.github.lgm_enterprises.boomspray.ui.keypad.LocalKeypad
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleActions
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzlesTab
 import io.github.lgm_enterprises.boomspray.ui.nozzles.TimerState
@@ -49,27 +46,24 @@ import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 /** Main screen with the tutorial drawn on top while it runs. */
 @Composable
 fun CalibratorScreen(vm: CalibratorViewModel) {
-    val form by vm.form.collectAsStateWithLifecycle()
-    val result by vm.result.collectAsStateWithLifecycle()
     val tutorialStep by vm.tutorialStep.collectAsStateWithLifecycle()
     var tab by rememberSaveable { mutableStateOf(Step.NOZZLES) }
     var focusNext by rememberSaveable { mutableStateOf(false) }
     // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
     val timer = rememberTimerState { if (vm.tutorialStep.value == null) focusNext = true }
     val targets = remember { TutorialTargets() }
-    val keypad = remember { KeypadController() }
     val focus = LocalFocusManager.current
-    // Close the number pad when the tutorial starts, so it doesn't cover the bubbles.
+    // Close the keyboard when the tutorial starts, so it doesn't cover the bubbles.
     LaunchedEffect(tutorialStep != null) { if (tutorialStep != null) focus.clearFocus() }
 
-    val current = form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
+    val current = vm.form ?: return Box(Modifier.fillMaxSize(), Alignment.Center) { CircularProgressIndicator() }
     ResetTimerOnJobChange(timer, current.id)
     val host = remember(vm, timer) { ScreenTutorialHost(vm, timer) { tab = it } }
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
     val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setNozzleSpec, vm::setReading) { focusNext = false }
-    val screen = ScreenState(current, result, tab, swipeEnabled)
+    val screen = ScreenState(current, vm.result, tab, swipeEnabled)
 
-    CompositionLocalProvider(LocalTutorialTargets provides targets, LocalKeypad provides keypad) {
+    CompositionLocalProvider(LocalTutorialTargets provides targets) {
         Box(Modifier.fillMaxSize()) {
             MainScaffold(vm, screen, { tab = it }, TimerBinding(timer, focusNext, nozzleActions))
             tutorialStep?.let { TutorialLayer(it, host, targets, vm::nextTutorialStep, vm::endTutorial) }
@@ -101,7 +95,6 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
             StepPager(pager, visible, screen.swipeEnabled, Modifier.weight(1f).tutorialTarget(TutorialTarget.PAGE)) {
                 TabContent(it, screen.form, screen.result, vm, timer)
             }
-            KeypadDock()
         }
     }
     if (showJobs) {

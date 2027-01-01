@@ -3,6 +3,7 @@ package io.github.lgm_enterprises.boomspray.ui.results
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
+import androidx.compose.foundation.layout.fillMaxHeight
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
@@ -20,6 +21,8 @@ import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
+import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
+import io.github.lgm_enterprises.boomspray.ui.nozzles.outsideNozzlesText
 
 /** Tab 3: tank mixes first, then spray rate and paddock totals. */
 @Composable
@@ -29,14 +32,19 @@ fun ResultsTab(result: CalcResult?, modifier: Modifier = Modifier) {
         NoResults(modifier)
         return
     }
-    val additives = result.additives.filter { it.name.isNotBlank() && it.perFullTankMl != null }
+    val additives = result.dosedAdditives
     LazyColumn(
-        modifier = modifier.fillMaxSize(),
+        modifier = modifier.fillMaxHeight().readableWidth(),
         contentPadding = PaddingValues(16.dp),
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
+        // The amounts would include negative water, so show only what to fix.
+        if (plan.ratesConflict) {
+            item { ConflictWarning(plan.sprayRateLHa) }
+            return@LazyColumn
+        }
         item { LabelReminder() }
-        if (plan.ratesConflict) item { ConflictWarning() }
+        outsideNozzlesText(result.nozzles)?.let { item { WarningCard("$it See the Nozzles tab.") } }
         if (plan.fullTanks > 0) {
             item { MixCard("Mix for each full tank (x${plan.fullTanks})", fullTankMix(plan, additives), primary = true) }
         }
@@ -75,7 +83,15 @@ private fun LabelReminder() {
 }
 
 @Composable
-private fun ConflictWarning() {
+private fun ConflictWarning(sprayRateLHa: Double) {
+    WarningCard(
+        "This mix isn't possible. The chemical rate is higher than the spray rate of " +
+            "${Format.num(sprayRateLHa, 1)} L/ha. Check the chemical rate, speed, spray width and nozzle readings.",
+    )
+}
+
+@Composable
+private fun WarningCard(text: String) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         colors = CardDefaults.cardColors(
@@ -83,11 +99,7 @@ private fun ConflictWarning() {
             contentColor = MaterialTheme.colorScheme.onErrorContainer,
         ),
     ) {
-        Text(
-            "The chemical rate is higher than the spray rate, so the water amounts are negative. " +
-                "Check the chemical rate, speed, spray width and nozzle readings.",
-            modifier = Modifier.padding(16.dp),
-        )
+        Text(text, modifier = Modifier.padding(16.dp))
     }
 }
 
