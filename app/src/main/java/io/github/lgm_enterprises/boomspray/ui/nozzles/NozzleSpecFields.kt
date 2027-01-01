@@ -42,7 +42,7 @@ fun NozzleSpecFields(spec: NozzleSpecForm, onChange: (NozzleSpecForm) -> Unit, m
             NumberField(
                 value = spec.pressure,
                 onValueChange = { onChange(spec.copy(pressure = it)) },
-                label = "Nozzle pressure",
+                label = "Pressure",
                 modifier = Modifier.weight(1f),
                 unit = "bar",
                 error = if (spec.pressureInvalid) "Up to ${Format.num(NozzleChart.MAX_BAR, 0)} bar" else null,
