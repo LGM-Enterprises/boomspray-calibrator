@@ -1,15 +1,19 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
-import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import kotlinx.coroutines.delay
 
-/** The first-launch tour: ten bubbles that fill in an example job and explain each part. */
+/** The first-launch tour: eleven bubbles that fill in an example job and explain each part. */
 object TutorialScript {
     const val DEMO_NOZZLES = 6
 
-    /** Nozzle 6 is about 11% under the average, so it shows as too low. */
+    /** Size 02 at 3 bar is rated at 800 ml/min. */
+    val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3")
+
+    /** Nozzle 6 is about 12% under the rated flow, so it shows as too low. */
     val READINGS = listOf("810", "795", "802", "788", "815", "700")
 
     /** A 6-nozzle, 3 m boom at about 94 L/ha over 50 ha: one full tank and a part tank. */
@@ -40,18 +44,23 @@ object TutorialScript {
             TutorialTarget.NOZZLE_COUNT,
         ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
         TutorialStep(
+            "Choose your nozzle size and type the pressure. Flow chart shows the rated flow for every size.",
+            BubblePlacement.BELOW_TARGET,
+            TutorialTarget.NOZZLE_SPEC,
+        ) { animate -> pause(animate); setNozzleSpec(SPEC) },
+        TutorialStep(
             "Hold a jug under a nozzle and tap Start. After 1 minute it beeps, vibrates and moves " +
                 "to the next nozzle. Type in what you caught.",
             BubblePlacement.ABOVE_TARGET,
             TutorialTarget.TIMER,
         ) { animate -> runTimer(animate); type(animate, READINGS[0]) { setReading(0, it) } },
         TutorialStep(
-            "Each reading is compared with the average. Green is within ${NozzleCheck.LIMIT_PERCENT}%. " +
-                "Red means clean or replace that nozzle.",
+            "Each reading is compared with the rated flow for that size and pressure. Green is within " +
+                "${SPEC.limit.percent}%. Red or amber means clean or replace that nozzle.",
             BubblePlacement.BOTTOM,
         ) { animate -> fillReadings(animate) },
         TutorialStep(
-            "Nozzle 6 is outside the ${NozzleCheck.LIMIT_PERCENT}% limit, so Nozzles shows a warning. " +
+            "Nozzle 6 is outside the ${SPEC.limit.percent}% limit, so Nozzles shows a warning. " +
                 "With every nozzle filled in, the Setup tab appears.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.TABS,

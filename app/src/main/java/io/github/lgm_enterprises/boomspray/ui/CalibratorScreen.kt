@@ -66,7 +66,7 @@ fun CalibratorScreen(vm: CalibratorViewModel) {
     ResetTimerOnJobChange(timer, current.id)
     val host = remember(vm, timer) { ScreenTutorialHost(vm, timer) { tab = it } }
     val swipeEnabled = tutorialStep?.let { TutorialScript.steps[it].allowSwipe } ?: true
-    val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setReading) { focusNext = false }
+    val nozzleActions = NozzleActions(vm::setNozzleCount, vm::setNozzleSpec, vm::setReading) { focusNext = false }
     val screen = ScreenState(current, result, tab, swipeEnabled)
 
     CompositionLocalProvider(LocalTutorialTargets provides targets, LocalKeypad provides keypad) {
@@ -114,7 +114,7 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
 @Composable
 private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () -> Unit) {
     val context = LocalContext.current
-    val canShare = screen.result?.nozzles?.averageMlMin != null
+    val canShare = screen.result?.nozzles?.totalMlMin != null
     val onShare = { shareResults(context, screen.form.name, screen.result) }
     TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }

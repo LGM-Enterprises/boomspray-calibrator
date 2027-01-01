@@ -1,6 +1,9 @@
 package io.github.lgm_enterprises.boomspray.domain
 
 import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
@@ -8,41 +11,56 @@ import org.junit.Test
 
 class NozzleCheckTest {
 
-    @Test
-    fun statusLimitsMatchGrdcManual() {
-        assertEquals(NozzleStatus.BLANK, NozzleCheck.status(null))
-        assertEquals(NozzleStatus.LOW, NozzleCheck.status(0.9499))
-        assertEquals(NozzleStatus.OK, NozzleCheck.status(0.95))
-        assertEquals(NozzleStatus.OK, NozzleCheck.status(1.05))
-        assertEquals(NozzleStatus.HIGH, NozzleCheck.status(1.0501))
-    }
+    /** Size 02 at 3 bar: rated at 800 ml/min. */
+    private val spec = NozzleSpec(NozzleSize.SIZE_02, pressureBar = 3.0)
+
+    private fun statuses(spec: NozzleSpec, vararg readings: Double?) =
+        NozzleCheck.summarize(readings.toList(), spec).nozzles.map { it.status }
 
     @Test
-    fun limitsAreFivePercentEitherSideOfTheAverage() {
-        val s = NozzleCheck.summarize(listOf(665.0, 735.0, 700.0, 660.0, 740.0))
-        assertEquals(700.0, s.averageMlMin!!, 1e-9)
-        assertEquals(735.0, s.upperLimit!!, 1e-9)
-        assertEquals(665.0, s.lowerLimit!!, 1e-9)
-        val expected = listOf(NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.LOW, NozzleStatus.HIGH)
+    fun limitsAreFivePercentEitherSideOfRatedFlow() {
+        val s = NozzleCheck.summarize(listOf(760.0, 840.0, 759.0, 841.0), spec)
+        assertEquals(800.0, s.ratedMlMin!!, 1e-9)
+        assertEquals(760.0, s.lowerLimit!!, 1e-9)
+        assertEquals(840.0, s.upperLimit!!, 1e-9)
+        val expected = listOf(NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.LOW, NozzleStatus.HIGH)
         assertEquals(expected, s.nozzles.map { it.status })
     }
 
     @Test
-    fun blankReadingsAreIgnored() {
-        val s = NozzleCheck.summarize(listOf(null, 400.0, 600.0))
-        assertEquals(2, s.tested)
-        assertEquals(500.0, s.averageMlMin!!, 0.0)
-        assertEquals(NozzleStatus.BLANK, s.nozzles[0].status)
-        assertEquals(NozzleStatus.LOW, s.nozzles[1].status)
-        assertEquals(NozzleStatus.HIGH, s.nozzles[2].status)
+    fun tenPercentLimitWidensBothSides() {
+        val ten = spec.copy(limit = NozzleLimit.TEN)
+        val expected = listOf(NozzleStatus.LOW, NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.HIGH)
+        assertEquals(expected, statuses(ten, 719.0, 720.0, 880.0, 881.0))
+    }
+
+    /** The old check against the average passed this boom. */
+    @Test
+    fun evenlyWornBoomIsFlagged() {
+        assertEquals(List(3) { NozzleStatus.HIGH }, statuses(spec, 920.0, 920.0, 920.0))
     }
 
     @Test
-    fun allZeroReadingsGiveNoAverage() {
-        val s = NozzleCheck.summarize(listOf(0.0, 0.0))
-        assertEquals(2, s.tested)
+    fun oneBadNozzleDoesNotChangeTheOthers() {
+        assertEquals(listOf(NozzleStatus.OK, NozzleStatus.LOW), statuses(spec, 800.0, 100.0))
+    }
+
+    @Test
+    fun noVerdictUntilSizeAndPressureAreKnown() {
+        listOf(NozzleSpec(), spec.copy(size = null), spec.copy(pressureBar = null)).forEach {
+            val s = NozzleCheck.summarize(listOf(800.0, 100.0), it)
+            assertNull(s.ratedMlMin)
+            assertEquals(900.0, s.totalMlMin!!, 0.0)
+            assertEquals(List(2) { NozzleStatus.BLANK }, s.nozzles.map { n -> n.status })
+        }
+    }
+
+    @Test
+    fun blankReadingsAreIgnoredButZeroIsABlockedNozzle() {
+        val s = NozzleCheck.summarize(listOf(null, 0.0), spec)
+        assertEquals(1, s.tested)
         assertNull(s.totalMlMin)
-        assertNull(s.averageMlMin)
+        assertEquals(listOf(NozzleStatus.BLANK, NozzleStatus.LOW), s.nozzles.map { it.status })
     }
 
     @Test

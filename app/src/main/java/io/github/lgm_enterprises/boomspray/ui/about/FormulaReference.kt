@@ -1,6 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.about
 
-import io.github.lgm_enterprises.boomspray.domain.NozzleCheck
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
 
 /** Home page of the Grains Research and Development Corporation (GRDC) spray manual. */
 const val GRDC_MANUAL_URL =
@@ -39,17 +39,35 @@ private val GRDC_NOZZLES = FormulaSource(
     "$GRDC_MODULE_8/8.4-pressure-at-the-nozzle-and-nozzle-outputs",
 )
 
+private val ISO_NOZZLES = FormulaSource(
+    "ISO 10625:2018, nozzle sizes, colours and rated flows (preview)",
+    "https://cdn.standards.iteh.ai/samples/70624/b487a5c250ed47d58af5d6e4daf78a62/ISO-10625-2018.pdf",
+)
+
+private val OSU_PRESSURE = FormulaSource(
+    "Oklahoma State University, Calibrating a low pressure ground sprayer (four times the pressure doubles the flow)",
+    "https://extension.okstate.edu/fact-sheets/calibrating-a-low-pressure-ground-sprayer-boom-mounted-nozzles",
+)
+
 private val GRDC_RATE = FormulaSource(
     "GRDC Spray Application Manual, section 8.9 (L/ha formula)",
     "$GRDC_MODULE_8/8.9-fenceline-nozzles-and-other-banded-applications",
 )
 
-/** The app's formulas, in the order they are used. Keep in step with SprayCalculator and NozzleCheck. */
+/** The app's formulas, in the order they are used. Keep in step with SprayCalculator, NozzleChart and NozzleCheck. */
 val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     FormulaReference(
+        title = "Rated nozzle flow",
+        formula = "Rated flow = rated flow at 3 bar × √(pressure (bar) ÷ 3)",
+        note = "Example: size 02 is 0.8 L/min at 3 bar, so 0.8 × √(2 ÷ 3) = 0.653 L/min at 2 bar.",
+        sources = listOf(ISO_NOZZLES, OSU_PRESSURE),
+    ),
+    FormulaReference(
         title = "Nozzle check",
-        formula = "Average = total of all nozzles ÷ nozzles tested\nLimits = average ± ${NozzleCheck.LIMIT_PERCENT}%",
-        sources = listOf(GRDC_NOZZLES, WA_HANDBOOK),
+        formula = "Percentage = reading ÷ rated flow × 100\nLimits = rated flow " +
+            NozzleLimit.entries.joinToString(" or ") { "±${it.percent}%" },
+        note = "GRDC says to discard nozzles that are 5% or more from the maker's specification.",
+        sources = listOf(GRDC_NOZZLES),
     ),
     FormulaReference(
         title = "Effective spray width",

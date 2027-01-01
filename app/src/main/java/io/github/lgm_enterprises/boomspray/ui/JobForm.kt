@@ -16,6 +16,7 @@ data class JobForm(
     val readings: List<String>,
     val setup: Map<SetupField, String>,
     val additives: List<AdditiveForm>,
+    val nozzleSpec: NozzleSpecForm = NozzleSpecForm(),
 ) {
     fun reading(index: Int): String = readings.getOrElse(index) { "" }
 
@@ -45,6 +46,7 @@ data class JobForm(
             speedKph = parsePositive(setupText(SetupField.SPEED)),
         ),
         additives = additives.map { Additive(it.name.trim(), parseNonNegative(it.ml)) },
+        nozzleSpec = nozzleSpec.toSpec(),
     )
 
     fun withReading(index: Int, text: String): JobForm {
@@ -70,6 +72,7 @@ data class JobForm(
                     SetupField.SPEED to formatInput(s.speedKph),
                 ),
                 additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
+                nozzleSpec = NozzleSpecForm.from(job.nozzleSpec),
             )
         }
     }

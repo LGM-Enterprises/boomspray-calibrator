@@ -1,12 +1,12 @@
 package io.github.lgm_enterprises.boomspray.domain.model
 
-/** How a nozzle's output compares with the average (limits are +/-5%). */
+/** How a nozzle's output compares with its rated flow. BLANK means there is no verdict yet. */
 enum class NozzleStatus { BLANK, LOW, OK, HIGH }
 
 data class NozzleResult(
     val number: Int,
     val reading: Double?,
-    /** Reading divided by the average, e.g. 1.02 = 102%. */
+    /** Reading divided by the rated flow, e.g. 1.02 = 102%. */
     val ratio: Double?,
     val status: NozzleStatus,
 )
@@ -14,7 +14,9 @@ data class NozzleResult(
 data class NozzleSummary(
     val tested: Int,
     val totalMlMin: Double?,
-    val averageMlMin: Double?,
+    val spec: NozzleSpec,
+    /** Flow a nozzle of the chosen size should give, or null until size and pressure are entered. */
+    val ratedMlMin: Double?,
     val upperLimit: Double?,
     val lowerLimit: Double?,
     val nozzles: List<NozzleResult>,

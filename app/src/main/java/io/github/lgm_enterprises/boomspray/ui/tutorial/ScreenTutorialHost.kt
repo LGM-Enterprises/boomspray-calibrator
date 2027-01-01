@@ -2,6 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui.tutorial
 
 import androidx.compose.runtime.snapshotFlow
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
+import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.nozzles.TimerState
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
@@ -20,6 +21,8 @@ class ScreenTutorialHost(
     override suspend fun beginDemo() = vm.beginDemo()
 
     override fun setNozzleCount(count: Int) = vm.setNozzleCount(count)
+
+    override fun setNozzleSpec(spec: NozzleSpecForm) = vm.setNozzleSpec(spec)
 
     override fun setReading(index: Int, text: String) = vm.setReading(index, text)
 

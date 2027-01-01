@@ -62,6 +62,8 @@ class CalibratorViewModel(
 
     fun setReading(index: Int, text: String) = update { it.withReading(index, text) }
 
+    fun setNozzleSpec(spec: NozzleSpecForm) = update { it.copy(nozzleSpec = spec) }
+
     fun setSetup(field: SetupField, text: String) = update { it.copy(setup = it.setup + (field to text)) }
 
     fun addAdditive() = update { it.copy(additives = it.additives + AdditiveForm("", "")) }

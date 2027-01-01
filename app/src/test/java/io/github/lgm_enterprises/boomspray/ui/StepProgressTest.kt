@@ -2,6 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
@@ -21,9 +22,9 @@ class StepProgressTest {
         setup = setup, additives = emptyList(),
     )
 
-    private fun result(statuses: List<NozzleStatus>, plan: TankPlan? = null) = CalcResult(
+    private fun result(statuses: List<NozzleStatus>, plan: TankPlan? = null, rated: Double? = 1.0) = CalcResult(
         nozzles = NozzleSummary(
-            tested = statuses.size, totalMlMin = 1.0, averageMlMin = 1.0, upperLimit = 1.05, lowerLimit = 0.95,
+            tested = statuses.size, totalMlMin = 1.0, spec = NozzleSpec(), ratedMlMin = rated, upperLimit = 1.05, lowerLimit = 0.95,
             nozzles = statuses.mapIndexed { i, s -> NozzleResult(i + 1, 1.0, 1.0, s) },
         ),
         plan = plan,
@@ -57,10 +58,18 @@ class StepProgressTest {
 
     @Test
     fun setupShown_whenNozzlesComplete() {
-        val steps = StepProgress.visibleSteps(form(listOf("500", "510")), null)
+        val steps = StepProgress.visibleSteps(form(listOf("500", "510")), result(List(2) { NozzleStatus.OK }))
         assertEquals(listOf(Step.NOZZLES, Step.SETUP), steps.map { it.step })
         assertEquals(StepMark.DONE, steps[0].mark)
         assertEquals(StepMark.NONE, steps[1].mark)
+    }
+
+    @Test
+    fun nozzlesNotTicked_untilCheckedAgainstRatedFlow() {
+        val r = result(List(2) { NozzleStatus.BLANK }, rated = null)
+        val steps = StepProgress.visibleSteps(form(listOf("500", "510")), r)
+        assertEquals(listOf(Step.NOZZLES, Step.SETUP), steps.map { it.step })
+        assertEquals(StepMark.NONE, steps[0].mark)
     }
 
     @Test

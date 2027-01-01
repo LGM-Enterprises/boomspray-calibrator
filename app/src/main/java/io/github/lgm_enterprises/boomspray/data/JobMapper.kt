@@ -3,6 +3,9 @@ package io.github.lgm_enterprises.boomspray.data
 import io.github.lgm_enterprises.boomspray.data.db.JobEntity
 import io.github.lgm_enterprises.boomspray.domain.model.Additive
 import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -20,6 +23,7 @@ internal object JobMapper {
                 job.setup.areaHa, job.setup.speedKph,
             ),
             additives = job.additives.map { AdditiveDto(it.name, it.mlPer100L) },
+            nozzleSpec = job.nozzleSpec.let { NozzleSpecDto(it.size?.code, it.pressureBar, it.limit.percent) },
         )
         return JobEntity(job.id, job.name, now, json.encodeToString(JobDto.serializer(), dto))
     }
@@ -34,6 +38,7 @@ internal object JobMapper {
             readings = dto.readings,
             setup = Setup(s.tankL, s.widthM, s.chemRateLHa, s.areaHa, s.speedKph),
             additives = dto.additives.map { Additive(it.name, it.mlPer100L) },
+            nozzleSpec = dto.nozzleSpec.toSpec(),
         )
     }
 }
@@ -44,6 +49,7 @@ private data class JobDto(
     val readings: List<Double?> = emptyList(),
     val setup: SetupDto = SetupDto(),
     val additives: List<AdditiveDto> = emptyList(),
+    val nozzleSpec: NozzleSpecDto = NozzleSpecDto(),
 )
 
 @Serializable
@@ -57,3 +63,13 @@ private data class SetupDto(
 
 @Serializable
 private data class AdditiveDto(val name: String, val mlPer100L: Double? = null)
+
+/** Missing from jobs saved before the rated flow check, so every field needs a default. */
+@Serializable
+private data class NozzleSpecDto(
+    val sizeCode: String? = null,
+    val pressureBar: Double? = null,
+    val limitPercent: Int = NozzleLimit.DEFAULT.percent,
+) {
+    fun toSpec() = NozzleSpec(NozzleSize.fromCode(sizeCode), pressureBar, NozzleLimit.fromPercent(limitPercent))
+}
