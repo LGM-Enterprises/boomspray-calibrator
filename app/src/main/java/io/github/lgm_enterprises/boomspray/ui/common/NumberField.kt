@@ -58,7 +58,7 @@ fun NumberField(
  * Keeps the label in the border when the box is empty. The label only moves down into a box that shows no text,
  * so an empty box shows one character that has no width.
  */
-private object LabelInBorder : VisualTransformation {
+object LabelInBorder : VisualTransformation {
     private val onlyStart = object : OffsetMapping {
         override fun originalToTransformed(offset: Int): Int = 0
         override fun transformedToOriginal(offset: Int): Int = 0
@@ -69,8 +69,9 @@ private object LabelInBorder : VisualTransformation {
         else TransformedText(text, OffsetMapping.Identity)
 }
 
+/** The unit inside a number box. Tapping it changes the unit. */
 @Composable
-private fun UnitButton(unit: String, onChange: () -> Unit) {
+fun UnitButton(unit: String, onChange: () -> Unit) {
     TextButton(
         onClick = onChange,
         modifier = Modifier.semantics { onClick("change the unit", null) },

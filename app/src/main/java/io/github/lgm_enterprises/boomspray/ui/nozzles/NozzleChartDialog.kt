@@ -30,7 +30,7 @@ fun NozzleChartDialog(spec: NozzleSpec, unit: PressureUnit, onDismiss: () -> Uni
     val columns = NozzleChart.columnsFor(spec.pressureBar)
     AlertDialog(
         onDismissRequest = onDismiss,
-        title = { Text("Nozzle flow chart") },
+        title = { Text("Spray nozzle chart") },
         text = {
             Column(Modifier.verticalScroll(rememberScrollState())) {
                 Text(chartIntro(spec, unit, system), Modifier.padding(bottom = 12.dp))

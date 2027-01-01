@@ -59,7 +59,7 @@ object TutorialScript {
         ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
         TutorialStep(
             "Pick your nozzle size, pressure and type, and a tip says if the pressure suits the nozzle. " +
-                "Tap the pressure's unit to change it. Flow chart shows the rated flows.",
+                "Tap the pressure's unit to change it. The spray nozzle chart shows the rated flows.",
             DETAILS,
             TutorialTarget.NOZZLE_SPEC,
         ) { animate -> pause(animate); setNozzleSpec(SPEC) },

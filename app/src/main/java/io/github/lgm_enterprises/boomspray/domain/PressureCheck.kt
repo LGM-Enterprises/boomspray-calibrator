@@ -10,9 +10,7 @@ object PressureCheck {
 
     fun fit(range: PressureRange, bar: Double): PressureFit = when {
         bar < range.lowest - ROUNDING_BAR -> PressureFit.TOO_LOW
-        bar < range.bestFrom - ROUNDING_BAR -> PressureFit.BELOW_BEST
-        bar <= range.sureTo + ROUNDING_BAR -> PressureFit.RECOMMENDED
-        bar <= range.highest + ROUNDING_BAR -> PressureFit.HIGH_FOR_SOME
+        bar <= range.sureTo + ROUNDING_BAR -> PressureFit.ACCEPTABLE
         else -> PressureFit.TOO_HIGH
     }
 }

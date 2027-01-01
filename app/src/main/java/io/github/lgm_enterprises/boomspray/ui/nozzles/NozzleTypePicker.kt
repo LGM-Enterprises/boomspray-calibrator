@@ -2,6 +2,7 @@ package io.github.lgm_enterprises.boomspray.ui.nozzles
 
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.fillMaxWidth
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -23,6 +24,7 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
+import io.github.lgm_enterprises.boomspray.ui.common.compactHeight
 
 /** Menu of nozzle types. Tapping one opens its makes and models, with a choice for any that isn't listed. */
 @Composable
@@ -35,7 +37,7 @@ fun NozzleTypePicker(type: NozzleType?, model: NozzleModel?, onPick: (NozzleType
                 unfolded = type
                 open = true
             },
-            modifier = Modifier.fillMaxWidth(),
+            modifier = Modifier.fillMaxWidth().heightIn(min = compactHeight()),
         ) {
             Text(model?.label ?: type?.label ?: "Nozzle type")
         }

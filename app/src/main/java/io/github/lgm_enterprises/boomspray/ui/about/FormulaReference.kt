@@ -110,10 +110,12 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     ),
     FormulaReference(
         title = "Recommended pressure",
-        formula = NozzleType.entries.joinToString("\n") { "${it.label}: ${it.range.lowest} to ${it.range.highest} bar" },
+        formula = NozzleType.entries.joinToString("\n") {
+            "${it.label}: ${it.range.bestFrom} to ${it.range.sureTo} bar"
+        },
         note = "The range depends on the nozzle and is the same for every size. TeeJet DG and TT and Hardi LD have " +
-            "ranges of their own. Each type has a narrower range " +
-            "that it works best in. Your nozzle maker's chart comes first.",
+            "ranges of their own. Most types also work a little lower, which the app calls acceptable. Only some " +
+            "nozzles go higher, which it calls too high. Your nozzle maker's chart comes first.",
         sources = listOf(GRDC_POCKET_GUIDE),
     ),
     FormulaReference(
