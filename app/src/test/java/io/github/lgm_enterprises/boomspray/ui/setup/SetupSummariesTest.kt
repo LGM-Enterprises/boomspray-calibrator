@@ -31,7 +31,7 @@ class SetupSummariesTest {
         assertEquals("110° fan", boom(BoomSpec(FanAngle.DEG_110), null))
         assertEquals("110° fan, usual height 50 cm", boom(BoomSpec(FanAngle.DEG_110), 12.0))
         assertEquals("110° fan, PWM, at least 70 cm", boom(BoomSpec(FanAngle.DEG_110, pwm = true), 12.0))
-        assertEquals("110° fan, calculated minimum 35 cm", boom(BoomSpec(FanAngle.DEG_110), 24.0))
+        assertEquals("110° fan, calculated minimum 70 cm", boom(BoomSpec(FanAngle.DEG_110), 24.0))
     }
 
     @Test

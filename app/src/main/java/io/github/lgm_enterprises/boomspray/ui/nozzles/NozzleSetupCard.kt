@@ -27,7 +27,8 @@ import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
 /**
  * Nozzle count, size, pressure, limit and spoken prompts, folded to one line once they are filled in.
- * It stays open for a new job, and folds away when the first reading is started.
+ * It stays open for a new job, and folds away when a reading is started.
+ * Filling it in never folds it, because that would close the keyboard partway through a number.
  */
 @Composable
 fun NozzleSetupCard(
@@ -37,14 +38,19 @@ fun NozzleSetupCard(
     startedReading: Boolean,
     actions: NozzleActions,
 ) {
-    // Null until the user opens or closes it, or starts a reading.
-    var chosen by rememberSaveable(form.id) { mutableStateOf<Boolean?>(null) }
     val complete = summary.ratedMlMin != null
-    LaunchedEffect(startedReading) { if (startedReading && complete) chosen = false }
-    val open = chosen ?: (!complete || form.enteredReadings() == 0)
+    val hasReadings = form.enteredReadings() > 0
+    var open by rememberSaveable(form.id) { mutableStateOf(!complete || !hasReadings) }
+    var hadReadings by rememberSaveable(form.id) { mutableStateOf(hasReadings) }
+    LaunchedEffect(startedReading) { if (startedReading && complete) open = false }
+    // The tutorial fills in readings without the cursor.
+    LaunchedEffect(form.id, hasReadings) {
+        if (hasReadings && !hadReadings && complete) open = false
+        hadReadings = hasReadings
+    }
     PlainCard {
-        if (open) NozzleSetupFields(form, voiceOn, actions) { chosen = false }
-        else NozzleSetupLine(form, summary) { chosen = true }
+        if (open) NozzleSetupFields(form, voiceOn, actions) { open = false }
+        else NozzleSetupLine(form, summary) { open = true }
     }
 }
 

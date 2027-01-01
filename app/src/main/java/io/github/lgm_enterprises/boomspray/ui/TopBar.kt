@@ -2,7 +2,6 @@ package io.github.lgm_enterprises.boomspray.ui
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info

@@ -35,8 +35,9 @@ fun NozzlesTab(
     modifier: Modifier = Modifier,
 ) {
     val requesters = remember(form.nozzleCount) { List(form.nozzleCount) { FocusRequester() } }
-    // The box being typed in, if any.
-    var focused by remember(form.id) { mutableStateOf<Int?>(null) }
+    // The box being typed in, if any. Not reset with the job, because the cursor can stay in its box.
+    var focused by remember { mutableStateOf<Int?>(null) }
+    val onCursor = { index: Int, gained: Boolean -> focused = cursorBox(focused, index, gained) }
     LaunchedEffect(state.focusOn) {
         val index = state.focusOn ?: return@LaunchedEffect
         requesters.getOrNull(index)?.requestFocus()
@@ -56,11 +57,21 @@ fun NozzlesTab(
                 // Not while typing: the card would push the box down, and half a number always looks low.
                 if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
                 ProgressLine(form, summary)
-                ReadingList(form, summary, typing ?: next, requesters, actions) { focused = it }
+                ReadingList(form, summary, typing ?: next, requesters, actions, onCursor)
                 FlowCard(summary)
             }
             NozzleBar(typing, next, actions)
         }
         if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
     }
+}
+
+/**
+ * The box with the cursor after box [index] gains or loses it.
+ * The old box can report after the new one, so it only clears its own entry.
+ */
+internal fun cursorBox(now: Int?, index: Int, gained: Boolean): Int? = when {
+    gained -> index
+    now == index -> null
+    else -> now
 }

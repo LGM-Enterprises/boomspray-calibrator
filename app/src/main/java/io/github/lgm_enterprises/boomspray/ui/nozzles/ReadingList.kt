@@ -43,7 +43,7 @@ private val ROW_HEIGHT = 56.dp
 /**
  * One line per nozzle. [current] is the one being typed in, or the next to do, and is highlighted.
  * Not a lazy list, so the keyboard's Next key can reach every nozzle.
- * [onFocus] reports the nozzle being typed in, or null when none is.
+ * [onFocus] reports each box as it gains (true) or loses (false) the cursor.
  */
 @Composable
 fun ReadingList(
@@ -52,7 +52,7 @@ fun ReadingList(
     current: Int?,
     requesters: List<FocusRequester>,
     actions: NozzleActions,
-    onFocus: (Int?) -> Unit,
+    onFocus: (Int, Boolean) -> Unit,
 ) {
     PlainCard {
         repeat(form.nozzleCount) { i ->
@@ -69,7 +69,7 @@ fun ReadingList(
                 row = row,
                 onChange = { actions.onReadingChange(i, it) },
                 onDone = { actions.onReadingDone(i) },
-                onFocus = { onFocus(if (it) i else null) },
+                onFocus = { onFocus(i, it) },
                 modifier = Modifier.focusRequester(requesters[i]),
             )
         }
