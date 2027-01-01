@@ -11,7 +11,7 @@ import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
 
 /** Converts between domain jobs and database rows. Inputs are stored as JSON. */
-internal object JobMapper {
+object JobMapper {
     private val json = Json { ignoreUnknownKeys = true }
 
     fun toEntity(job: Job, now: Long): JobEntity {
