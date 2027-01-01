@@ -83,6 +83,9 @@ private data class ScreenState(val form: JobForm, val result: CalcResult, val ta
 private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (Step) -> Unit, test: NozzleTest) {
     var showJobs by rememberSaveable { mutableStateOf(false) }
     var showAbout by rememberSaveable { mutableStateOf(false) }
+    // These boxes cover the page, so the app must not go on listening behind them.
+    val covered = showJobs || showAbout
+    LaunchedEffect(covered, test.listening != null) { if (covered) test.typeInstead() }
     Scaffold(
         topBar = { ScreenTopBar(screen, onJobs = { showJobs = true }, onAbout = { showAbout = true }) },
     ) { inner ->
