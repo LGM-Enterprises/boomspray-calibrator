@@ -14,6 +14,7 @@ import androidx.compose.ui.focus.onFocusChanged
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
+import io.github.lgm_enterprises.boomspray.ui.common.CHANGE_UNIT_TIP
 import io.github.lgm_enterprises.boomspray.ui.common.HelpText
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
@@ -43,15 +44,14 @@ private val CHEM_RATE =
 /** The five values every job needs. */
 @Composable
 fun SetupFields(form: JobForm, onChange: (SetupField, String) -> Unit, onAreaUnit: () -> Unit) {
-    val unit = form.area.unit
-    val area = AREA.copy(unit = unit.label, onUnitClick = onAreaUnit)
+    val area = AREA.copy(unit = form.area.unit.label, onUnitClick = onAreaUnit)
     SectionCard("Sprayer") {
         FieldGroup(listOf(TANK, WIDTH), form, onChange)
         FieldGroup(listOf(SPEED), form, onChange)
     }
     SectionCard("Paddock and chemical") {
         FieldGroup(listOf(area, CHEM_RATE), form, onChange)
-        HelpText("Tap ${unit.label} to change the paddock size to ${unit.other().plural}.")
+        HelpText(CHANGE_UNIT_TIP)
     }
 }
 
