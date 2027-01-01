@@ -15,9 +15,6 @@ data class Amount(val value: String, val unit: String) {
 object Format {
     private const val ML_PER_L = 1000
 
-    /** As many as herbicide has, so the amounts in a tank add up to its capacity. */
-    private const val WATER_DECIMALS = 2
-
     fun num(value: Double?, decimals: Int): String =
         value?.let { String.format(Locale.getDefault(), "%,.${decimals}f", it) } ?: "-"
 
@@ -36,11 +33,17 @@ object Format {
     fun herbicide(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String =
         herbicideAmount(litres, system).toString()
 
-    /** Water to a hundredth of a litre or gallon, without zeros on the end. */
+    /** Water to a tenth of a litre or gallon, shown with two decimals to line up with the herbicide: "396.90 L". */
     fun waterAmount(litres: Double?, system: UnitSystem = UnitSystem.METRIC): Amount {
-        val exact = litres?.let { Measure.TANK.fromMetric(it, system).toBigDecimal() }
-        val decimals = exact?.setScale(WATER_DECIMALS, RoundingMode.HALF_UP)?.stripTrailingZeros()?.scale()?.coerceAtLeast(0) ?: 0
-        return amount(Measure.TANK, litres, system, decimals)
+        val unit = Measure.TANK.unit(system).label
+        val tenths = litres?.let { Measure.TANK.fromMetric(it, system).toBigDecimal().setScale(1, RoundingMode.HALF_UP) }
+        return if (tenths == null) Amount("-", "") else Amount(num(tenths.toDouble(), decimals = 2), unit)
+    }
+
+    /** A whole tank's volume, to a hundredth of a litre or gallon and without zeros on the end: "3,000 L". */
+    fun tankVolume(litres: Double, system: UnitSystem): String {
+        val shown = Measure.TANK.fromMetric(litres, system).toBigDecimal().setScale(2, RoundingMode.HALF_UP)
+        return amount(Measure.TANK, litres, system, shown.stripTrailingZeros().scale().coerceAtLeast(0)).toString()
     }
 
     fun water(litres: Double?, system: UnitSystem = UnitSystem.METRIC): String = waterAmount(litres, system).toString()

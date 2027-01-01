@@ -39,11 +39,11 @@ class FormatTest {
     }
 
     @Test
-    fun waterHasUpToTwoDecimals() {
-        assertEquals("2,952.99 L", Format.water(2952.99))
-        assertEquals("3,000 L", Format.water(2999.999))
-        assertEquals("2,952.6 L", Format.water(2952.6))
-        assertEquals("14.72 L", Format.water(14.72))
+    fun waterIsRoundedToATenthAndShownWithTwoDecimals() {
+        assertEquals("2,953.00 L", Format.water(2952.99))
+        assertEquals("396.90 L", Format.water(396.87))
+        assertEquals("3,000 L", Format.tankVolume(3000.0, UnitSystem.METRIC))
+        assertEquals("14.70 L", Format.water(14.72))
         assertEquals("-", Format.water(null))
     }
 
@@ -54,8 +54,8 @@ class FormatTest {
     fun usAmountsUseGallonsAndFluidOunces() {
         assertEquals("12.8 fl oz", Format.herbicide(0.3785411784, UnitSystem.US))
         assertEquals("7.04 gal", Format.herbicide(26.64224, UnitSystem.US))
-        assertEquals("780.1 gal", Format.water(2952.99, UnitSystem.US))
-        assertEquals("3.89 gal", Format.water(14.72, UnitSystem.US))
+        assertEquals("780.10 gal", Format.water(2952.99, UnitSystem.US))
+        assertEquals("3.90 gal", Format.water(14.72, UnitSystem.US))
         assertEquals("0.209 gal/min", Format.nozzleFlow(789.6, UnitSystem.US).toString())
         assertEquals("18.8 L/min", Format.boomFlow(18_760.0, UnitSystem.METRIC).toString())
     }
