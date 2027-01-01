@@ -86,6 +86,13 @@ private fun Countdown(timer: TimerState, clockHeight: Dp) {
             style = MaterialTheme.typography.bodyLarge,
             textAlign = TextAlign.Center,
         )
+        Text(
+            "For the best accuracy, weigh the jug instead of reading its scale. 1 gram of water is 1 ml. " +
+                "Take off the weight of the empty jug.",
+            style = MaterialTheme.typography.bodyLarge,
+            fontWeight = FontWeight.Bold,
+            textAlign = TextAlign.Center,
+        )
     }
 }
 

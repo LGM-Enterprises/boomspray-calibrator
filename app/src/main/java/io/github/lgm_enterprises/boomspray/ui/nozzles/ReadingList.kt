@@ -68,7 +68,6 @@ fun ReadingList(
             ReadingRow(
                 row = row,
                 onChange = { actions.onReadingChange(i, it) },
-                onDone = { actions.onReadingDone(i) },
                 onFocus = { onFocus(i, it) },
                 modifier = Modifier.focusRequester(requesters[i]),
             )
@@ -90,16 +89,11 @@ private data class ReadingRowState(
 private fun ReadingRow(
     row: ReadingRowState,
     onChange: (String) -> Unit,
-    onDone: () -> Unit,
     onFocus: (Boolean) -> Unit,
     modifier: Modifier,
 ) {
     var hasFocus by remember { mutableStateOf(false) }
-    var edited by remember { mutableStateOf(false) }
-    val text = rememberNumberText(row.text, allowDecimal = true) {
-        edited = true
-        onChange(it)
-    }
+    val text = rememberNumberText(row.text, allowDecimal = true, onChange)
     val scheme = MaterialTheme.colorScheme
     BasicTextField(
         value = text.shown,
@@ -109,8 +103,6 @@ private fun ReadingRow(
             if (it.isFocused != hasFocus) {
                 hasFocus = it.isFocused
                 onFocus(hasFocus)
-                if (!hasFocus && edited) onDone()
-                edited = false
             }
         },
         enabled = row.enabled,

@@ -4,21 +4,36 @@ import io.github.lgm_enterprises.boomspray.domain.NozzleChart
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
+import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 
 /** Nozzle size, pressure and limit as entered. Pressure stays as text so partly typed numbers survive. */
 data class NozzleSpecForm(
     val size: NozzleSize? = null,
+    /** In [unit]. Change it with [withPressure]. */
     val pressure: String = "",
     val limit: NozzleLimit = NozzleLimit.DEFAULT,
+    val unit: PressureUnit = PressureUnit.BAR,
+    /** The unrounded pressure behind a converted number, so changing units never alters it. Null once typed. */
+    private val exactBar: Double? = null,
 ) {
-    private val pressureBar: Double? get() = parseNumber(pressure)?.takeIf(NozzleChart::isUsablePressure)
+    private val pressureBar: Double?
+        get() = (exactBar ?: parseNumber(pressure)?.let(unit::toBar))?.takeIf(NozzleChart::isUsablePressure)
 
     val pressureInvalid: Boolean get() = pressure.isNotBlank() && pressureBar == null
+
+    fun withPressure(text: String): NozzleSpecForm = copy(pressure = text, exactBar = null)
+
+    /** The same pressure in another unit. A number that isn't usable is left as typed, since its unit may be wrong. */
+    fun inUnit(new: PressureUnit): NozzleSpecForm = when {
+        new == unit -> this
+        pressureBar == null -> copy(unit = new)
+        else -> from(toSpec(), new)
+    }
 
     fun toSpec(): NozzleSpec = NozzleSpec(size, pressureBar, limit)
 
     companion object {
-        fun from(spec: NozzleSpec): NozzleSpecForm =
-            NozzleSpecForm(spec.size, formatInput(spec.pressureBar), spec.limit)
+        fun from(spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): NozzleSpecForm =
+            NozzleSpecForm(spec.size, pressureNumber(spec.pressureBar, unit), spec.limit, unit, spec.pressureBar)
     }
 }

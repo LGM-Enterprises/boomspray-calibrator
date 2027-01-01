@@ -22,7 +22,7 @@ When you tap Share, the app passes a text summary of the current job to the app 
 
 ## Spoken prompts
 
-During the nozzle test the app can speak prompts, such as the nozzle number and the reading you typed. It passes that text to your phone's own text-to-speech service. You can turn spoken prompts off on the Nozzles screen.
+During the nozzle test the app can speak prompts, such as the nozzle number. It passes that text to your phone's own text-to-speech service. You can turn spoken prompts off on the Nozzles screen, or in Options under About.
 
 ## Permissions
 

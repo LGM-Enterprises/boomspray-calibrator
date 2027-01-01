@@ -19,12 +19,12 @@ fun TotalsCard(plan: TankPlan, result: CalcResult) {
         result.boomHeight?.let { height ->
             val published = height.publishedM
             val label = when {
-                published == null -> "Calculated minimum boom height"
+                published == null -> "Boom height (min)"
                 height.spec.pwm -> "GRDC minimum boom height for PWM"
                 else -> "Usual boom height (GRDC)"
             }
             ValueRow(label, BoomText.cm(published ?: height.minimumM))
         }
-        if (result.droplets?.status == DropletStatus.MEETS_LABEL) ValueRow("Droplet size", "Meets label")
+        if (result.droplets?.status == DropletStatus.MEETS_LABEL) ValueRow("Droplet size", "Acceptable")
     }
 }

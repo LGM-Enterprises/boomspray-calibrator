@@ -6,9 +6,11 @@ import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 data class NozzleActions(
     val onCountChange: (Int) -> Unit,
     val onSpecChange: (NozzleSpecForm) -> Unit,
+    /** Opens (true) or closes the nozzle details. */
+    val onSetupOpen: (Boolean) -> Unit,
+    /** Changes the pressure to the next unit. */
+    val onPressureUnit: () -> Unit,
     val onReadingChange: (Int, String) -> Unit,
-    /** The user has typed a reading and moved on from its box. */
-    val onReadingDone: (Int) -> Unit,
     val onVoiceChange: (Boolean) -> Unit,
     val onStartTimer: (Int) -> Unit,
     val onStopTimer: () -> Unit,
@@ -17,5 +19,8 @@ data class NozzleActions(
     val onFocusHandled: () -> Unit,
 )
 
-/** What the Nozzles tab needs besides the job: the nozzle that should get the cursor, and the voice setting. */
-data class NozzleTabState(val focusOn: Int?, val voiceOn: Boolean)
+/**
+ * What the Nozzles tab needs besides the job: the nozzle that should get the cursor, the voice setting,
+ * and whether the nozzle details are open, which hides the nozzle tests.
+ */
+data class NozzleTabState(val focusOn: Int?, val voiceOn: Boolean, val setupOpen: Boolean)

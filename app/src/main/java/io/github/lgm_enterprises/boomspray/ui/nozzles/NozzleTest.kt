@@ -40,12 +40,6 @@ class NozzleTest(
         timer.stop()
     }
 
-    fun readBack(nozzle: Int) {
-        val form = vm.form ?: return
-        val result = vm.result?.nozzles?.nozzles?.getOrNull(nozzle) ?: return
-        NozzlePrompts.reading(result, form.firstBlankReading() == null)?.let { speaker.say(it) }
-    }
-
     fun focusHandled() {
         focusOn = null
     }
@@ -53,13 +47,14 @@ class NozzleTest(
 
 @Composable
 fun rememberNozzleTest(vm: CalibratorViewModel): NozzleTest {
-    val speaker = rememberSpeaker(vm.voiceOn)
+    val speaker = rememberSpeaker(vm.voiceOn, vm.voiceName)
     val focus = rememberSaveable { mutableStateOf<Int?>(null) }
     val timer = rememberTimerState(
         onSecond = { left -> NozzlePrompts.countdown(left)?.let { speaker.say(it) } },
         onFinished = { nozzle ->
             // During the tutorial the cursor stays put, so the keyboard doesn't cover the bubbles.
             if (vm.tutorialStep.value == null) {
+                vm.openNozzleSetup(false)
                 focus.value = nozzle
                 speaker.say(NozzlePrompts.timeUp(nozzle + 1), AFTER_BEEP_MS)
             }

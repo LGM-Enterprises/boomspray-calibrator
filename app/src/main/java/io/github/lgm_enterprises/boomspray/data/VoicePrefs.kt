@@ -1,6 +1,9 @@
 package io.github.lgm_enterprises.boomspray.data
 
-/** Whether the app speaks prompts during the nozzle test. */
+/** How the app speaks prompts during the nozzle test. */
 interface VoicePrefs {
     var on: Boolean
+
+    /** The phone's own name for the chosen voice, or null for its usual one. */
+    var voiceName: String?
 }

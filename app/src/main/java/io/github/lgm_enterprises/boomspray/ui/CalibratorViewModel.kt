@@ -12,6 +12,7 @@ import androidx.lifecycle.viewmodel.viewModelFactory
 import io.github.lgm_enterprises.boomspray.BoomsprayApp
 import io.github.lgm_enterprises.boomspray.data.JobRepository
 import io.github.lgm_enterprises.boomspray.data.TutorialPrefs
+import io.github.lgm_enterprises.boomspray.data.UnitPrefs
 import io.github.lgm_enterprises.boomspray.data.VoicePrefs
 import io.github.lgm_enterprises.boomspray.domain.Calculator
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
@@ -36,6 +37,7 @@ class CalibratorViewModel(
     private val calculator: Calculator,
     private val tutorialPrefs: TutorialPrefs,
     private val voicePrefs: VoicePrefs,
+    private val unitPrefs: UnitPrefs,
 ) : ViewModel() {
 
     /** Compose state rather than a flow, so a text box sees each key press before the next one arrives. */
@@ -55,6 +57,14 @@ class CalibratorViewModel(
     var voiceOn by mutableStateOf(voicePrefs.on)
         private set
 
+    /** The phone's name for the chosen voice, or null for its usual one. */
+    var voiceName by mutableStateOf(voicePrefs.voiceName)
+        private set
+
+    /** Whether the nozzle details are open for changes. The nozzle tests are hidden until they are done. */
+    var nozzleSetupOpen by mutableStateOf(true)
+        private set
+
     private val saveLock = Mutex()
     private val demo = DemoJobs(repo, tutorialPrefs)
 
@@ -71,13 +81,31 @@ class CalibratorViewModel(
         voicePrefs.on = on
     }
 
+    fun chooseVoice(name: String?) {
+        voiceName = name
+        voicePrefs.voiceName = name
+    }
+
     fun setNozzleCount(count: Int) = update {
         it.copy(nozzleCount = count.coerceIn(Job.MIN_NOZZLES, Job.MAX_NOZZLES))
     }
 
     fun setReading(index: Int, text: String) = update { it.withReading(index, text) }
 
-    fun setNozzleSpec(spec: NozzleSpecForm) = update { it.copy(nozzleSpec = spec) }
+    /** Shown in the user's own unit, whichever one [spec] came in. */
+    fun setNozzleSpec(spec: NozzleSpecForm) = update { it.copy(nozzleSpec = spec.inUnit(unitPrefs.pressure)) }
+
+    /** Opening the nozzle details again keeps every reading. */
+    fun openNozzleSetup(open: Boolean) {
+        nozzleSetupOpen = open
+    }
+
+    /** Moves on to the next pressure unit and remembers it for every job. */
+    fun nextPressureUnit() {
+        val spec = form?.nozzleSpec ?: return
+        unitPrefs.pressure = spec.unit.next()
+        setNozzleSpec(spec)
+    }
 
     fun setSetup(field: SetupField, text: String) = update { it.copy(setup = it.setup + (field to text)) }
 
@@ -158,7 +186,9 @@ class CalibratorViewModel(
     }
 
     private fun open(job: Job) {
-        form = JobForm.from(job)
+        val opened = JobForm.from(job, unitPrefs.pressure)
+        form = opened
+        nozzleSetupOpen = !opened.nozzleTestsStarted
     }
 
     private suspend fun createJob(): Job {
@@ -171,7 +201,7 @@ class CalibratorViewModel(
         val Factory: ViewModelProvider.Factory = viewModelFactory {
             initializer {
                 val app = this[ViewModelProvider.AndroidViewModelFactory.APPLICATION_KEY] as BoomsprayApp
-                CalibratorViewModel(app.jobRepository, app.calculator, app.tutorialPrefs, app.voicePrefs)
+                CalibratorViewModel(app.jobRepository, app.calculator, app.tutorialPrefs, app.voicePrefs, app.unitPrefs)
             }
         }
     }

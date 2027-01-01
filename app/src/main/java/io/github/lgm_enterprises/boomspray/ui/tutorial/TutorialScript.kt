@@ -12,10 +12,10 @@ import kotlinx.coroutines.delay
 object TutorialScript {
     const val DEMO_NOZZLES = 6
 
-    /** Size 02 at 3 bar is rated at 800 ml/min. */
+    /** Size 02 at 3 bar is rated at 790 ml/min. */
     val SPEC = NozzleSpecForm(size = NozzleSize.SIZE_02, pressure = "3")
 
-    /** Nozzle 2 is about 12% under the rated flow. It is near the top so no bubble covers its red chip. */
+    /** Nozzle 2 is about 11% under the rated flow. It is near the top so no bubble covers its red chip. */
     val READINGS = listOf("810", "700", "802", "788", "815", "795")
 
     /** A 6-nozzle, 3 m boom at about 94 L/ha over 50 ha: one full tank and a part tank. */
@@ -49,10 +49,16 @@ object TutorialScript {
             TutorialTarget.NOZZLE_COUNT,
         ) { animate -> pause(animate); setNozzleCount(DEMO_NOZZLES) },
         TutorialStep(
-            "Choose your nozzle size and type the pressure. Flow chart shows the rated flow for every size.",
+            "Choose your nozzle size and type the pressure. Tap its unit to switch between bar, kPa and psi. " +
+                "Flow chart shows the rated flow for every size. Done shows the nozzle tests.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.NOZZLE_SPEC,
-        ) { animate -> pause(animate); setNozzleSpec(SPEC) },
+        ) { animate ->
+            pause(animate)
+            setNozzleSpec(SPEC)
+            // Only when moving on, because this hides the boxes being explained.
+            if (!animate) showNozzleTests()
+        },
         TutorialStep(
             "Tap here, then hold a jug under the nozzle. After 1 minute it beeps and vibrates, and you " +
                 "type in what you caught. Spoken prompts tell you when to start and stop.",
@@ -87,7 +93,7 @@ object TutorialScript {
             allowSwipe = true,
         ) { animate -> if (animate) swipeDemo() },
         TutorialStep(
-            "Saved jobs keeps your jobs. Share sends the results. About has the privacy policy and " +
+            "Saved jobs keeps your jobs. Share sends the results. About has the voice options, privacy policy and " +
                 "replays this tour.",
             BubblePlacement.BELOW_TARGET,
             TutorialTarget.TOP_ACTIONS,

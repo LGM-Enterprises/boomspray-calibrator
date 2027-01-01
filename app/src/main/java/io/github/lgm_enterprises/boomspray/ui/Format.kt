@@ -36,6 +36,9 @@ object Format {
 
     fun water(litres: Double?): String = waterAmount(litres).toString()
 
+    /** A flow kept in ml/min, shown in L/min. */
+    fun litresPerMin(mlMin: Double?, decimals: Int): String = num(mlMin?.div(ML_PER_L), decimals)
+
     fun percent(ratio: Double?): String =
         ratio?.let { String.format(Locale.getDefault(), "%.0f%%", it * 100) } ?: ""
 }

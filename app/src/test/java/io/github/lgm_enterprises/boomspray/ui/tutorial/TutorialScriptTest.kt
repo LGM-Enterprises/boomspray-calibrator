@@ -16,6 +16,7 @@ class TutorialScriptTest {
         var demoStarts = 0
         var count = 0
         var spec: NozzleSpecForm? = null
+        var testsShown = false
         val readings = mutableMapOf<Int, String>()
         val setup = mutableMapOf<SetupField, String>()
         var boomSpec: BoomSpec? = null
@@ -26,6 +27,7 @@ class TutorialScriptTest {
         override suspend fun beginDemo() { demoStarts++ }
         override fun setNozzleCount(count: Int) { this.count = count }
         override fun setNozzleSpec(spec: NozzleSpecForm) { this.spec = spec }
+        override fun showNozzleTests() { testsShown = true }
         override fun setReading(index: Int, text: String) { readings[index] = text }
         override fun setSetup(field: SetupField, text: String) { setup[field] = text }
         override fun setBoom(boom: BoomSpec) { boomSpec = boom }
@@ -63,6 +65,7 @@ class TutorialScriptTest {
         assertEquals(1, host.demoStarts)
         assertEquals(TutorialScript.DEMO_NOZZLES, host.count)
         assertEquals(TutorialScript.SPEC, host.spec)
+        assertTrue(host.testsShown)
         assertEquals(TutorialScript.READINGS, (0 until TutorialScript.DEMO_NOZZLES).map { host.readings[it] })
         assertEquals(TutorialScript.SETUP.toMap(), host.setup)
         assertEquals(TutorialScript.BOOM, host.boomSpec)

@@ -39,6 +39,11 @@ private val GRDC_NOZZLES = FormulaSource(
     "$GRDC_MODULE_8/8.4-pressure-at-the-nozzle-and-nozzle-outputs",
 )
 
+private val GRDC_GUIDE = FormulaSource(
+    "GRDC, Standard nozzle selection guide, 50 cm and 38.1 cm (L/min for each size and pressure)",
+    "https://grdc.com.au/__data/assets/pdf_file/0023/614147/nozzle-selection-guide-50-cm-38-1-cm-grdc-241126.pdf",
+)
+
 private val ISO_NOZZLES = FormulaSource(
     "ISO 10625:2018, nozzle sizes, colours and rated flows (preview)",
     "https://cdn.standards.iteh.ai/samples/70624/b487a5c250ed47d58af5d6e4daf78a62/ISO-10625-2018.pdf",
@@ -74,9 +79,11 @@ private val GRDC_DROPLETS = FormulaSource(
 val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     FormulaReference(
         title = "Rated nozzle flow",
-        formula = "Rated flow = rated flow at 3 bar × √(pressure (bar) ÷ 3)",
-        note = "Example: size 02 is 0.8 L/min at 3 bar, so 0.8 × √(2 ÷ 3) = 0.653 L/min at 2 bar.",
-        sources = listOf(ISO_NOZZLES, OSU_PRESSURE),
+        formula = "Rated flow (L/min) = nozzle size ÷ 10 × 3.785 × √(pressure (bar) ÷ 2.758)",
+        note = "A nozzle's size is its flow in tenths of a US gallon a minute at 40 psi (2.758 bar), so sizes 015, 025 " +
+            "and 035 count as 1.5, 2.5 and 3.5. Example: size 02 at 3 bar is 0.2 × 3.785 × √(3 ÷ 2.758) = 0.79 L/min, " +
+            "as in GRDC's guide. ISO 10625 rounds this to 0.8.",
+        sources = listOf(GRDC_GUIDE, ISO_NOZZLES, OSU_PRESSURE),
     ),
     FormulaReference(
         title = "Nozzle check",
@@ -86,7 +93,7 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
         sources = listOf(GRDC_NOZZLES),
     ),
     FormulaReference(
-        title = "Effective spray width",
+        title = "Spray width",
         formula = "Width (m) = number of nozzles × nozzle spacing (m)",
         note = "Same as the distance between the outside nozzles plus one nozzle spacing. " +
             "Example: 30 nozzles × 0.5 m = 15 m.",

@@ -40,9 +40,9 @@ class ShareFormatterTest {
     @Test
     fun nozzleCheckIsSharedAgainstRatedFlow() {
         val text = ShareFormatter.format(checked.name, SprayCalculator().calculate(checked))
-        assertTrue(text, "Rated flow: 800 ml/min (size 02 at 3 bar)" in text)
-        assertTrue(text, "Limits: 760 to 840 ml/min" in text)
-        assertTrue(text, "Outside +/-5% of rated flow: Nozzle 2 (88%)" in text)
+        assertTrue(text, "Rated flow: 0.79 L/min (size 02 at 3 bar)" in text)
+        assertTrue(text, "Limits: 0.75 to 0.83 L/min" in text)
+        assertTrue(text, "Outside +/-5% of rated flow: Nozzle 2 (89%)" in text)
     }
 
     @Test

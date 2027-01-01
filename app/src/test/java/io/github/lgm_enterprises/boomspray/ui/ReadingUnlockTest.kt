@@ -1,6 +1,9 @@
 package io.github.lgm_enterprises.boomspray.ui
 
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertFalse
+import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class ReadingUnlockTest {
@@ -34,5 +37,14 @@ class ReadingUnlockTest {
     @Test
     fun clearingANozzleLocksTheEmptyOneAfterIt() {
         assertEquals(listOf(true, true, false), form("800", "", "").unlocked())
+    }
+
+    /** A job opens on its nozzle details until they are complete and testing has begun. */
+    @Test
+    fun testsHaveStartedOnlyWithCompleteDetailsAndAReading() {
+        val spec = NozzleSpecForm(NozzleSize.SIZE_02, "3")
+        assertTrue(form("800", "").copy(nozzleSpec = spec).nozzleTestsStarted)
+        assertFalse(form("", "").copy(nozzleSpec = spec).nozzleTestsStarted)
+        assertFalse(form("800", "").copy(nozzleSpec = spec.withPressure("")).nozzleTestsStarted)
     }
 }

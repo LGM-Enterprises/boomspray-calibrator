@@ -25,6 +25,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.NozzleChart
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
+import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
@@ -34,24 +35,29 @@ private val PADDING = PaddingValues(horizontal = 12.dp)
 
 /** Nozzle size, pressure and limit, which set the rated flow the readings are checked against. */
 @Composable
-fun NozzleSpecFields(spec: NozzleSpecForm, onChange: (NozzleSpecForm) -> Unit, modifier: Modifier = Modifier) {
+fun NozzleSpecFields(spec: NozzleSpecForm, actions: NozzleActions, modifier: Modifier = Modifier) {
+    val onChange = actions.onSpecChange
     var showChart by rememberSaveable { mutableStateOf(false) }
     Column(modifier, verticalArrangement = Arrangement.spacedBy(4.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             SizePicker(spec.size, Modifier.weight(1f)) { onChange(spec.copy(size = it)) }
             NumberField(
                 value = spec.pressure,
-                onValueChange = { onChange(spec.copy(pressure = it)) },
+                onValueChange = { onChange(spec.withPressure(it)) },
                 label = "Pressure",
                 modifier = Modifier.weight(1f),
-                unit = "bar",
-                error = if (spec.pressureInvalid) "Up to ${Format.num(NozzleChart.MAX_BAR, 0)} bar" else null,
+                unit = spec.unit.label,
+                error = if (spec.pressureInvalid) highestPressure(spec.unit) else null,
+                onUnitClick = actions.onPressureUnit,
             )
         }
         LimitRow(spec.limit, onPick = { onChange(spec.copy(limit = it)) }, onShowChart = { showChart = true })
     }
-    if (showChart) NozzleChartDialog(spec.toSpec()) { showChart = false }
+    if (showChart) NozzleChartDialog(spec.toSpec(), spec.unit) { showChart = false }
 }
+
+private fun highestPressure(unit: PressureUnit): String =
+    "Up to ${Format.num(unit.fromBar(NozzleChart.MAX_BAR), 0)} ${unit.label}"
 
 @Composable
 private fun SizePicker(size: NozzleSize?, modifier: Modifier, onPick: (NozzleSize) -> Unit) {

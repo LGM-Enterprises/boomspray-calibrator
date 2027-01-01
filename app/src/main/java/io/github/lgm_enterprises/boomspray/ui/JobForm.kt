@@ -4,6 +4,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.Additive
 import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
+import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
 
 enum class SetupField { TANK, WIDTH, CHEM_RATE, AREA, SPEED }
@@ -32,6 +33,10 @@ data class JobForm(
 
     /** How many of the nozzles in use have a valid reading. */
     fun enteredReadings(): Int = (0 until nozzleCount).count { parseNonNegative(reading(it)) != null }
+
+    /** True once the nozzle details are complete and at least one nozzle has been tested. */
+    val nozzleTestsStarted: Boolean
+        get() = enteredReadings() > 0 && nozzleSpec.toSpec().let { it.size != null && it.pressureBar != null }
 
     /**
      * A nozzle box can be typed in when it is the first, already has text,
@@ -66,7 +71,7 @@ data class JobForm(
     }
 
     companion object {
-        fun from(job: Job): JobForm {
+        fun from(job: Job, unit: PressureUnit = PressureUnit.BAR): JobForm {
             val s = job.setup
             return JobForm(
                 id = job.id,
@@ -81,7 +86,7 @@ data class JobForm(
                     SetupField.SPEED to formatInput(s.speedKph),
                 ),
                 additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
-                nozzleSpec = NozzleSpecForm.from(job.nozzleSpec),
+                nozzleSpec = NozzleSpecForm.from(job.nozzleSpec, unit),
                 boom = job.boom,
                 droplets = job.droplets,
             )

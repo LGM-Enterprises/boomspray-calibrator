@@ -23,7 +23,7 @@ import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 
 /**
  * Tab 1: nozzle details, readings and the rated flow check, with the main button pinned at the bottom.
- * The countdown covers the whole tab while it runs.
+ * The tests stay hidden until the nozzle details are done. The countdown covers the whole tab while it runs.
  */
 @Composable
 fun NozzlesTab(
@@ -38,11 +38,8 @@ fun NozzlesTab(
     // The box being typed in, if any. Not reset with the job, because the cursor can stay in its box.
     var focused by remember { mutableStateOf<Int?>(null) }
     val onCursor = { index: Int, gained: Boolean -> focused = cursorBox(focused, index, gained) }
-    LaunchedEffect(state.focusOn) {
-        val index = state.focusOn ?: return@LaunchedEffect
-        requesters.getOrNull(index)?.requestFocus()
-        actions.onFocusHandled()
-    }
+    LaunchedEffect(state.setupOpen) { if (state.setupOpen) focused = null }
+    FocusOnRequest(state, requesters, actions.onFocusHandled)
     val next = form.firstBlankReading()
     val typing = focused?.takeIf { it < form.nozzleCount }
     // The page stays in place under the countdown, but screen readers only see the countdown.
@@ -53,16 +50,29 @@ fun NozzlesTab(
                 modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
                 verticalArrangement = Arrangement.spacedBy(12.dp),
             ) {
-                NozzleSetupCard(form, summary, state.voiceOn, startedReading = typing != null, actions)
-                // Not while typing: the card would push the box down, and half a number always looks low.
-                if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
-                ProgressLine(form, summary)
-                ReadingList(form, summary, typing ?: next, requesters, actions, onCursor)
-                FlowCard(summary)
+                NozzleSetupCard(form, summary, state, actions)
+                if (!state.setupOpen) {
+                    // Not while typing: the card would push the box down, and half a number always looks low.
+                    if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
+                    ProgressLine(form, summary)
+                    ReadingList(form, summary, typing ?: next, requesters, actions, onCursor)
+                    FlowCard(summary)
+                }
             }
-            NozzleBar(typing, next, actions)
+            if (!state.setupOpen) NozzleBar(typing, next, actions)
         }
         if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
+    }
+}
+
+/** Puts the cursor in the nozzle's box that was asked for, such as when its minute is up. */
+@Composable
+private fun FocusOnRequest(state: NozzleTabState, requesters: List<FocusRequester>, onHandled: () -> Unit) {
+    LaunchedEffect(state.focusOn, state.setupOpen) {
+        // The boxes aren't there to take the cursor while the nozzle details are open.
+        val index = state.focusOn?.takeIf { !state.setupOpen } ?: return@LaunchedEffect
+        requesters.getOrNull(index)?.requestFocus()
+        onHandled()
     }
 }
 

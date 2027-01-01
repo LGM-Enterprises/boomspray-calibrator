@@ -91,8 +91,8 @@ fun ProgressLine(form: JobForm, summary: NozzleSummary) {
 fun FlowCard(summary: NozzleSummary) {
     if (summary.tested == 0) return
     SectionCard("Flow") {
-        ValueRow("Total of all nozzles", Format.num(summary.totalMlMin, 0), "ml/min")
-        summary.ratedMlMin?.let { ValueRow("Rated flow per nozzle", Format.num(it, 0), "ml/min") }
+        ValueRow("Total of all nozzles", Format.litresPerMin(summary.totalMlMin, 1), "L/min")
+        summary.ratedMlMin?.let { ValueRow("Rated flow per nozzle", Format.litresPerMin(it, 2), "L/min") }
     }
 }
 

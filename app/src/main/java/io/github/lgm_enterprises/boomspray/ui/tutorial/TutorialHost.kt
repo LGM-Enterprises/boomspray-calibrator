@@ -14,6 +14,9 @@ interface TutorialHost {
 
     fun setNozzleSpec(spec: NozzleSpecForm)
 
+    /** Closes the nozzle details, which shows the nozzle tests. */
+    fun showNozzleTests()
+
     fun setReading(index: Int, text: String)
 
     fun setSetup(field: SetupField, text: String)

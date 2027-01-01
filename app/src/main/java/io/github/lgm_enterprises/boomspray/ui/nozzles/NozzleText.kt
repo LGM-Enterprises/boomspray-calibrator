@@ -4,16 +4,17 @@ import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
+import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.ui.Format
-import io.github.lgm_enterprises.boomspray.ui.formatInput
+import io.github.lgm_enterprises.boomspray.ui.pressureText
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-/** "24 nozzles, size 02, 3 bar", leaving out what hasn't been entered. */
-fun nozzleSetupTitle(count: Int, spec: NozzleSpec): String = listOfNotNull(
+/** "24 nozzles, size 02, 3 bar" (or the chosen pressure unit), leaving out what hasn't been entered. */
+fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = PressureUnit.BAR): String = listOfNotNull(
     if (count == 1) "1 nozzle" else "$count nozzles",
     spec.size?.let { "size ${it.code}" },
-    spec.pressureBar?.let { "${formatInput(it)} bar" },
+    spec.pressureBar?.let { pressureText(it, unit) },
 ).joinToString()
 
 /** The range a good reading falls in, or what to add to get one. */

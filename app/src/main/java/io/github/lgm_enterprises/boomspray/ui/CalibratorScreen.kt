@@ -24,6 +24,7 @@ import androidx.compose.ui.platform.LocalFocusManager
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.about.AboutDialog
+import io.github.lgm_enterprises.boomspray.ui.about.VoiceSettings
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobActions
 import io.github.lgm_enterprises.boomspray.ui.jobs.JobsSheet
 import io.github.lgm_enterprises.boomspray.ui.nozzles.NozzleTest
@@ -82,7 +83,10 @@ private fun MainScaffold(vm: CalibratorViewModel, screen: ScreenState, onTab: (S
         val actions = JobActions(vm::openJob, vm::newJob, vm::renameJob, vm::deleteJob)
         JobsSheet(vm.jobs.collectAsStateWithLifecycle().value, screen.form.id, actions) { showJobs = false }
     }
-    if (showAbout) AboutDialog(onShowTutorial = vm::startTutorial) { showAbout = false }
+    if (showAbout) {
+        val voice = VoiceSettings(vm.voiceOn, vm.voiceName, vm::changeVoice, vm::chooseVoice)
+        AboutDialog(voice, onShowTutorial = vm::startTutorial) { showAbout = false }
+    }
 }
 
 /** Step names with the swipeable pages under them. */
@@ -123,7 +127,7 @@ private fun StepArea(
 private fun ScreenTopBar(screen: ScreenState, onJobs: () -> Unit, onAbout: () -> Unit) {
     val context = LocalContext.current
     val canShare = screen.result.nozzles.totalMlMin != null
-    val onShare = { shareResults(context, screen.form.name, screen.result) }
+    val onShare = { shareResults(context, screen.form.name, screen.result, screen.form.nozzleSpec.unit) }
     TopBar(screen.form.name, canShare, TopBarActions(onJobs, onShare, onAbout))
 }
 

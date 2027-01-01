@@ -2,36 +2,37 @@ package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
+import io.github.lgm_enterprises.boomspray.domain.model.PressureUnit
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
 import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.Format
-import io.github.lgm_enterprises.boomspray.ui.formatInput
+import io.github.lgm_enterprises.boomspray.ui.pressureText
 
 /** Builds a plain-text summary of a job's results for sharing. */
 object ShareFormatter {
 
-    fun format(jobName: String, result: CalcResult?): String = buildString {
+    fun format(jobName: String, result: CalcResult?, unit: PressureUnit = PressureUnit.BAR): String = buildString {
         appendLine("Boomspray calibration: $jobName")
         val nozzles = result?.nozzles
         if (nozzles?.totalMlMin == null) {
             appendLine("No nozzle readings entered yet.")
             return@buildString
         }
-        appendNozzles(nozzles)
+        appendNozzles(nozzles, unit)
         result.plan?.let { appendPlan(it, result) }
         appendBoom(result)
     }.trimEnd()
 
-    private fun StringBuilder.appendNozzles(s: NozzleSummary) {
+    private fun StringBuilder.appendNozzles(s: NozzleSummary, unit: PressureUnit) {
         appendLine()
         appendLine("Nozzles tested: ${s.tested}")
         if (s.ratedMlMin == null) {
             appendLine("Not checked against rated flow: nozzle size or pressure not entered.")
             return
         }
-        val spec = "size ${s.spec.size?.code} at ${formatInput(s.spec.pressureBar)} bar"
-        appendLine("Rated flow: ${Format.num(s.ratedMlMin, 0)} ml/min ($spec)")
-        appendLine("Limits: ${Format.num(s.lowerLimit, 0)} to ${Format.num(s.upperLimit, 0)} ml/min")
+        val spec = "size ${s.spec.size?.code} at ${pressureText(s.spec.pressureBar ?: 0.0, unit)}"
+        appendLine("Rated flow: ${Format.litresPerMin(s.ratedMlMin, 2)} L/min ($spec)")
+        appendLine("Limits: ${Format.litresPerMin(s.lowerLimit, 2)} to ${Format.litresPerMin(s.upperLimit, 2)} L/min")
         val percent = s.spec.limit.percent
         val outside = s.outside
         if (outside.isEmpty()) {

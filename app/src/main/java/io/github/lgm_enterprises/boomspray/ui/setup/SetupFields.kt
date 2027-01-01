@@ -27,7 +27,7 @@ private data class FieldInfo(val field: SetupField, val label: String, val unit:
 private val TANK = FieldInfo(SetupField.TANK, "Tank capacity", "L", "From the tank manufacturer's specifications.")
 private val WIDTH = FieldInfo(
     SetupField.WIDTH, "Spray width", "m",
-    "Effective width: the distance between the outside nozzles plus the distance between two adjacent nozzles.",
+    "Spray width: the distance between the outside nozzles plus the distance between two adjacent nozzles.",
 )
 private val SPEED =
     FieldInfo(SetupField.SPEED, "Speed of travel", "km/h", "Usually 5 to 10 km/h. Check with a GPS speedometer app.")
