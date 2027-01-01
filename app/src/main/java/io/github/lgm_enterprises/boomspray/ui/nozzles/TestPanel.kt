@@ -24,15 +24,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.min
 import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
-import io.github.lgm_enterprises.boomspray.ui.theme.CountdownGreen
+import io.github.lgm_enterprises.boomspray.ui.theme.countdownColor
 
 /** The button at the bottom of a [TestPanel]. */
 data class PanelButton(val label: String, val onClick: () -> Unit)
 
-/** Full-tab green panel, to read at arm's length during the nozzle test. [content] gets the height for its largest text. */
+/** Full-tab panel, to read at arm's length during the nozzle test. [content] gets the height for its largest text. */
 @Composable
 fun TestPanel(title: String, button: PanelButton, modifier: Modifier = Modifier, content: @Composable (Dp) -> Unit) {
-    Surface(modifier.fillMaxSize(), color = CountdownGreen, contentColor = Color.White) {
+    Surface(modifier.fillMaxSize(), color = countdownColor(), contentColor = Color.White) {
         BoxWithConstraints {
             val largest = min(maxWidth * 0.38f, maxHeight * 0.3f)
             Column(

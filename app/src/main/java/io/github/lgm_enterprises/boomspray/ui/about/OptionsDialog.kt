@@ -75,6 +75,7 @@ fun OptionsDialog(options: AppOptions, onDismiss: () -> Unit) {
             val colors = SectionColors(AlertDialogDefaults.containerColor, AlertDialogDefaults.containerColor)
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(12.dp)) {
                 SectionCard("Units", colors = colors) { UnitOption(options.onUnits) }
+                SectionCard("Appearance", colors = colors) { AppearanceOption() }
                 SectionCard("Voice", colors = colors) {
                     CheckboxRow("Spoken prompts", voice.on, onChange = voice.onChange)
                     if (voice.on) VoicePicker(voices, voice.voiceName, choose)
