@@ -36,6 +36,12 @@ class NozzleTextTest {
     }
 
     @Test
+    fun ratedFlowIsShownOnceSizeAndPressureAreKnown() {
+        assertEquals("Rated flow per nozzle: 0.79 L/min", nozzleRatedText(summary(null), UnitSystem.METRIC))
+        assertNull(nozzleRatedText(summary(800.0, spec = NozzleSpec()), UnitSystem.METRIC))
+    }
+
+    @Test
     fun oneProblemNozzleIsNamed() {
         assertNull(nozzleProblemTitle(summary(800.0, 810.0, null)))
         // 699 is 88.5%, shown as 89%, so it must be called 11% low and not 12%.

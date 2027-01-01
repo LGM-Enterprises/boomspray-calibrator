@@ -23,6 +23,10 @@ fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = Pressure
     return nozzles + size + pressure
 }
 
+/** "Rated flow per nozzle: 0.79 L/min", or null until the size and pressure are entered. */
+fun nozzleRatedText(summary: NozzleSummary, system: UnitSystem): String? =
+    summary.ratedMlMin?.let { "Rated flow per nozzle: ${Format.nozzleFlow(it, system)}" }
+
 /** The range a good reading falls in, or what to add to get one. */
 fun nozzleRangeText(summary: NozzleSummary, system: UnitSystem): String {
     if (summary.ratedMlMin == null) return "Add the nozzle size and pressure to check readings"

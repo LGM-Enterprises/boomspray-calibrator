@@ -54,13 +54,19 @@ private fun NozzleSetupLine(form: JobForm, summary: NozzleSummary, onOpen: () ->
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
         SetupTitle(nozzleSetupTitle(form.nozzleCount, summary.spec, form.nozzleSpec.unit), summary.spec.size)
-        Text(
-            nozzleRangeText(summary, form.system),
-            style = MaterialTheme.typography.bodyMedium,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            textAlign = TextAlign.Center,
-        )
+        nozzleRatedText(summary, form.system)?.let { SetupDetail(it) }
+        SetupDetail(nozzleRangeText(summary, form.system))
     }
+}
+
+@Composable
+private fun SetupDetail(text: String) {
+    Text(
+        text,
+        style = MaterialTheme.typography.bodyMedium,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        textAlign = TextAlign.Center,
+    )
 }
 
 /** The title with the size's colour dot drawn in the line. Screen readers hear the colour's name instead. */

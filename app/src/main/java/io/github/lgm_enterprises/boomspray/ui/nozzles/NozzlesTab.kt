@@ -54,8 +54,8 @@ fun NozzlesTab(
                 if (!state.setupOpen) {
                     // Not while typing: the card would push the box down, and half a number always looks low.
                     if (next == null && typing == null) ProblemCard(summary, actions.onStartTimer)
-                    ProgressLine(form, summary)
                     ReadingList(form, summary, typing ?: next, requesters, actions, onCursor)
+                    ProgressLine(form, summary)
                     FlowCard(summary)
                 }
             }
