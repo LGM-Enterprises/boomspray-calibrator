@@ -33,9 +33,9 @@ class FormatTest {
     }
 
     @Test
-    fun averageFlowIsInTheUnitsOfAReading() {
-        assertEquals("800 ml/min", Format.averageFlow(800.2, UnitSystem.METRIC).toString())
-        assertEquals("27.1 fl oz/min", Format.averageFlow(800.2, UnitSystem.US).toString())
+    fun readingFlowIsInTheUnitsOfAReading() {
+        assertEquals("800 ml/min", Format.readingFlow(800.2, UnitSystem.METRIC).toString())
+        assertEquals("27.1 fl oz/min", Format.readingFlow(800.2, UnitSystem.US).toString())
     }
 
     @Test

@@ -23,9 +23,19 @@ fun nozzleSetupTitle(count: Int, spec: NozzleSpec, unit: PressureUnit = Pressure
     return nozzles + size + pressure
 }
 
-/** "Rated flow per nozzle: 0.79 L/min", or null until the size and pressure are entered. */
+/** "Rated flow per nozzle: 790 ml/min", or null until the size and pressure are entered. */
 fun nozzleRatedText(summary: NozzleSummary, system: UnitSystem): String? =
-    summary.ratedMlMin?.let { "Rated flow per nozzle: ${Format.nozzleFlow(it, system)}" }
+    summary.ratedMlMin?.let { "Rated flow per nozzle: ${Format.readingFlow(it, system)}" }
+
+/** "1,200 ml/min (+1%)": the average, and how far it is from the rated flow once that is known. */
+fun nozzleAverageText(summary: NozzleSummary, system: UnitSystem): String {
+    val average = summary.averageMlMin
+    val flow = Format.readingFlow(average, system).toString()
+    val rated = summary.ratedMlMin
+    if (average == null || rated == null) return flow
+    val off = ((average / rated - 1) * 100).roundToInt()
+    return "$flow (${if (off > 0) "+" else ""}$off%)"
+}
 
 /** The range a good reading falls in, or what to add to get one. */
 fun nozzleRangeText(summary: NozzleSummary, system: UnitSystem): String {

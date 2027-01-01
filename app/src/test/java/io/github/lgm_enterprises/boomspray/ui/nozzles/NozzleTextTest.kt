@@ -37,8 +37,16 @@ class NozzleTextTest {
 
     @Test
     fun ratedFlowIsShownOnceSizeAndPressureAreKnown() {
-        assertEquals("Rated flow per nozzle: 0.79 L/min", nozzleRatedText(summary(null), UnitSystem.METRIC))
+        assertEquals("Rated flow per nozzle: 790 ml/min", nozzleRatedText(summary(null), UnitSystem.METRIC))
         assertNull(nozzleRatedText(summary(800.0, spec = NozzleSpec()), UnitSystem.METRIC))
+    }
+
+    @Test
+    fun averageShowsHowFarItIsFromTheRatedFlow() {
+        assertEquals("800 ml/min (+1%)", nozzleAverageText(summary(790.0, 810.0, null), UnitSystem.METRIC))
+        assertEquals("750 ml/min (-5%)", nozzleAverageText(summary(750.0), UnitSystem.METRIC))
+        assertEquals("790 ml/min (0%)", nozzleAverageText(summary(790.0), UnitSystem.METRIC))
+        assertEquals("800 ml/min", nozzleAverageText(summary(800.0, spec = NozzleSpec()), UnitSystem.METRIC))
     }
 
     @Test

@@ -51,8 +51,8 @@ object Format {
     /** One nozzle's flow, kept in ml/min and shown in L/min or gal/min. */
     fun nozzleFlow(mlMin: Double?, system: UnitSystem): Amount = amount(Measure.FLOW, mlMin?.div(ML_PER_L), system)
 
-    /** The average nozzle's flow, in the units readings are typed in. */
-    fun averageFlow(mlMin: Double?, system: UnitSystem): Amount =
+    /** One nozzle's flow in the units readings are typed in, to compare with them. */
+    fun readingFlow(mlMin: Double?, system: UnitSystem): Amount =
         amount(Measure.READING, mlMin, system).let { if (mlMin == null) it else it.copy(unit = "${it.unit}/min") }
 
     /** The whole boom's flow, which needs one decimal fewer. */
