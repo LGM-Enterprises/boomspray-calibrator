@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.progress
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
@@ -34,7 +35,7 @@ object StepProgress {
         val setupDone = setupComplete(form)
         return buildList {
             add(StepState(Step.NOZZLES, nozzlesMark(nozzlesDone, result)))
-            if (nozzlesDone) add(StepState(Step.SETUP, if (setupDone) StepMark.DONE else StepMark.NONE))
+            if (nozzlesDone) add(StepState(Step.SETUP, setupMark(setupDone, result)))
             if (nozzlesDone && setupDone) add(StepState(Step.RESULTS, resultsMark(result)))
         }
     }
@@ -48,6 +49,14 @@ object StepProgress {
             else -> StepMark.NONE
         }
     }
+
+    private fun setupMark(complete: Boolean, result: CalcResult?): StepMark = when {
+        result?.droplets?.status in DROPLET_WARNINGS -> StepMark.WARNING
+        complete -> StepMark.DONE
+        else -> StepMark.NONE
+    }
+
+    private val DROPLET_WARNINGS = setOf(DropletStatus.TOO_FINE, DropletStatus.RECHECK)
 
     private fun resultsMark(result: CalcResult?): StepMark {
         val plan = result?.plan ?: return StepMark.NONE

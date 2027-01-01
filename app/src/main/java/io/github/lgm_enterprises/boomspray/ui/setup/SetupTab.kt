@@ -8,6 +8,9 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
+import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.ui.JobForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
@@ -28,11 +31,19 @@ private val FIELDS = listOf(
     FieldInfo(SetupField.SPEED, "Speed of travel", "km/h", "Usually 5 to 10 km/h. Check with a GPS speedometer app"),
 )
 
-/** Tab 2: sprayer, paddock and additive values. */
+/** Callbacks for the Setup tab, apart from the additives list. */
+data class SetupActions(
+    val onFieldChange: (SetupField, String) -> Unit,
+    val onBoomChange: (BoomSpec) -> Unit,
+    val onDropletsChange: (DropletSpec) -> Unit,
+)
+
+/** Tab 2: sprayer and paddock values, boom height, the optional droplet check and additives. */
 @Composable
 fun SetupTab(
     form: JobForm,
-    onFieldChange: (SetupField, String) -> Unit,
+    result: CalcResult?,
+    actions: SetupActions,
     additives: AdditiveActions,
     modifier: Modifier = Modifier,
 ) {
@@ -43,9 +54,11 @@ fun SetupTab(
     ) {
         item {
             SectionCard("Sprayer and paddock") {
-                FIELDS.forEach { info -> SetupInput(info, form.setupText(info.field), onFieldChange) }
+                FIELDS.forEach { info -> SetupInput(info, form.setupText(info.field), actions.onFieldChange) }
             }
         }
+        item { BoomHeightCard(form.boom, result?.boomHeight, actions.onBoomChange) }
+        item { DropletCard(form.droplets, form.nozzleSpec.toSpec(), result?.droplets, actions.onDropletsChange) }
         item { AdditivesEditor(form.additives, additives) }
     }
 }

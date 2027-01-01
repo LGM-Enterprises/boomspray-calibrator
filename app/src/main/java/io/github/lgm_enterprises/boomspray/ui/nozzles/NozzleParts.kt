@@ -47,8 +47,6 @@ private fun RatedFlowRows(summary: NozzleSummary) {
     ValueRow("Lower limit (-$percent%)", Format.num(summary.lowerLimit, 0), "ml/min")
     Text(outsideNozzlesText(summary)?.let { "$it Clean or replace." } ?: "All tested nozzles are within limits.")
 }
-    Text(if (bad == 0) "All tested nozzles are within limits." else "$bad nozzle(s) outside limits: clean or replace them.")
-}
 
 /** "2 nozzles are outside the ±5% limit.", or null when none are. */
 fun outsideNozzlesText(summary: NozzleSummary): String? {

@@ -1,6 +1,9 @@
 package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.DropletResult
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
+import io.github.lgm_enterprises.boomspray.domain.model.DropletStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
@@ -86,6 +89,14 @@ class StepProgressTest {
         val steps = StepProgress.visibleSteps(form(listOf("500", "400"), fullSetup), r)
         assertEquals(StepMark.WARNING, steps[0].mark)
         assertEquals(StepMark.WARNING, steps[2].mark)
+    }
+
+    @Test
+    fun setupWarns_whenDropletsAreTooFine() {
+        val droplets = DropletResult(DropletSpec(enabled = true), DropletStatus.TOO_FINE)
+        val r = result(List(2) { NozzleStatus.OK }, plan(100.0)).copy(droplets = droplets)
+        val steps = StepProgress.visibleSteps(form(listOf("500", "510"), fullSetup), r)
+        assertEquals(StepMark.WARNING, steps[1].mark)
     }
 
     @Test

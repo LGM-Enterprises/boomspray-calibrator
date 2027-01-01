@@ -13,7 +13,9 @@ import io.github.lgm_enterprises.boomspray.BoomsprayApp
 import io.github.lgm_enterprises.boomspray.data.JobRepository
 import io.github.lgm_enterprises.boomspray.data.TutorialPrefs
 import io.github.lgm_enterprises.boomspray.domain.Calculator
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.JobSummary
 import io.github.lgm_enterprises.boomspray.ui.tutorial.DemoJobs
@@ -67,6 +69,10 @@ class CalibratorViewModel(
     fun setNozzleSpec(spec: NozzleSpecForm) = update { it.copy(nozzleSpec = spec) }
 
     fun setSetup(field: SetupField, text: String) = update { it.copy(setup = it.setup + (field to text)) }
+
+    fun setBoom(boom: BoomSpec) = update { it.copy(boom = boom) }
+
+    fun setDroplets(droplets: DropletSpec) = update { it.copy(droplets = droplets) }
 
     fun addAdditive() = update { it.copy(additives = it.additives + AdditiveForm("", "")) }
 

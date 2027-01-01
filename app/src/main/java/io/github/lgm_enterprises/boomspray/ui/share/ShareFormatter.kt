@@ -4,6 +4,7 @@ import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleStatus
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
+import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.formatInput
 
@@ -18,8 +19,8 @@ object ShareFormatter {
             return@buildString
         }
         appendNozzles(nozzles)
-        val plan = result.plan ?: return@buildString
-        appendPlan(plan, result)
+        result.plan?.let { appendPlan(it, result) }
+        appendBoom(result)
     }.trimEnd()
 
     private fun StringBuilder.appendNozzles(s: NozzleSummary) {
@@ -39,6 +40,20 @@ object ShareFormatter {
         } else {
             appendLine("Outside +/-$percent% of rated flow: " + outside.joinToString { "Nozzle ${it.number} (${Format.percent(it.ratio)})" })
         }
+    }
+
+    private fun StringBuilder.appendBoom(result: CalcResult) {
+        result.boomHeight?.let { height ->
+            appendLine()
+            appendLine("Boom height above target: calculated minimum ${BoomText.cm(height.minimumM)}")
+            height.publishedM?.let { appendLine("${BoomText.publishedLabel(height)}: ${BoomText.cm(it)}") }
+        }
+        val droplets = result.droplets ?: return
+        val nozzle = droplets.spec.nozzle ?: return
+        val minimum = droplets.spec.labelMinimum ?: return
+        appendLine()
+        appendLine("Droplet size: ${nozzle.label}. Label minimum: ${minimum.label}.")
+        appendLine(BoomText.dropletVerdict(droplets))
     }
 
     private fun StringBuilder.appendPlan(plan: TankPlan, result: CalcResult) {

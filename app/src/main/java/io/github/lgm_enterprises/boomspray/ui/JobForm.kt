@@ -1,6 +1,8 @@
 package io.github.lgm_enterprises.boomspray.ui
 
 import io.github.lgm_enterprises.boomspray.domain.model.Additive
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
 
@@ -17,6 +19,8 @@ data class JobForm(
     val setup: Map<SetupField, String>,
     val additives: List<AdditiveForm>,
     val nozzleSpec: NozzleSpecForm = NozzleSpecForm(),
+    val boom: BoomSpec = BoomSpec(),
+    val droplets: DropletSpec = DropletSpec(),
 ) {
     fun reading(index: Int): String = readings.getOrElse(index) { "" }
 
@@ -47,6 +51,8 @@ data class JobForm(
         ),
         additives = additives.map { Additive(it.name.trim(), parseNonNegative(it.ml)) },
         nozzleSpec = nozzleSpec.toSpec(),
+        boom = boom,
+        droplets = droplets,
     )
 
     fun withReading(index: Int, text: String): JobForm {
@@ -73,6 +79,8 @@ data class JobForm(
                 ),
                 additives = job.additives.map { AdditiveForm(it.name, formatInput(it.mlPer100L)) },
                 nozzleSpec = NozzleSpecForm.from(job.nozzleSpec),
+                boom = job.boom,
+                droplets = job.droplets,
             )
         }
     }

@@ -24,6 +24,8 @@ data class Job(
     val setup: Setup = Setup(),
     val additives: List<Additive> = emptyList(),
     val nozzleSpec: NozzleSpec = NozzleSpec(),
+    val boom: BoomSpec = BoomSpec(),
+    val droplets: DropletSpec = DropletSpec(),
 ) {
     /** Readings for the nozzles currently in use (blank where none entered). */
     fun activeReadings(): List<Double?> = List(nozzleCount) { readings.getOrNull(it) }

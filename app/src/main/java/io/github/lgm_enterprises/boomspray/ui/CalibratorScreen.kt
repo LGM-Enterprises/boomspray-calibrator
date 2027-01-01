@@ -34,6 +34,7 @@ import io.github.lgm_enterprises.boomspray.ui.progress.Step
 import io.github.lgm_enterprises.boomspray.ui.progress.StepProgress
 import io.github.lgm_enterprises.boomspray.ui.results.ResultsTab
 import io.github.lgm_enterprises.boomspray.ui.setup.AdditiveActions
+import io.github.lgm_enterprises.boomspray.ui.setup.SetupActions
 import io.github.lgm_enterprises.boomspray.ui.setup.SetupTab
 import io.github.lgm_enterprises.boomspray.ui.tutorial.LocalTutorialTargets
 import io.github.lgm_enterprises.boomspray.ui.tutorial.ScreenTutorialHost
@@ -133,7 +134,8 @@ private fun TabContent(step: Step, form: JobForm, result: CalcResult?, vm: Calib
         Step.NOZZLES -> NozzlesTab(form, result?.nozzles, timer.timer, timer.focusNext, timer.actions)
         Step.SETUP -> SetupTab(
             form = form,
-            onFieldChange = vm::setSetup,
+            result = result,
+            actions = SetupActions(vm::setSetup, vm::setBoom, vm::setDroplets),
             additives = AdditiveActions(vm::addAdditive, vm::setAdditiveName, vm::setAdditiveMl, vm::removeAdditive),
         )
         Step.RESULTS -> ResultsTab(result)

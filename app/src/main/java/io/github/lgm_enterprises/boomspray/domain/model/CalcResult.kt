@@ -52,6 +52,10 @@ data class CalcResult(
     val nozzles: NozzleSummary,
     val plan: TankPlan?,
     val additives: List<AdditiveAmounts>,
+    /** Null until the spray width and fan angle are entered. */
+    val boomHeight: BoomHeightResult? = null,
+    /** Null unless the droplet check is turned on. */
+    val droplets: DropletResult? = null,
 ) {
     /** Additives with a dose. One with no name is called "Additive 2" (its place in the list), never left out. */
     val dosedAdditives: List<AdditiveAmounts>

@@ -18,6 +18,7 @@ import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.domain.model.AdditiveAmounts
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.domain.model.TankPlan
+import io.github.lgm_enterprises.boomspray.ui.BoomText
 import io.github.lgm_enterprises.boomspray.ui.Format
 import io.github.lgm_enterprises.boomspray.ui.common.SectionCard
 import io.github.lgm_enterprises.boomspray.ui.common.ValueRow
@@ -45,6 +46,7 @@ fun ResultsTab(result: CalcResult?, modifier: Modifier = Modifier) {
         }
         item { LabelReminder() }
         outsideNozzlesText(result.nozzles)?.let { item { WarningCard("$it See the Nozzles tab.") } }
+        BoomText.dropletWarning(result.droplets)?.let { item { WarningCard(it) } }
         if (plan.fullTanks > 0) {
             item { MixCard("Mix for each full tank (x${plan.fullTanks})", fullTankMix(plan, additives), primary = true) }
         }
@@ -53,6 +55,7 @@ fun ResultsTab(result: CalcResult?, modifier: Modifier = Modifier) {
             item { MixCard(title, finalTankMix(plan, additives), primary = plan.fullTanks == 0) }
         }
         item { TotalsCard(plan) }
+        item { BoomCard(result) }
     }
 }
 

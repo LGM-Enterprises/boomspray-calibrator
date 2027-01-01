@@ -1,6 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
 import androidx.compose.runtime.snapshotFlow
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
@@ -26,6 +27,8 @@ class ScreenTutorialHost(
     override fun setReading(index: Int, text: String) = vm.setReading(index, text)
 
     override fun setSetup(field: SetupField, text: String) = vm.setSetup(field, text)
+
+    override fun setBoom(boom: BoomSpec) = vm.setBoom(boom)
 
     override fun setAdditiveMl(index: Int, text: String) = vm.setAdditiveMl(index, text)
 

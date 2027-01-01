@@ -17,7 +17,13 @@ class SprayCalculator : Calculator {
         val summary = NozzleCheck.summarize(job.activeReadings(), job.nozzleSpec)
         val plan = summary.totalMlMin?.let { planTanks(it, job.setup) }
         val additives = job.additives.map { additiveAmounts(it, job.setup.tankL, plan) }
-        return CalcResult(summary, plan, additives)
+        return CalcResult(
+            nozzles = summary,
+            plan = plan,
+            additives = additives,
+            boomHeight = BoomHeight.calculate(job.setup.widthM, job.nozzleCount, job.boom),
+            droplets = DropletCheck.check(job.droplets, job.nozzleSpec),
+        )
     }
 
     private fun planTanks(totalMlMin: Double, setup: Setup): TankPlan? {

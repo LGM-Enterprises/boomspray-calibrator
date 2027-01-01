@@ -24,6 +24,8 @@ object JobMapper {
             ),
             additives = job.additives.map { AdditiveDto(it.name, it.mlPer100L) },
             nozzleSpec = job.nozzleSpec.let { NozzleSpecDto(it.size?.code, it.pressureBar, it.limit.percent) },
+            boom = BoomSpecDto(job.boom.fanAngle?.degrees, job.boom.pwm),
+            droplets = DropletSpecDto.from(job.droplets),
         )
         return JobEntity(job.id, job.name, now, json.encodeToString(JobDto.serializer(), dto))
     }
@@ -39,6 +41,8 @@ object JobMapper {
             setup = Setup(s.tankL, s.widthM, s.chemRateLHa, s.areaHa, s.speedKph),
             additives = dto.additives.map { Additive(it.name, it.mlPer100L) },
             nozzleSpec = dto.nozzleSpec.toSpec(),
+            boom = dto.boom.toSpec(),
+            droplets = dto.droplets.toSpec(),
         )
     }
 }
@@ -50,6 +54,8 @@ private data class JobDto(
     val setup: SetupDto = SetupDto(),
     val additives: List<AdditiveDto> = emptyList(),
     val nozzleSpec: NozzleSpecDto = NozzleSpecDto(),
+    val boom: BoomSpecDto = BoomSpecDto(),
+    val droplets: DropletSpecDto = DropletSpecDto(),
 )
 
 @Serializable

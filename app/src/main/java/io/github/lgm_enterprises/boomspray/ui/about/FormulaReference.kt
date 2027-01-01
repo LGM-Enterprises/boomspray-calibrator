@@ -54,7 +54,23 @@ private val GRDC_RATE = FormulaSource(
     "$GRDC_MODULE_8/8.9-fenceline-nozzles-and-other-banded-applications",
 )
 
-/** The app's formulas, in the order they are used. Keep in step with SprayCalculator, NozzleChart and NozzleCheck. */
+private val GRDC_HEIGHT = FormulaSource(
+    "GRDC Spray Application Manual, section 14.2 (nozzle height)",
+    "$GRDC_MANUAL_URL/spraying-system-components-and-set-up/module-14-boom-stability-and-height-control/" +
+        "14.2-importance-of-nozzle-height",
+)
+
+private val GRDC_PWM = FormulaSource(
+    "GRDC Spray Application Manual, section 17.3 (PWM boom height)",
+    "$GRDC_MANUAL_URL/selecting-a-spraying-system/module-17-pulse-width-modulation-systems/17.3-operational-considerations",
+)
+
+private val GRDC_DROPLETS = FormulaSource(
+    "GRDC, Nozzle selection: the back pocket guide (spray quality categories)",
+    "https://grdc.com.au/__data/assets/pdf_file/0034/618847/nozzle-selection-back-pocket-guide-grdc-20250307.pdf",
+)
+
+/** The app's formulas, in the order they are used. Keep in step with the domain package. */
 val FORMULA_REFERENCES: List<FormulaReference> = listOf(
     FormulaReference(
         title = "Rated nozzle flow",
@@ -75,6 +91,20 @@ val FORMULA_REFERENCES: List<FormulaReference> = listOf(
         note = "Same as the distance between the outside nozzles plus one nozzle spacing. " +
             "Example: 30 nozzles × 0.5 m = 15 m.",
         sources = listOf(GRDC_WIDTH, WA_HANDBOOK),
+    ),
+    FormulaReference(
+        title = "Boom height",
+        formula = "Nozzle spacing = spray width ÷ number of nozzles\n" +
+            "Minimum height = nozzle spacing ÷ tan(fan angle ÷ 2)",
+        note = "Example: 0.5 m ÷ tan(55°) = 0.35 m for 110° nozzles. At this height each fan reaches the point " +
+            "below the next nozzle. It is theoretical: GRDC says many users set 0.5 m, and at least 0.7 m for PWM.",
+        sources = listOf(GRDC_HEIGHT, GRDC_PWM),
+    ),
+    FormulaReference(
+        title = "Droplet size",
+        formula = "Meets the label when the nozzle's category is the same as or coarser than the label's",
+        note = "From finest to coarsest: XF, VF, F, M, C, VC, XC, UC. You look up both categories.",
+        sources = listOf(GRDC_DROPLETS),
     ),
     FormulaReference(
         title = "Spray application rate",

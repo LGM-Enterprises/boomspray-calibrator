@@ -2,6 +2,10 @@ package io.github.lgm_enterprises.boomspray.ui.share
 
 import io.github.lgm_enterprises.boomspray.domain.SprayCalculator
 import io.github.lgm_enterprises.boomspray.domain.model.Additive
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSize
+import io.github.lgm_enterprises.boomspray.domain.model.DropletSpec
+import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
@@ -62,6 +66,24 @@ class ShareFormatterTest {
         val text = ShareFormatter.format(mixed.name, SprayCalculator().calculate(mixed))
         assertTrue(text, "Additive 2 50 ml" in text)
         assertTrue(text, "Dye" !in text)
+    }
+
+    @Test
+    fun boomHeightAndDropletCheckAreShared() {
+        val spec = NozzleSpec(NozzleSize.SIZE_02, pressureBar = 3.0)
+        val droplets = DropletSpec(enabled = true, labelMinimum = DropletSize.VERY_COARSE).withNozzle(DropletSize.COARSE, spec)
+        val job = mixed.copy(nozzleSpec = spec, boom = BoomSpec(FanAngle.DEG_110, pwm = true), droplets = droplets)
+        val text = ShareFormatter.format(job.name, SprayCalculator().calculate(job))
+        assertTrue(text, "calculated minimum 35 cm" in text)
+        assertTrue(text, "GRDC minimum for PWM: 70 cm" in text)
+        assertTrue(text, "Droplet size: Coarse. Label minimum: Very coarse." in text)
+        assertTrue(text, "Too fine for the product label" in text)
+    }
+
+    @Test
+    fun boomLinesAreLeftOutWhenNotUsed() {
+        val text = ShareFormatter.format(mixed.name, SprayCalculator().calculate(mixed))
+        assertTrue(text, "Boom height" !in text && "Droplet" !in text)
     }
 
     @Test

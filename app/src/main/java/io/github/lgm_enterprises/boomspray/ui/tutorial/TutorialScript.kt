@@ -1,5 +1,7 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
+import io.github.lgm_enterprises.boomspray.domain.model.FanAngle
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
@@ -24,6 +26,9 @@ object TutorialScript {
         SetupField.AREA to "50",
         SetupField.SPEED to "10",
     )
+
+    /** 3 m over 6 nozzles is 50 cm spacing. */
+    val BOOM = BoomSpec(FanAngle.DEG_110)
 
     /** Doses for the example job's two additives (EnviroDye, Spreadwet), ml per 100 L. */
     val ADDITIVE_ML = listOf("100", "50")
@@ -66,7 +71,8 @@ object TutorialScript {
             TutorialTarget.TABS,
         ),
         TutorialStep(
-            "Fill in your sprayer and paddock details, plus any additives per 100 L.",
+            "Fill in your sprayer and paddock details. Further down are boom height, an optional droplet size " +
+                "check, and additives per 100 L.",
             BubblePlacement.BOTTOM,
         ) { animate -> showStep(Step.SETUP); fillSetup(animate) },
         TutorialStep(
@@ -110,6 +116,7 @@ object TutorialScript {
 
     private suspend fun TutorialHost.fillSetup(animate: Boolean) {
         SETUP.forEach { (field, value) -> type(animate, value) { setSetup(field, it) } }
+        setBoom(BOOM)
         ADDITIVE_ML.forEachIndexed { i, value -> type(animate, value) { setAdditiveMl(i, it) } }
     }
 
