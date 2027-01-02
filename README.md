@@ -32,4 +32,12 @@ Report problems at [GitHub issues](https://github.com/LGM-Enterprises/boomspray-
 
 ## Licence
 
-[GPL-3.0](LICENSE)
+The app's own code is free to use, change and share under the [MIT licence](LICENSE).
+
+That licence doesn't cover other people's work:
+
+- The libraries and Material icons in the app are under Apache 2.0. Its text is in the app, under Licences.
+- Figures from published guides, such as GRDC's, are credited in the app under Formulas and sources. The guides belong to their owners.
+- The [Claude skills](.claude/skills/README.md) in this repository aren't part of the app and keep their own licences.
+
+The store images were made with ChatGPT and Gemini, and the app was built with help from Claude.
