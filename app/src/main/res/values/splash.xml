@@ -1,0 +1,17 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="splash_background">#0F3320</color>
+    <integer name="splash_duration">600</integer>
+    <!-- The spray shows inside this circle, which grows from the nozzle. The two must keep the same commands. -->
+    <string name="splash_spray_closed" translatable="false">M-20,-36a20,20 0,1 0 40,0a20,20 0,1 0 -40,0z</string>
+    <string name="splash_spray_open" translatable="false">M-260,-36a260,260 0,1 0 520,0a260,260 0,1 0 -520,0z</string>
+    <!-- Android 11 and earlier show a still picture, so the spray is already open. -->
+    <string name="splash_spray_clip" translatable="false">@string/splash_spray_open</string>
+
+    <style name="Theme.Boomspray.Starting" parent="Theme.SplashScreen">
+        <item name="windowSplashScreenBackground">@color/splash_background</item>
+        <item name="windowSplashScreenAnimatedIcon">@drawable/ic_splash_animated</item>
+        <item name="windowSplashScreenAnimationDuration">@integer/splash_duration</item>
+        <item name="postSplashScreenTheme">@style/Theme.Boomspray</item>
+    </style>
+</resources>

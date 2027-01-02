@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Fans the spray out. The delay and the movement add up to splash_duration. -->
+<objectAnimator xmlns:android="http://schemas.android.com/apk/res/android"
+    android:duration="480"
+    android:interpolator="@android:interpolator/decelerate_quad"
+    android:propertyName="pathData"
+    android:startOffset="120"
+    android:valueFrom="@string/splash_spray_closed"
+    android:valueTo="@string/splash_spray_open"
+    android:valueType="pathType" />

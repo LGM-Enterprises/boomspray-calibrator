@@ -8,6 +8,7 @@ import androidx.activity.compose.setContent
 import androidx.activity.enableEdgeToEdge
 import androidx.activity.viewModels
 import androidx.compose.runtime.LaunchedEffect
+import androidx.core.splashscreen.SplashScreen.Companion.installSplashScreen
 import io.github.lgm_enterprises.boomspray.ui.CalibratorScreen
 import io.github.lgm_enterprises.boomspray.ui.CalibratorViewModel
 import io.github.lgm_enterprises.boomspray.ui.theme.BoomsprayTheme
@@ -16,13 +17,24 @@ import io.github.lgm_enterprises.boomspray.ui.theme.isDark
 class MainActivity : ComponentActivity() {
     private val viewModel: CalibratorViewModel by viewModels { CalibratorViewModel.Factory }
 
+    /** The mode the phone's own icons were last matched to, or null before the first match. */
+    private var barsDark: Boolean? = null
+
     override fun onCreate(savedInstanceState: Bundle?) {
+        val openingScreen = installSplashScreen()
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
+        // Only when the app opens, not when the phone is turned. Removing the opening screen resets the phone's icons.
+        if (savedInstanceState == null) {
+            openingScreen.letAnimationFinish { barsDark?.let(::matchSystemBars) }
+        }
         val appearance = (application as BoomsprayApp).appearance
         setContent {
             val dark = appearance.current.isDark()
-            LaunchedEffect(dark) { matchSystemBars(dark) }
+            LaunchedEffect(dark) {
+                barsDark = dark
+                matchSystemBars(dark)
+            }
             BoomsprayTheme(appearance) {
                 CalibratorScreen(viewModel)
             }

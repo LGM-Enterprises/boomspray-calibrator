@@ -1,0 +1,5 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <!-- Android 12 and later play the animation, so the spray starts closed. -->
+    <string name="splash_spray_clip" translatable="false">@string/splash_spray_closed</string>
+</resources>
