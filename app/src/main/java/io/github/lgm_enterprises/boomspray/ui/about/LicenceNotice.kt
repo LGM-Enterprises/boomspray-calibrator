@@ -23,7 +23,9 @@ val LICENCE_NOTICES: List<LicenceNotice> = listOf(
             "AndroidX libraries, including Jetpack Compose, Material 3, Lifecycle and Room: " +
                 "The Android Open Source Project",
             "Kotlin, kotlinx.coroutines and kotlinx.serialization: JetBrains and contributors",
-            "Material icons: Google",
+            "JetBrains annotations: JetBrains",
+            "JSpecify: The JSpecify Authors",
+            "Guava ListenableFuture and Material icons: Google",
         ),
         textRes = R.raw.licence_apache_2_0,
     ),
