@@ -25,6 +25,7 @@ import io.github.lgm_enterprises.boomspray.ui.common.FoldSection
 import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
 import io.github.lgm_enterprises.boomspray.ui.common.NumberField
 import io.github.lgm_enterprises.boomspray.ui.common.isLargeText
+import io.github.lgm_enterprises.boomspray.ui.common.skippedByKeyboard
 import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
 
 /** Callbacks for editing the additives list. */
@@ -57,7 +58,7 @@ private fun AdditiveRow(index: Int, additive: AdditiveForm, actions: AdditiveAct
         Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(8.dp)) {
             NameField(additive.name, Modifier.weight(1.2f)) { actions.onNameChange(index, it) }
             if (!stacked) DoseField(additive.ml, Modifier.weight(1f)) { actions.onMlChange(index, it) }
-            IconButton(onClick = { actions.onRemove(index) }) {
+            IconButton(onClick = { actions.onRemove(index) }, modifier = Modifier.skippedByKeyboard()) {
                 val name = additive.name.ifBlank { "additive ${index + 1}" }
                 Icon(Icons.Filled.Delete, contentDescription = "Remove $name")
             }
