@@ -22,9 +22,9 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.R
 
-private enum class AboutPage { INFO, OPTIONS, FORMULAS }
+private enum class AboutPage { INFO, OPTIONS, FORMULAS, LICENCES }
 
-/** The About box. Its Options and "Formulas and sources" buttons swap it for another box, and closing that returns here. */
+/** The About box. Options, "Formulas and sources" and Licences swap it for another box, and closing that returns here. */
 @Composable
 fun AboutDialog(options: AppOptions, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
     var page by rememberSaveable { mutableStateOf(AboutPage.INFO) }
@@ -32,6 +32,7 @@ fun AboutDialog(options: AppOptions, onShowTutorial: () -> Unit, onDismiss: () -
         AboutPage.INFO -> AppInfoDialog(onOpen = { page = it }, onShowTutorial, onDismiss)
         AboutPage.OPTIONS -> OptionsDialog(options) { page = AboutPage.INFO }
         AboutPage.FORMULAS -> FormulasDialog { page = AboutPage.INFO }
+        AboutPage.LICENCES -> LicencesDialog { page = AboutPage.INFO }
     }
 }
 
@@ -49,7 +50,7 @@ private fun AppInfoDialog(onOpen: (AboutPage) -> Unit, onShowTutorial: () -> Uni
         text = {
             Column(Modifier.verticalScroll(rememberScrollState()), Arrangement.spacedBy(8.dp)) {
                 Text("Version $version", style = MaterialTheme.typography.bodyMedium)
-                Text("Free and open source under the GPL-3.0 licence.", style = MaterialTheme.typography.bodyMedium)
+                Text("Free and open source under the MIT licence.", style = MaterialTheme.typography.bodyMedium)
                 Text(
                     "Your data stays on your phone unless you share it or Android backs it up.",
                     style = MaterialTheme.typography.bodyMedium,
@@ -61,6 +62,7 @@ private fun AppInfoDialog(onOpen: (AboutPage) -> Unit, onShowTutorial: () -> Uni
                 LinkButton("Options") { onOpen(AboutPage.OPTIONS) }
                 LinkButton("GRDC manual") { uriHandler.openUri(GRDC_MANUAL_URL) }
                 LinkButton("Formulas and sources") { onOpen(AboutPage.FORMULAS) }
+                LinkButton("Licences") { onOpen(AboutPage.LICENCES) }
                 LinkButton("Privacy policy") { uriHandler.openUri(privacyUrl) }
                 LinkButton("Source code") { uriHandler.openUri(sourceUrl) }
                 LinkButton("Show tutorial") {
