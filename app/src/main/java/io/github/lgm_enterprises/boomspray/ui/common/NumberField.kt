@@ -74,7 +74,7 @@ object LabelInBorder : VisualTransformation {
 fun UnitButton(unit: String, onChange: () -> Unit) {
     TextButton(
         onClick = onChange,
-        modifier = Modifier.semantics { onClick("change the unit", null) },
+        modifier = Modifier.skippedByKeyboard().semantics { onClick("change the unit", null) },
         contentPadding = PaddingValues(horizontal = 8.dp),
     ) { Text(unit, color = MaterialTheme.colorScheme.primary, fontWeight = FontWeight.Bold) }
 }
