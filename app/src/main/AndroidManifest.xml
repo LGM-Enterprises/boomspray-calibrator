@@ -28,6 +28,7 @@
         android:theme="@style/Theme.Boomspray">
         <activity
             android:name=".MainActivity"
+            android:theme="@style/Theme.Boomspray.Starting"
             android:exported="true"
             android:windowSoftInputMode="adjustResize">
             <intent-filter>
