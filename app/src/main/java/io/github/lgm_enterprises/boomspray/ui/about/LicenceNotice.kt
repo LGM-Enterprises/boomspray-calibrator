@@ -31,6 +31,7 @@ val LICENCE_NOTICES: List<LicenceNotice> = listOf(
 
 /** Joins the fixed-width lines of a licence file into paragraphs, so they wrap to the phone's width. */
 fun licenceParagraphs(text: String): List<String> =
-    text.split(Regex("\\R\\s*\\R"))
+    text.replace("\r\n", "\n")
+        .split(Regex("\\n\\s*\\n"))
         .map { block -> block.lines().joinToString(" ") { it.trim() }.trim() }
         .filter { it.isNotEmpty() }
