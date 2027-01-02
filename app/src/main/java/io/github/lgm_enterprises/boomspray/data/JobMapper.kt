@@ -4,8 +4,10 @@ import io.github.lgm_enterprises.boomspray.data.db.JobEntity
 import io.github.lgm_enterprises.boomspray.domain.model.Additive
 import io.github.lgm_enterprises.boomspray.domain.model.Job
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleLimit
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleModel
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSize
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSpec
+import io.github.lgm_enterprises.boomspray.domain.model.NozzleType
 import io.github.lgm_enterprises.boomspray.domain.model.Setup
 import kotlinx.serialization.Serializable
 import kotlinx.serialization.json.Json
@@ -23,7 +25,9 @@ object JobMapper {
                 job.setup.areaHa, job.setup.speedKph,
             ),
             additives = job.additives.map { AdditiveDto(it.name, it.mlPer100L) },
-            nozzleSpec = job.nozzleSpec.let { NozzleSpecDto(it.size?.code, it.pressureBar, it.limit.percent) },
+            nozzleSpec = job.nozzleSpec.let { NozzleSpecDto.from(it) },
+            boom = BoomSpecDto(job.boom.fanAngle?.degrees, job.boom.pwm),
+            droplets = DropletSpecDto.from(job.droplets),
         )
         return JobEntity(job.id, job.name, now, json.encodeToString(JobDto.serializer(), dto))
     }
@@ -39,6 +43,8 @@ object JobMapper {
             setup = Setup(s.tankL, s.widthM, s.chemRateLHa, s.areaHa, s.speedKph),
             additives = dto.additives.map { Additive(it.name, it.mlPer100L) },
             nozzleSpec = dto.nozzleSpec.toSpec(),
+            boom = dto.boom.toSpec(),
+            droplets = dto.droplets.toSpec(),
         )
     }
 }
@@ -50,6 +56,8 @@ private data class JobDto(
     val setup: SetupDto = SetupDto(),
     val additives: List<AdditiveDto> = emptyList(),
     val nozzleSpec: NozzleSpecDto = NozzleSpecDto(),
+    val boom: BoomSpecDto = BoomSpecDto(),
+    val droplets: DropletSpecDto = DropletSpecDto(),
 )
 
 @Serializable
@@ -70,6 +78,24 @@ private data class NozzleSpecDto(
     val sizeCode: String? = null,
     val pressureBar: Double? = null,
     val limitPercent: Int = NozzleLimit.DEFAULT.percent,
+    val type: String? = null,
+    val model: String? = null,
 ) {
-    fun toSpec() = NozzleSpec(NozzleSize.fromCode(sizeCode), pressureBar, NozzleLimit.fromPercent(limitPercent))
+    fun toSpec() = NozzleSpec(
+        size = NozzleSize.fromCode(sizeCode),
+        pressureBar = pressureBar,
+        limit = NozzleLimit.fromPercent(limitPercent),
+        type = NozzleType.fromName(type),
+        model = NozzleModel.fromName(model),
+    )
+
+    companion object {
+        fun from(spec: NozzleSpec) = NozzleSpecDto(
+            sizeCode = spec.size?.code,
+            pressureBar = spec.pressureBar,
+            limitPercent = spec.limit.percent,
+            type = spec.type?.name,
+            model = spec.model?.name,
+        )
+    }
 }

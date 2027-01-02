@@ -3,41 +3,37 @@ package io.github.lgm_enterprises.boomspray.ui.tutorial
 import androidx.compose.ui.geometry.Rect
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertNull
-import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class BubblePositionTest {
 
-    private val space = BubbleSpace(screenHeight = 2000, margin = 40, gap = 10, bottomInset = 60)
-    private val target = Rect(0f, 300f, 1000f, 400f)
+    private val space = BubbleSpace(screenHeight = 2000, margin = 40, barRoom = 300, bottomInset = 60)
+    private val bubble = Rect(40f, 1200f, 1040f, 1640f)
 
     @Test
-    fun belowTargetStartsUnderIt() {
-        assertEquals(410, bubbleTop(BubblePlacement.BELOW_TARGET, target, 300, space))
+    fun bottomEdgeStaysPutWhateverTheHeight() {
+        listOf(200, 440, 900).forEach { assertEquals(1640, bubbleTop(it, space) + it) }
+        assertEquals(40, bubbleTop(1900, space))
     }
 
     @Test
-    fun aboveTargetEndsOverIt() {
-        assertEquals(300 - 10 - 200, bubbleTop(BubblePlacement.ABOVE_TARGET, target, 200, space))
+    fun arrowGoesUpOrDownToTheNearestEdgeOfTheTarget() {
+        val above = Rect(0f, 300f, 1000f, 400f)
+        assertEquals(PointerArrow(500f, 1200f, 400f), pointerArrow(above, bubble, 60f))
+        val below = Rect(0f, 1720f, 1080f, 1940f)
+        assertEquals(PointerArrow(540f, 1640f, 1720f), pointerArrow(below, bubble, 60f))
     }
 
     @Test
-    fun bottomClearsTheNavigationBar() {
-        assertEquals(2000 - 60 - 40 - 300, bubbleTop(BubblePlacement.BOTTOM, null, 300, space))
+    fun arrowEndsInsideATargetThatTheBubblePartlyCovers() {
+        val tall = Rect(0f, 300f, 1000f, 1500f)
+        assertEquals(PointerArrow(500f, 1200f, 1140f), pointerArrow(tall, bubble, 60f))
     }
 
     @Test
-    fun missingTargetFallsBackToCentreAndStaysOnScreen() {
-        assertEquals(850, bubbleTop(BubblePlacement.BELOW_TARGET, null, 300, space))
-        val high = Rect(0f, 0f, 1000f, 20f)
-        assertTrue(bubbleTop(BubblePlacement.ABOVE_TARGET, high, 300, space) >= space.margin)
-    }
-
-    @Test
-    fun tailPointsAtTargetCentre() {
-        val tail = bubbleTail(BubblePlacement.BELOW_TARGET, target, bubbleLeft = 40)
-        assertEquals(true, tail?.up)
-        assertEquals(460f, tail?.x)
-        assertNull(bubbleTail(BubblePlacement.CENTER, target, 40))
+    fun arrowStaysOnTheBubbleAndNeedsATarget() {
+        assertEquals(980f, pointerArrow(Rect(1000f, 100f, 1080f, 200f), bubble, 60f)?.x)
+        assertNull(pointerArrow(null, bubble, 60f))
+        assertNull(pointerArrow(Rect.Zero, bubble, 60f))
     }
 }

@@ -12,6 +12,12 @@ import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalUriHandler
 import androidx.compose.ui.unit.dp
+import io.github.lgm_enterprises.boomspray.domain.model.UnitSystem
+import io.github.lgm_enterprises.boomspray.ui.common.LocalUnitSystem
+
+private const val US_NOTE = "The app works in metric and converts what you type and see. " +
+    "1 US gallon = 3.785 L, 1 US fl oz = 29.57 ml, 1 acre = 0.4047 ha, 1 ft = 0.3048 m, 1 mile = 1.609 km, " +
+    "14.5 psi = 1 bar."
 
 /** Scrolling list of the app's formulas, each with links to where it was published. */
 @Composable
@@ -25,6 +31,7 @@ fun FormulasDialog(onDismiss: () -> Unit) {
                 modifier = Modifier.verticalScroll(rememberScrollState()),
                 verticalArrangement = Arrangement.spacedBy(20.dp),
             ) {
+                if (LocalUnitSystem.current == UnitSystem.US) Text(US_NOTE)
                 FORMULA_REFERENCES.forEach { FormulaEntry(it, uriHandler::openUri) }
             }
         },

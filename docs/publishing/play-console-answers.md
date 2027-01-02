@@ -38,6 +38,10 @@ health features (none), news app (no).
 Why: jobs stay on the phone and the app has no internet permission. **Share** sends text only when the user taps it
 and picks an app, which Google [does not count as sharing](https://support.google.com/googleplay/android-developer/answer/10787469).
 
+Voice input is optional and uses the microphone permission. It uses the phone's on-device speech recognition, and the
+app keeps no audio. Google says data processed only on the phone doesn't count as collected. Check the form's wording
+about audio before you submit.
+
 ## Content rating
 
 - Email: your own. It is used for messages from the rating body (IARC).

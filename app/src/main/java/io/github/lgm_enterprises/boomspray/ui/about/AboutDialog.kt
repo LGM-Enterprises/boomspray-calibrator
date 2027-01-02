@@ -22,20 +22,22 @@ import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import io.github.lgm_enterprises.boomspray.R
 
-/** The About box. Its "Formulas and sources" button swaps it for the formulas list, and closing that returns here. */
+private enum class AboutPage { INFO, OPTIONS, FORMULAS }
+
+/** The About box. Its Options and "Formulas and sources" buttons swap it for another box, and closing that returns here. */
 @Composable
-fun AboutDialog(onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
-    var showFormulas by rememberSaveable { mutableStateOf(false) }
-    if (showFormulas) {
-        FormulasDialog { showFormulas = false }
-    } else {
-        AppInfoDialog(onShowFormulas = { showFormulas = true }, onShowTutorial, onDismiss)
+fun AboutDialog(options: AppOptions, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
+    var page by rememberSaveable { mutableStateOf(AboutPage.INFO) }
+    when (page) {
+        AboutPage.INFO -> AppInfoDialog(onOpen = { page = it }, onShowTutorial, onDismiss)
+        AboutPage.OPTIONS -> OptionsDialog(options) { page = AboutPage.INFO }
+        AboutPage.FORMULAS -> FormulasDialog { page = AboutPage.INFO }
     }
 }
 
 /** App name, version, licence, links to the GRDC manual, privacy policy and source code, and a tutorial replay. */
 @Composable
-private fun AppInfoDialog(onShowFormulas: () -> Unit, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
+private fun AppInfoDialog(onOpen: (AboutPage) -> Unit, onShowTutorial: () -> Unit, onDismiss: () -> Unit) {
     val context = LocalContext.current
     val version = remember { versionName(context) }
     val uriHandler = LocalUriHandler.current
@@ -56,8 +58,9 @@ private fun AppInfoDialog(onShowFormulas: () -> Unit, onShowTutorial: () -> Unit
                     "Calibration method checked against the GRDC Spray Application Manual.",
                     style = MaterialTheme.typography.bodyMedium,
                 )
+                LinkButton("Options") { onOpen(AboutPage.OPTIONS) }
                 LinkButton("GRDC manual") { uriHandler.openUri(GRDC_MANUAL_URL) }
-                LinkButton("Formulas and sources", onShowFormulas)
+                LinkButton("Formulas and sources") { onOpen(AboutPage.FORMULAS) }
                 LinkButton("Privacy policy") { uriHandler.openUri(privacyUrl) }
                 LinkButton("Source code") { uriHandler.openUri(sourceUrl) }
                 LinkButton("Show tutorial") {

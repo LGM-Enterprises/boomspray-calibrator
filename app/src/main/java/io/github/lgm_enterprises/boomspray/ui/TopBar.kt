@@ -2,7 +2,6 @@ package io.github.lgm_enterprises.boomspray.ui
 
 import android.content.Context
 import android.content.Intent
-import androidx.compose.foundation.layout.Row
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.outlined.Info
@@ -18,6 +17,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import io.github.lgm_enterprises.boomspray.R
 import io.github.lgm_enterprises.boomspray.domain.model.CalcResult
 import io.github.lgm_enterprises.boomspray.ui.share.ShareFormatter
+import io.github.lgm_enterprises.boomspray.ui.share.ShareUnits
 import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
 import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
 
@@ -43,11 +43,11 @@ fun TopBar(title: String, canShare: Boolean, actions: TopBarActions) {
 }
 
 /** Opens the system share sheet with a text summary of the job. */
-fun shareResults(context: Context, name: String, result: CalcResult?) {
+fun shareResults(context: Context, name: String, result: CalcResult?, units: ShareUnits) {
     val send = Intent(Intent.ACTION_SEND).apply {
         type = "text/plain"
         putExtra(Intent.EXTRA_SUBJECT, "Boomspray calibration: $name")
-        putExtra(Intent.EXTRA_TEXT, ShareFormatter.format(name, result))
+        putExtra(Intent.EXTRA_TEXT, ShareFormatter.format(name, result, units))
     }
     context.startActivity(Intent.createChooser(send, "Share results"))
 }

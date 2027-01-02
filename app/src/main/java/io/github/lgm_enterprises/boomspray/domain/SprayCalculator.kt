@@ -17,18 +17,29 @@ class SprayCalculator : Calculator {
         val summary = NozzleCheck.summarize(job.activeReadings(), job.nozzleSpec)
         val plan = summary.totalMlMin?.let { planTanks(it, job.setup) }
         val additives = job.additives.map { additiveAmounts(it, job.setup.tankL, plan) }
-        return CalcResult(summary, plan, additives)
+        return CalcResult(
+            nozzles = summary,
+            plan = plan,
+            additives = additives,
+            boomHeight = BoomHeight.calculate(job.setup.widthM, job.nozzleCount, job.boom),
+            droplets = DropletCheck.check(job.droplets, job.nozzleSpec),
+            sprayRateLHa = summary.totalMlMin?.let { sprayRate(it, job.setup) },
+        )
+    }
+
+    private fun sprayRate(totalMlMin: Double, setup: Setup): Double? {
+        val width = setup.widthM.positiveOrNull() ?: return null
+        val speed = setup.speedKph.positiveOrNull() ?: return null
+        // L/min x 600 / (width m x speed km/h) = L/ha
+        return (totalMlMin / 1000) * 600 / (width * speed)
     }
 
     private fun planTanks(totalMlMin: Double, setup: Setup): TankPlan? {
         val tank = setup.tankL.positiveOrNull() ?: return null
-        val width = setup.widthM.positiveOrNull() ?: return null
+        val rate = sprayRate(totalMlMin, setup) ?: return null
         val chemRate = setup.chemRateLHa.positiveOrNull() ?: return null
         val area = setup.areaHa.positiveOrNull() ?: return null
-        val speed = setup.speedKph.positiveOrNull() ?: return null
 
-        // L/min x 600 / (width m x speed km/h) = L/ha
-        val rate = (totalMlMin / 1000) * 600 / (width * speed)
         val mix = area * rate
         val herbicide = chemRate * area
         val perTank = (chemRate * tank) / rate

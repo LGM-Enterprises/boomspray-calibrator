@@ -11,7 +11,7 @@ import org.junit.Test
 
 class NozzleCheckTest {
 
-    /** Size 02 at 3 bar: rated at 800 ml/min. */
+    /** Size 02 at 3 bar: rated at 789.6 ml/min. */
     private val spec = NozzleSpec(NozzleSize.SIZE_02, pressureBar = 3.0)
 
     private fun statuses(spec: NozzleSpec, vararg readings: Double?) =
@@ -19,19 +19,25 @@ class NozzleCheckTest {
 
     @Test
     fun limitsAreFivePercentEitherSideOfRatedFlow() {
-        val s = NozzleCheck.summarize(listOf(760.0, 840.0, 759.0, 841.0), spec)
-        assertEquals(800.0, s.ratedMlMin!!, 1e-9)
-        assertEquals(760.0, s.lowerLimit!!, 1e-9)
-        assertEquals(840.0, s.upperLimit!!, 1e-9)
+        val s = NozzleCheck.summarize(listOf(751.0, 829.0, 750.0, 830.0), spec)
+        assertEquals(789.6, s.ratedMlMin!!, 0.05)
+        assertEquals(750.1, s.lowerLimit!!, 0.05)
+        assertEquals(829.1, s.upperLimit!!, 0.05)
         val expected = listOf(NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.LOW, NozzleStatus.HIGH)
         assertEquals(expected, s.nozzles.map { it.status })
+    }
+
+    @Test
+    fun averageLeavesOutNozzlesNotTestedYet() {
+        assertEquals(800.0, NozzleCheck.summarize(listOf(790.0, null, 810.0), spec).averageMlMin!!, 1e-9)
+        assertNull(NozzleCheck.summarize(listOf(null), spec).averageMlMin)
     }
 
     @Test
     fun tenPercentLimitWidensBothSides() {
         val ten = spec.copy(limit = NozzleLimit.TEN)
         val expected = listOf(NozzleStatus.LOW, NozzleStatus.OK, NozzleStatus.OK, NozzleStatus.HIGH)
-        assertEquals(expected, statuses(ten, 719.0, 720.0, 880.0, 881.0))
+        assertEquals(expected, statuses(ten, 710.0, 711.0, 868.0, 869.0))
     }
 
     /** The old check against the average passed this boom. */

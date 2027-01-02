@@ -1,136 +1,112 @@
 package io.github.lgm_enterprises.boomspray.ui.nozzles
 
-import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.relocation.BringIntoViewRequester
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.filled.Add
-import androidx.compose.material3.FilledTonalIconButton
-import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
-import androidx.compose.ui.Alignment
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
-import androidx.compose.ui.focus.focusRequester
-import androidx.compose.ui.res.painterResource
+import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.unit.dp
-import io.github.lgm_enterprises.boomspray.R
-import io.github.lgm_enterprises.boomspray.domain.model.NozzleResult
 import io.github.lgm_enterprises.boomspray.domain.model.NozzleSummary
 import io.github.lgm_enterprises.boomspray.ui.JobForm
-import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
-import io.github.lgm_enterprises.boomspray.ui.common.NumberField
-import io.github.lgm_enterprises.boomspray.ui.parseNonNegative
-import io.github.lgm_enterprises.boomspray.ui.tutorial.TutorialTarget
-import io.github.lgm_enterprises.boomspray.ui.tutorial.tutorialTarget
-
-/** Callbacks for the Nozzles tab. [onFocusHandled] clears a "jump to next nozzle" request. */
-data class NozzleActions(
-    val onCountChange: (Int) -> Unit,
-    val onSpecChange: (NozzleSpecForm) -> Unit,
-    val onReadingChange: (Int, String) -> Unit,
-    val onFocusHandled: () -> Unit,
-)
+import io.github.lgm_enterprises.boomspray.ui.common.readableWidth
 
 /**
- * Tab 1: nozzle count, size and pressure, readings and the rated flow check, with the timer pinned at the bottom.
- * A plain scrolling Column (not LazyColumn) so the keyboard's Next key can reach every nozzle box.
- * When [focusNext] is true, the first nozzle without a reading gets the cursor.
+ * Tab 1: nozzle details, readings and the rated flow check, with the main button pinned at the bottom.
+ * The tests stay hidden until the nozzle details are done. The countdown covers the whole tab while it runs.
  */
 @Composable
 fun NozzlesTab(
     form: JobForm,
-    summary: NozzleSummary?,
+    summary: NozzleSummary,
     timer: TimerState,
-    focusNext: Boolean,
+    state: NozzleTabState,
     actions: NozzleActions,
     modifier: Modifier = Modifier,
 ) {
-    val next = form.firstBlankReading()
     val requesters = remember(form.nozzleCount) { List(form.nozzleCount) { FocusRequester() } }
-    LaunchedEffect(focusNext) {
-        if (!focusNext) return@LaunchedEffect
-        next?.let { requesters.getOrNull(it)?.requestFocus() }
-        actions.onFocusHandled()
-    }
-    Column(modifier.fillMaxSize()) {
-        Column(
-            modifier = Modifier.weight(1f).verticalScroll(rememberScrollState()).padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(12.dp),
-        ) {
-            NozzleCountRow(form.nozzleCount, actions.onCountChange)
-            NozzleSpecFields(form.nozzleSpec, actions.onSpecChange, Modifier.tutorialTarget(TutorialTarget.NOZZLE_SPEC))
-            repeat(form.nozzleCount) { i ->
-                NozzleRow(
-                    number = i + 1,
-                    text = form.reading(i),
-                    result = summary?.nozzles?.getOrNull(i),
-                    enabled = form.isReadingUnlocked(i),
-                    modifier = Modifier.focusRequester(requesters[i]),
-                    onChange = { actions.onReadingChange(i, it) },
-                )
+    // The box being typed in, if any. Not reset with the job, because the cursor can stay in its box.
+    var focused by remember { mutableStateOf<Int?>(null) }
+    val onCursor = { index: Int, gained: Boolean -> focused = cursorBox(focused, index, gained) }
+    LaunchedEffect(state.setupOpen) { if (state.setupOpen) focused = null }
+    FocusOnRequest(state, requesters, actions.onFocusHandled)
+    val next = form.firstBlankReading()
+    val typing = focused?.takeIf { it < form.nozzleCount }
+    // The page stays in place under the countdown, but screen readers only see the countdown.
+    val hidden = if (timer.running || state.listening != null) Modifier.clearAndSetSemantics {} else Modifier
+    Box(modifier.fillMaxSize()) {
+        Column(Modifier.fillMaxSize().then(hidden)) {
+            Column(
+                Modifier.weight(1f).verticalScroll(rememberScrollState()).readableWidth().padding(16.dp),
+            ) {
+                NozzleSetupCard(form, summary, state, actions)
+                TestsFade(!state.setupOpen) {
+                    val typedBox = remember { BringIntoViewRequester() }
+                    Problems(summary, typing, typedBox, actions.onStartTimer, hidden = state.touring)
+                    ReadingList(form, summary, typing ?: next, ReadingFocus(requesters, typedBox, onCursor), actions)
+                    ProgressLine(form, summary)
+                    FlowCard(summary)
+                }
             }
-            SummaryCard(summary)
+            BarRise(!state.setupOpen) { NozzleBar(typing, next, actions) }
         }
-        TimerBar(timer, next?.plus(1), Modifier.tutorialTarget(TutorialTarget.TIMER))
+        if (timer.running) CountdownPanel(timer, form.nozzleCount, actions.onStopTimer)
+        else state.listening?.let { ListeningPanel(it, form.nozzleCount, actions.onStopListening) }
     }
 }
 
+/**
+ * The low and high warning, which appears as soon as a reading's box is left. If the cursor has gone to another
+ * box, [typedBox] is scrolled back into view once the warning has taken up its space.
+ * It is [hidden] in the tutorial, where pushing the readings down would put them behind the bubble.
+ */
 @Composable
-private fun NozzleCountRow(count: Int, onCountChange: (Int) -> Unit) {
-    var text by rememberSaveable(count) { mutableStateOf(count.toString()) }
-    Row(
-        modifier = Modifier.tutorialTarget(TutorialTarget.NOZZLE_COUNT),
-        verticalAlignment = Alignment.CenterVertically,
-        horizontalArrangement = Arrangement.spacedBy(8.dp),
-    ) {
-        NumberField(
-            value = text,
-            onValueChange = { new ->
-                text = new
-                new.toIntOrNull()?.let(onCountChange)
-            },
-            label = "Number of nozzles on the boom",
-            modifier = Modifier.weight(1f),
-            allowDecimal = false,
-        )
-        FilledTonalIconButton(onClick = { onCountChange(count - 1) }) {
-            Icon(painterResource(R.drawable.ic_remove), "Remove a nozzle")
-        }
-        FilledTonalIconButton(onClick = { onCountChange(count + 1) }) { Icon(Icons.Filled.Add, "Add a nozzle") }
-    }
-}
-
-@Composable
-private fun NozzleRow(
-    number: Int,
-    text: String,
-    result: NozzleResult?,
-    enabled: Boolean,
-    modifier: Modifier,
-    onChange: (String) -> Unit,
+private fun Problems(
+    summary: NozzleSummary,
+    typing: Int?,
+    typedBox: BringIntoViewRequester,
+    onTest: (Int) -> Unit,
+    hidden: Boolean,
 ) {
-    val invalid = text.isNotBlank() && parseNonNegative(text) == null
-    Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-        NumberField(
-            value = text,
-            onValueChange = onChange,
-            label = "Nozzle $number",
-            modifier = modifier.weight(1f),
-            unit = "ml",
-            error = if (invalid) "Enter a number of ml" else null,
-            enabled = enabled,
-        )
-        StatusChip(result)
+    if (hidden) return
+    // Half a number always looks low, so the box being typed in isn't checked until it is left.
+    val checked = summary.withoutVerdictOn(typing)
+    LaunchedEffect(checked.outsideCount) {
+        if (typing == null) return@LaunchedEffect
+        withFrameNanos { }
+        typedBox.bringIntoView()
     }
+    ProblemCard(checked, onTest)
+}
+
+/** Puts the cursor in the nozzle's box that was asked for, such as when its minute is up. */
+@Composable
+private fun FocusOnRequest(state: NozzleTabState, requesters: List<FocusRequester>, onHandled: () -> Unit) {
+    LaunchedEffect(state.focusOn, state.setupOpen) {
+        // The boxes aren't there to take the cursor while the nozzle details are open.
+        val index = state.focusOn?.takeIf { !state.setupOpen } ?: return@LaunchedEffect
+        requesters.getOrNull(index)?.requestFocus()
+        onHandled()
+    }
+}
+
+/**
+ * The box with the cursor after box [index] gains or loses it.
+ * The old box can report after the new one, so it only clears its own entry.
+ */
+fun cursorBox(now: Int?, index: Int, gained: Boolean): Int? = when {
+    gained -> index
+    now == index -> null
+    else -> now
 }

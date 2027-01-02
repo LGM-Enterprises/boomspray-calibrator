@@ -1,5 +1,6 @@
 package io.github.lgm_enterprises.boomspray.ui.tutorial
 
+import io.github.lgm_enterprises.boomspray.domain.model.BoomSpec
 import io.github.lgm_enterprises.boomspray.ui.NozzleSpecForm
 import io.github.lgm_enterprises.boomspray.ui.SetupField
 import io.github.lgm_enterprises.boomspray.ui.progress.Step
@@ -13,9 +14,14 @@ interface TutorialHost {
 
     fun setNozzleSpec(spec: NozzleSpecForm)
 
+    /** Opens the nozzle details, or closes them, which shows the nozzle tests. */
+    fun openNozzleDetails(open: Boolean)
+
     fun setReading(index: Int, text: String)
 
     fun setSetup(field: SetupField, text: String)
+
+    fun setBoom(boom: BoomSpec)
 
     fun setAdditiveMl(index: Int, text: String)
 

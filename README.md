@@ -7,10 +7,10 @@ An Android app for calibrating a boom sprayer in the paddock and working out the
 ## What it does
 
 1. **Nozzles**: time each nozzle for one minute and flag any more than 5% (or 10%) above or below the rated flow for its size and pressure. A built-in chart shows the rated flows.
-2. **Setup**: enter tank size, spray width, chemical rate, paddock size, speed and additives.
+2. **Setup**: enter tank size, spray width, chemical rate, paddock size, speed and additives. It also works out the boom height, with an optional droplet size check against the product label.
 3. **Results**: see the water, herbicide and additives for each full tank and the final part tank.
 
-It works offline, with no accounts, ads or tracking. See the [privacy policy](PRIVACY.md).
+It shows metric or US units. It works offline, with no accounts, ads or tracking. See the [privacy policy](PRIVACY.md).
 
 Always check calculated rates against the product label before spraying.
 
